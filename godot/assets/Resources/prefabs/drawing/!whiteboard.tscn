@@ -1,11 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/Material/brown.tres" id="1_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/brown.tres" id="2_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
-size = Vector3(1, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
 size = Vector3(1, 1, 1)
 
 [node name="!whiteboard" type="StaticBody3D" groups=["Drawable"]]
@@ -15,7 +13,7 @@ transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 1, 16.2828, 7.00559, 37.3057)
 shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_2")
+mesh = ExtResource("1_r")
 
 [node name="DrawTexture" type="Node" parent="."]
 metadata/unity_fields = {"initNewTexOnStart": 1, "editable": 1, "lastDrawPos": Vector2(0, 0), "seenTutorial": 0, "generalTutorial": null, "leftHandTutorial": null, "rightHandTutorial": null, "usingLeftHandTutorial": null, "usingRightHandTutorial": null, "paperTutorial": null}
@@ -27,5 +25,5 @@ transform = Transform3D(1.02857, 0, 0, 0, 0.142857, 0, 0, 0, 1, 0, -0.459519, -0
 shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="base"]
-mesh = SubResource("BoxMesh_2")
-surface_material_override/0 = ExtResource("1_r")
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")

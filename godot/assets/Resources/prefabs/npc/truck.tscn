@@ -9,6 +9,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_002.obj" id="7_r"]
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_003.obj" id="8_r"]
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_005.obj" id="9_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="10_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(9.29161, 24.7097, 3.85587)
@@ -28,10 +29,7 @@ size = Vector3(1.19314, 6.69036, 3.98946)
 [sub_resource type="BoxShape3D" id="BoxShape3D_6"]
 size = Vector3(9.2, 1, 10.3636)
 
-[sub_resource type="BoxMesh" id="BoxMesh_7"]
-size = Vector3(1, 1, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
 size = Vector3(1, 1, 1)
 
 [node name="truck" type="Node3D"]
@@ -117,7 +115,7 @@ metadata/unity_components = PackedStringArray("FixedJoint")
 transform = Transform3D(9.2, 0, 0, 0, 1, 0, 0, 0, 10.3636, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Truck/TruckRamp/_Scaled"]
-mesh = SubResource("BoxMesh_7")
+mesh = ExtResource("10_r")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Truck/TruckRamp"]
 shape = SubResource("BoxShape3D_6")
@@ -137,10 +135,10 @@ transform = Transform3D(24.5335, 0, 0, 0, 10.8239, 0, 0, 0, 8.61921, 0, 0, 0)
 [node name="Trigger" type="Area3D" parent="TruckContentsTrigger/_Scaled"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TruckContentsTrigger/_Scaled/Trigger"]
-shape = SubResource("BoxShape3D_8")
+shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="TruckContentsTrigger/_Scaled"]
-mesh = SubResource("BoxMesh_7")
+mesh = ExtResource("10_r")
 visible = false
 
 [node name="TruckContents" type="Node" parent="TruckContentsTrigger/_Scaled"]

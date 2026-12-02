@@ -2,12 +2,10 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_6.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/speechBubbleTex.tres" id="2_r"]
-[ext_resource type="Material" path="res://assets/Material/burger.tres" id="3_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="3_r"]
+[ext_resource type="Material" path="res://assets/Material/burger.tres" id="4_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
-size = Vector3(1, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
 size = Vector3(1, 1, 1)
 
 [node name="!speechbubble" type="MeshInstance3D"]
@@ -30,6 +28,6 @@ transform = Transform3D(0, 0, -1.5, 0, 1.5, 0, 0.03, 0, 0, 0, 0, 0)
 shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="!speech"]
-mesh = SubResource("BoxMesh_2")
+mesh = ExtResource("3_r")
 cast_shadow = 0
-surface_material_override/0 = ExtResource("3_r")
+surface_material_override/0 = ExtResource("4_r")

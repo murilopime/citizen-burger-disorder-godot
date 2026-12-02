@@ -2,7 +2,8 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_4.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/plate.tres" id="2_r"]
-[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="3_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="3_r"]
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="4_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2, 0.194586, 2)
@@ -12,9 +13,6 @@ friction = 0.45
 bounce = 0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3"]
-size = Vector3(1, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4"]
 size = Vector3(1, 1, 1)
 
 [node name="plate" type="RigidBody3D" groups=["Physics"]]
@@ -45,9 +43,9 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 [node name="triggerPlate" type="MeshInstance3D" parent="."]
 transform = Transform3D(1.8, 0, 0, 0, 0.1, 0, 0, 0, 1.8, 0, 0.0964031, 0)
 metadata/unity_layer = 10
-mesh = SubResource("BoxMesh_4")
+mesh = ExtResource("3_r")
 visible = false
-surface_material_override/0 = ExtResource("3_r")
+surface_material_override/0 = ExtResource("4_r")
 
 [node name="Trigger" type="Area3D" parent="triggerPlate"]
 

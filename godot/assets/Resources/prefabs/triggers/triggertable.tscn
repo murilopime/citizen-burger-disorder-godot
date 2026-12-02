@@ -1,11 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="1_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="2_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
-size = Vector3(1, 1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
 size = Vector3(1, 1, 1)
 
 [node name="triggertable" type="Area3D" groups=["Table"]]
@@ -16,9 +14,9 @@ metadata/unity_components = PackedStringArray("NetworkView")
 shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_2")
+mesh = ExtResource("1_r")
 visible = false
-surface_material_override/0 = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
 
 [node name="Table" type="Node" parent="."]
 metadata/unity_fields = {"foodOrder": [], "npcAtTable": null, "myTableNode": null, "prefSpeech": "unity:!speechbubble.prefab", "reward": "unity:tip.prefab", "tableNumber": 1}

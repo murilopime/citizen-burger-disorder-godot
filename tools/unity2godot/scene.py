@@ -464,7 +464,9 @@ class SceneConverter:
         if r is None:
             return
         n_surfaces = 1
-        if r[1] == BUILTIN_GUID_EXTRA and r[0] in BUILTIN_MESHES:
+        if r[1] == BUILTIN_GUID_EXTRA and r[0] in self.p.builtin_res:
+            node.props["mesh"] = self.ext_res("ArrayMesh", self.p.builtin_res[r[0]])
+        elif r[1] == BUILTIN_GUID_EXTRA and r[0] in BUILTIN_MESHES:
             type_, props = BUILTIN_MESHES[r[0]]
             plines = []
             for k, v in props.items():

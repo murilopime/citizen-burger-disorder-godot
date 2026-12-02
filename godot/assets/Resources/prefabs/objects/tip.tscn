@@ -1,12 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/Material/green.tres" id="1_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/green.tres" id="2_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.860372, 0.256657, 1.68647)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(1, 1, 1)
 
 [node name="tip" type="RigidBody3D" groups=["Physics"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6751, 4.55627, -19.1116)
@@ -18,8 +16,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(0.860372, 0, 0, 0, 0.256657, 0, 0, 0, 1.68647, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
-mesh = SubResource("BoxMesh_2")
-surface_material_override/0 = ExtResource("1_r")
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
 
 [node name="NetworkObject" type="Node" parent="_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}

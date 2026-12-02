@@ -1,12 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/Material/greyDark.tres" id="1_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/greyDark.tres" id="2_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2.66667, 1.5, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(1, 1, 1)
 
 [node name="!monitorpickup" type="RigidBody3D" groups=["Physics"]]
 transform = Transform3D(0.994376, -0.0890189, 0.0573783, 0, 0.541772, 0.840526, -0.105909, -0.835799, 0.538725, -0.680607, 5.03925, -5.44699)
@@ -19,8 +17,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2.66667, 0, 0, 0, 1.5, 0, 0, 0, 0.2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
-mesh = SubResource("BoxMesh_2")
-surface_material_override/0 = ExtResource("1_r")
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
 
 [node name="GScreen" type="Node" parent="_Scaled"]
 metadata/unity_fields = {"InterfacePrefab": "unity:!Interface.prefab", "NavigationPrefab": "unity:!Navigation.prefab", "computer": null, "screenBasePos": Vector3(0, 0, 0), "screenOrigin": Vector3(0, 0, 0), "screenResolution": Vector2(800, 450), "pixelsPerUnit": 0}

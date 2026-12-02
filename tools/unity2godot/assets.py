@@ -30,6 +30,55 @@ BUILTIN_MESHES = {
 }
 
 
+def builtin_unity_meshes() -> dict:
+    """Unity's built-in Cube and Plane rebuilt in Godot space with Unity-style UVs.
+
+    Godot's BoxMesh packs the faces into a 3x2 atlas and its PlaneMesh maps the
+    texture rotated 180 degrees relative to Unity's Plane, so textured cubes
+    and planes (e.g. the pictures on the restaurant walls) came out wrong.
+    UVs use the OBJ convention (v up); triangles are CCW seen from outside.
+    """
+    out = {}
+    # Cube: every face shows the whole texture, upright when seen from outside.
+    pos, nrm, uv, tri = [], [], [], []
+    faces = [  # normal, right, up
+        ((0, 0, 1), (1, 0, 0), (0, 1, 0)),
+        ((0, 0, -1), (-1, 0, 0), (0, 1, 0)),
+        ((1, 0, 0), (0, 0, -1), (0, 1, 0)),
+        ((-1, 0, 0), (0, 0, 1), (0, 1, 0)),
+        ((0, 1, 0), (1, 0, 0), (0, 0, -1)),
+        ((0, -1, 0), (1, 0, 0), (0, 0, 1)),
+    ]
+    for n, r, u in faces:
+        base = len(pos)
+        for fr, fu in ((0, 0), (1, 0), (1, 1), (0, 1)):
+            p = tuple(0.5 * n[i] + (fr - 0.5) * r[i] + (fu - 0.5) * u[i] for i in range(3))
+            pos.append(p)
+            nrm.append(tuple(float(c) for c in n))
+            uv.append((float(fr), float(fu)))
+        tri += [base, base + 1, base + 2, base, base + 2, base + 3]
+    out[10202] = MeshData("UnityCube", pos, nrm, uv, [tri])
+
+    # Plane: 10x10, facing +Y. Unity puts uv (0,0) at its (+5, +5) corner,
+    # i.e. u grows toward -X and v toward -Z (Unity) = +Z (Godot, mirrored).
+    pos, nrm, uv, tri = [], [], [], []
+    n = 10
+    for j in range(n + 1):
+        for i in range(n + 1):
+            x = -5 + 10 * i / n
+            z = -5 + 10 * j / n
+            pos.append((x, 0.0, z))
+            nrm.append((0.0, 1.0, 0.0))
+            uv.append(((5 - x) / 10, (5 + z) / 10))
+    for j in range(n):
+        for i in range(n):
+            a = j * (n + 1) + i
+            b, c, d = a + 1, a + n + 1, a + n + 2
+            tri += [a, c, d, a, d, b]  # CCW seen from +Y
+    out[10209] = MeshData("UnityPlane", pos, nrm, uv, [tri])
+    return out
+
+
 def godot_name(rel: str) -> str:
     return rel.replace("\\", "/")
 
@@ -55,6 +104,7 @@ class Project:
     texture_res: dict = field(default_factory=dict)  # guid -> res:// png
     audio_res: dict = field(default_factory=dict)  # guid -> res:// ogg
     script_names: dict = field(default_factory=dict)  # guid -> class name
+    builtin_res: dict = field(default_factory=dict)  # unity builtin fileID -> res:// obj
     font_res: dict = field(default_factory=dict)
     warnings: list = field(default_factory=list)
 
@@ -82,6 +132,12 @@ class Project:
     # conversion ---------------------------------------------------------
     def convert_all(self):
         self.index()
+        bdir = self.out_root / self.out_sub / "builtin"
+        bdir.mkdir(parents=True, exist_ok=True)
+        for fid, md in builtin_unity_meshes().items():
+            dst = bdir / f"{md.name}.obj"
+            dst.write_text(mesh_to_obj(md), encoding="utf-8")
+            self.builtin_res[fid] = self.res(dst)
         for guid, p in sorted(self.guid_to_path.items(), key=lambda kv: str(kv[1])):
             if not p.is_file():
                 continue

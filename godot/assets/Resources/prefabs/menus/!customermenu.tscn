@@ -1,12 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/Material/green.tres" id="1_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/green.tres" id="2_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1.2, 1.8, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(1, 1, 1)
 
 [node name="!customermenu" type="RigidBody3D" groups=["Physics"]]
 transform = Transform3D(1, 0, 0, 0, 0.0288949, 0.999582, 0, -0.999582, 0.0288949, 8.04399, 3.09994, 19.6317)
@@ -18,8 +16,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2, 0, 0, 0, 1.8, 0, 0, 0, 0.1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
-mesh = SubResource("BoxMesh_2")
-surface_material_override/0 = ExtResource("1_r")
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
 
 [node name="PickupObject" type="Node" parent="_Scaled"]
 metadata/unity_fields = {"createdInScene": 0, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0.75, 0, 0), "heldRotateXOffset": -30}
