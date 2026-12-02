@@ -51,11 +51,14 @@ func owner_body() -> RigidBody3D:
 ## part of the new owner and moves/collides with it.
 static func attach_body_to(body: RigidBody3D, new_owner: RigidBody3D, visual_parent: Node3D) -> void:
 	var xf := body.global_transform
+	var moved: Array = body.get_meta("moved_shapes", [])
 	for c in body.get_children():
 		if c is CollisionShape3D:
 			var cxf: Transform3D = c.global_transform
 			c.reparent(new_owner, false)
 			c.global_transform = cxf
+			moved.append(c)
+	body.set_meta("moved_shapes", moved)
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	body.freeze = true
 	body.collision_layer = 0
@@ -64,11 +67,42 @@ static func attach_body_to(body: RigidBody3D, new_owner: RigidBody3D, visual_par
 	body.global_transform = xf
 
 
+## Removes an object that was attached with attach_body_to (e.g. a served
+## burger), together with the collision shapes it left on its new owner.
+static func destroy_attached(body: Node3D) -> void:
+	if not is_instance_valid(body):
+		return
+	for s in body.get_meta("moved_shapes", []):
+		if is_instance_valid(s):
+			s.queue_free()
+	body.queue_free()
+
+
+## Physics.Linecast against the static world: triggers and every moving body
+## (props, players, NPCs) are ignored. Returns the hit, or {} when clear.
+static func linecast(world: World3D, from: Vector3, to: Vector3, mask := 0xFFFFFFFF) -> Dictionary:
+	var space := world.direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(from, to, mask)
+	for i in 16:
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or hit.collider is StaticBody3D:
+			return hit
+		var ex := q.exclude
+		ex.append(hit.rid)
+		q.exclude = ex
+	return {}
+
+
+## Distance ignoring height.
+static func flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 ## Adds a spawned node to the running world (the current scene, or the root
 ## when running without one, e.g. in headless tests).
 func spawn_in_world(n: Node) -> void:
 	var tree := get_tree()
-	(tree.current_scene if tree.current_scene else tree.root).add_child(n)
+	(tree.current_scene if tree.current_scene else tree.root).add_child(n, true)
 
 
 ## First MeshInstance3D that renders this GameObject.
@@ -83,3 +117,12 @@ func renderer() -> MeshInstance3D:
 			if m:
 				return m
 	return null
+
+
+## A physics mask of every Unity layer except `layers` (Unity layer N is
+## Godot physics layer bit N, see the converter).
+static func mask_without(layers: Array[int]) -> int:
+	var m := 0xFFFFFFFF
+	for l in layers:
+		m &= ~(1 << l)
+	return m

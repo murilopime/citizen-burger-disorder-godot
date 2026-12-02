@@ -9,6 +9,7 @@ size = Vector3(1, 1, 1)
 
 [node name="triggeroven" type="Area3D"]
 transform = Transform3D(6.78253, 0, 0, 0, 6.20094, 0, 0, 0, 3.3583, -15.4277, 5.33094, 33.9648)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_1")

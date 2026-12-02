@@ -17,6 +17,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7599, -0.756658, 42.3788)
 mass = 1
 angular_damp = 0.05
 continuous_cd = true
+collision_mask = 4294934527
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

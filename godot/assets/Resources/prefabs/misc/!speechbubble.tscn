@@ -2,8 +2,9 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_6.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/speechBubbleTex.tres" id="2_r"]
-[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="3_r"]
-[ext_resource type="Material" path="res://assets/Material/burger.tres" id="4_r"]
+[ext_resource type="Script" path="res://scripts/unity/RotateToLookAtCamera.gd" id="3_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="4_r"]
+[ext_resource type="Material" path="res://assets/Material/burger.tres" id="5_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1, 1, 1)
@@ -15,6 +16,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("2_r")
 
 [node name="RotateToLookAtCamera" type="Node" parent="."]
+script = ExtResource("3_r")
 metadata/unity_fields = {"YFlip": -180, "XFlip": 0}
 
 [node name="ShrinkWhenClose" type="Node" parent="."]
@@ -23,11 +25,12 @@ metadata/unity_fields = {}
 
 [node name="!speech" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, -1.5, 0, 1.5, 0, 0.03, 0, 0, 0, 0, 0)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="!speech"]
 shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="!speech"]
-mesh = ExtResource("3_r")
+mesh = ExtResource("4_r")
 cast_shadow = 0
-surface_material_override/0 = ExtResource("4_r")
+surface_material_override/0 = ExtResource("5_r")

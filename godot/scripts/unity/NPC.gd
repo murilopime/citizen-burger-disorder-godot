@@ -1,0 +1,396 @@
+class_name NPC
+extends UnityComponent
+## Port of NPC.cs: a customer (or a passer-by). It walks the waypoint graph
+## to the restaurant entrance, gathers a group, finds a free table, sits at
+## its seat and orders; once served (or after waiting too long) the group
+## leaves through one of the exits and despawns.
+
+enum Wants { TO_EXIT_SCENE, TO_ENTER, TO_FIND_SEAT, TO_GET_TO_SEAT, TO_GET_MENU, TO_LEAVE, TO_EAT, TO_IDLE }
+
+const NODE_REACHED := 10.0  ## waypoint reached (outside)
+const SEAT_NODE_REACHED := 3.0  ## waypoint reached on the way to the seat
+const SEAT_REACHED := 1.0
+const MAX_WAITING := 6  ## customers queueing at the entrance at most
+const UNSAFE_DISTANCE := 7.0  ## keep this far from "!AvoidNodes"
+const FOLLOW_WEIGHT := 1.0
+const AVOID_NODES_WEIGHT := 0.6
+const STUCK_CHECK_DELAY := 5.0
+const MENU_WAIT := 120.0
+const FOOD_WAIT := 400.0
+const GROUP_RADIUS := 40.0
+const BASE_SPEED := 14.0  ## walking speed in units/s, before the random factor
+const STEER_GAIN := 6.0  ## how fast the velocity follows the wanted velocity
+const TURN_SPEED := 8.0
+const SKIN := "res://assets/Resources/skins/materials/%s.tres"
+## Unity layers the NPC raycasts see through (NPC.layerMask and
+## NPC.pathfindLayerMask): Player, InvisibleWall, NPC, Node, NodeBlockingWall.
+const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
+const PATHFIND_LAYERS_IGNORED: Array[int] = [8, 12, 14, 15]
+
+static var npcs_waiting := 0  ## Enterance.npcsWaiting
+static var current_npcs := 0  ## SpawnNPC.currentNPCs
+static var all: Array[NPC] = []
+
+var currently_wants := Wants.TO_EXIT_SCENE
+var previously_wanted := Wants.TO_EXIT_SCENE
+var desired_group_size := 2
+var my_npc_group: Array[NPC] = []
+var my_npc_group_leader: NPC
+var target_seat: TableNodes
+var inside := false
+var exit_node: Node3D
+var path_to_follow: Array[Node3D] = []
+var idle_time_min := 2.0
+var idle_time_rand := 0.0
+var idle_start_time := 0.0
+var menu_wait_start_time := 0.0
+var food_wait_start_time := 0.0
+
+var body: RigidBody3D
+
+var _graph: GraphScript
+var _avoid_nodes: Array[Node3D] = []
+var _bias := Vector3.ZERO  ## random offset from waypoints, so crowds spread out
+var _speed := BASE_SPEED
+var _now := 0.0
+var _last_stuck_check := 0.0
+var _times_stuck := 0
+
+
+func _ready() -> void:
+	body = owner_body()
+	if body == null:
+		set_physics_process(false)
+		return
+	all.append(self)
+	body.set_meta("npc", self)
+	idle_time_min = float(field("idleTimeMin", 2.0))
+	desired_group_size = int(field("desiredGroupSize", desired_group_size))
+	# Turning is done by the script; physics only moves the body.
+	body.axis_lock_angular_x = true
+	body.axis_lock_angular_z = true
+	body.can_sleep = false  # forces alone do not wake a sleeping body
+	_graph = GraphScript.named("!NavigationGraph")
+	var avoid := _world_root().find_child("!AvoidNodes", true, false)
+	if avoid:
+		for c in avoid.get_children():
+			if c is Node3D:
+				_avoid_nodes.append(c)
+	_new_bias(5.0)
+	_speed = BASE_SPEED * randf_range(0.9, 1.5)
+	find_exit(true)
+
+
+func _exit_tree() -> void:
+	all.erase(self)
+
+
+static func of(node: Node) -> NPC:
+	if node and node.has_meta("npc"):
+		return node.get_meta("npc") as NPC
+	return null
+
+
+func _world_root() -> Node:
+	var tree := get_tree()
+	return tree.current_scene if tree.current_scene else tree.root
+
+
+func set_wants(w: Wants) -> void:
+	previously_wanted = currently_wants
+	currently_wants = w
+
+
+func set_skin(skin_name: String) -> void:
+	var path := SKIN % skin_name
+	var mesh := renderer()
+	if mesh and ResourceLoader.exists(path):
+		mesh.set_surface_override_material(0, load(path))
+
+
+# ---------------------------------------------------------------- update ----
+
+func _physics_process(delta: float) -> void:
+	_now += delta
+	if _graph == null:
+		return
+	match currently_wants:
+		Wants.TO_ENTER:
+			_walk_path(_graph.entrance, false)
+		Wants.TO_EXIT_SCENE:
+			_walk_path(exit_node, true)
+		Wants.TO_IDLE:
+			_brake()
+			if _now > idle_time_min + idle_time_rand + idle_start_time:
+				currently_wants = previously_wanted
+				if currently_wants == Wants.TO_EXIT_SCENE:
+					find_exit(false)
+					_create_path(exit_node.global_position)
+		Wants.TO_FIND_SEAT:
+			_brake()
+			_find_seat()
+		Wants.TO_GET_TO_SEAT:
+			_get_to_seat()
+		Wants.TO_LEAVE:
+			_brake()
+			_leave()
+		Wants.TO_GET_MENU:
+			_brake()
+			if _now > menu_wait_start_time + MENU_WAIT:
+				currently_wants = Wants.TO_LEAVE
+		Wants.TO_EAT:
+			_brake()
+			if _now > food_wait_start_time + FOOD_WAIT:
+				currently_wants = Wants.TO_LEAVE
+
+
+## toEnter / toExitScene: follow the path towards `goal`, then queue up at
+## the entrance (entering) or despawn (exiting).
+func _walk_path(goal: Node3D, exiting: bool) -> void:
+	if goal == null:
+		return
+	if path_to_follow.is_empty():
+		_create_path(goal.global_position)
+		if path_to_follow.is_empty():
+			_arrived(exiting)  # no route at all: give up on this leg
+		return
+	var pos := body.global_position
+	if flat_distance(path_to_follow[0].global_position + _bias, pos) < NODE_REACHED:
+		if exiting or npcs_waiting < MAX_WAITING:
+			path_to_follow.remove_at(0)
+		else:
+			# Too many people waiting: walk away instead.
+			set_wants(Wants.TO_EXIT_SCENE)
+			find_exit(false)
+			_create_path(exit_node.global_position)
+			return
+		if randf() > 0.5:
+			_new_bias(5.0)
+	if path_to_follow.is_empty():
+		_arrived(exiting)
+		return
+	if _now > _last_stuck_check + STUCK_CHECK_DELAY:
+		_last_stuck_check = _now
+		var mask := mask_without(SIGHT_LAYERS_IGNORED if exiting else PATHFIND_LAYERS_IGNORED)
+		var hit := linecast(body.get_world_3d(), pos, path_to_follow[0].global_position, mask)
+		if not hit.is_empty() and pos.distance_to(hit.position) < 3.0:
+			_new_bias(0.2)
+			_create_path(goal.global_position)
+			_times_stuck += 1
+			return
+	_steer(path_to_follow[0].global_position + _bias, AVOID_NODES_WEIGHT)
+
+
+func _arrived(exiting: bool) -> void:
+	if exiting:
+		current_npcs -= 1
+		body.queue_free()
+		set_physics_process(false)
+	else:
+		npcs_waiting += 1
+		inside = true
+		set_wants(Wants.TO_FIND_SEAT)
+
+
+## toFindSeat: gather a group of the wanted size and look for a table.
+func _find_seat() -> void:
+	var tg := TableGraph.instance
+	if tg == null:
+		return
+	var group: Array[NPC] = [self]
+	if desired_group_size > 1:
+		for other in all:
+			if group.size() >= desired_group_size:
+				break
+			if other == self or not is_instance_valid(other.body):
+				continue
+			if other.body.global_position.distance_to(body.global_position) < GROUP_RADIUS \
+					and (other.currently_wants == Wants.TO_FIND_SEAT or other.currently_wants == Wants.TO_IDLE) \
+					and other.desired_group_size == desired_group_size:
+				group.append(other)
+	if group.size() > 1 and group.size() == desired_group_size:
+		var table := tg.find_unoccupied_table_for_group(group.size())
+		if table >= 0:
+			my_npc_group = group
+			for m in group:
+				if m != self:
+					m.my_npc_group_leader = self
+				m._take_free_seat(tg.seats_of(table))
+			return
+		if desired_group_size == 4 and randf() > 0.8:
+			desired_group_size = 2  # a big group splits up when there is no room
+		my_npc_group = []
+		my_npc_group_leader = null
+		_go_idle(randf_range(20, 40))
+	elif desired_group_size == 1:
+		var table := tg.find_unoccupied_table_for_group(1)
+		if table >= 0 and _take_free_seat(tg.seats_of(table)):
+			return  # (the original went idle here too, delaying solo customers)
+		_go_idle(randf_range(20, 40))
+	else:
+		my_npc_group = []
+		my_npc_group_leader = null
+		_go_idle(randf_range(10, 30))
+
+
+func _take_free_seat(seats: Array) -> bool:
+	for s in seats:
+		var seat := s as TableNodes
+		if not seat.occupied:
+			target_seat = seat
+			seat.set_occupied(true)
+			set_wants(Wants.TO_GET_TO_SEAT)
+			var start := _graph.closest_node(body.global_position)
+			var goal := _graph.closest_visible_node(seat.seat_position(), body.global_position)
+			path_to_follow = _graph.find_path(start, goal)
+			npcs_waiting -= 1
+			return true
+	push_warning("%s: no free seat found" % body.name)
+	return false
+
+
+func _go_idle(seconds: float) -> void:
+	set_wants(Wants.TO_IDLE)
+	idle_start_time = _now
+	idle_time_rand = seconds
+
+
+## toGetToSeat: follow the path while the seat is out of sight, then walk
+## straight to it and sit down.
+func _get_to_seat() -> void:
+	if target_seat == null:
+		set_wants(Wants.TO_LEAVE)
+		return
+	var pos := body.global_position
+	var seat := target_seat.seat_position()
+	if not path_to_follow.is_empty() and flat_distance(path_to_follow[0].global_position, pos) < SEAT_NODE_REACHED:
+		path_to_follow.remove_at(0)
+	var dist := flat_distance(seat, pos)
+	if dist < SEAT_REACHED:
+		_sit()
+		return
+	var blocked := not linecast(body.get_world_3d(), pos, seat, mask_without(SIGHT_LAYERS_IGNORED)).is_empty()
+	if blocked and not path_to_follow.is_empty():
+		_steer(path_to_follow[0].global_position, AVOID_NODES_WEIGHT, 0.8)
+		return
+	var avoid := AVOID_NODES_WEIGHT * (0.2 if dist < 6.0 else 1.0)
+	# Slow down on the last few units so they do not overshoot the chair.
+	_steer(seat, avoid, clampf(dist / 4.0, 0.25, 1.0))
+
+
+func _sit() -> void:
+	var table := target_seat.get_table()
+	body.linear_velocity = Vector3.ZERO
+	set_wants(Wants.TO_EAT)
+	food_wait_start_time = _now
+	if table:
+		table.npc_at_table = self
+		table.generate_food_order()
+
+
+## toLeave: the group leader waits until everybody wants to go, then the
+## whole group frees its seats and heads for an exit.
+func _leave() -> void:
+	if my_npc_group_leader != null and is_instance_valid(my_npc_group_leader):
+		return
+	for m in my_npc_group:
+		if is_instance_valid(m) and m.currently_wants != Wants.TO_LEAVE:
+			return
+	var members: Array[NPC] = [self]
+	if desired_group_size > 1 and not my_npc_group.is_empty():
+		members = my_npc_group
+	for m in members:
+		if is_instance_valid(m):
+			m._head_out()
+
+
+func _head_out() -> void:
+	if target_seat:
+		var table := target_seat.get_table()
+		if table and table.npc_at_table == self:
+			table.npc_at_table = null
+			table.clear_order()
+		target_seat.set_occupied(false)
+		target_seat = null
+	find_exit(false)
+	_create_path(exit_node.global_position)
+	set_wants(Wants.TO_EXIT_SCENE)
+
+
+# ---------------------------------------------------------- navigation ----
+
+## NPC.FindExit: a random "Despawner", optionally not the nearest one (so new
+## people do not leave where they came from).
+func find_exit(exclude_nearest: bool) -> void:
+	var exits := get_tree().get_nodes_in_group("Despawner")
+	if exits.is_empty():
+		return
+	if exclude_nearest and exits.size() > 1:
+		var nearest := 0
+		for i in exits.size():
+			if (exits[i] as Node3D).global_position.distance_to(body.global_position) \
+					< (exits[nearest] as Node3D).global_position.distance_to(body.global_position):
+				nearest = i
+		exits.remove_at(nearest)
+	exit_node = exits[randi() % exits.size()]
+
+
+func _create_path(target: Vector3) -> void:
+	var start := _graph.closest_visible_node(body.global_position, body.global_position)
+	var goal := _graph.closest_node(target, start)
+	if start == -1:
+		start = _graph.closest_node(body.global_position)
+	path_to_follow = _graph.find_path(start, goal)
+
+
+func _new_bias(radius: float) -> void:
+	var v := Vector2.from_angle(randf() * TAU) * radius * sqrt(randf())
+	_bias = Vector3(v.x, 0.0, v.y)
+
+
+## Seek(target) + SeparateAvoidNodes(): turn towards the target and push the
+## body there at walking speed (scaled by `speed_scale`).
+func _steer(target: Vector3, avoid_weight: float, speed_scale := 1.0) -> void:
+	var pos := body.global_position
+	var seek := target - pos
+	seek.y = 0.0
+	if seek.length_squared() < 1e-6:
+		_brake()
+		return
+	seek = seek.normalized() * FOLLOW_WEIGHT
+	var dir := seek + _separate_avoid_nodes(pos) * avoid_weight
+	dir.y = 0.0
+	if dir.length_squared() < 1e-6:
+		_brake()
+		return
+	_face(seek)
+	_drive(dir.normalized() * _speed * speed_scale)
+
+
+func _separate_avoid_nodes(pos: Vector3) -> Vector3:
+	var push := Vector3.ZERO
+	for n in _avoid_nodes:
+		var away := pos - n.global_position
+		away.y = 0.0
+		if away.length() < UNSAFE_DISTANCE and away.length_squared() > 1e-6:
+			push += away.normalized()
+	return push
+
+
+func _drive(wanted: Vector3) -> void:
+	var v := body.linear_velocity
+	var dv := wanted - Vector3(v.x, 0.0, v.z)
+	body.apply_central_force(dv * STEER_GAIN * body.mass)
+
+
+func _brake() -> void:
+	_drive(Vector3.ZERO)
+	body.angular_velocity = Vector3.ZERO
+
+
+## Turns the body so its front (-Z, Unity's forward after mirroring) faces
+## `dir`, through angular velocity so physics stays in charge.
+func _face(dir: Vector3) -> void:
+	var fwd := -body.global_basis.z
+	var err := Vector2(fwd.x, fwd.z).angle_to(Vector2(dir.x, dir.z))
+	body.angular_velocity = Vector3(0.0, -err * TURN_SPEED, 0.0)

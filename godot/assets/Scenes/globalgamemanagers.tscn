@@ -76,6 +76,7 @@ fog_density = 0.07
 
 [node name="Table" type="StaticBody3D" parent="."]
 transform = Transform3D(6, 0, 0, 0, 1, 0, 0, 0, 22, 0, 4.57016, 2.40917)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Table"]
 shape = SubResource("BoxShape3D_1")
@@ -86,6 +87,7 @@ surface_material_override/0 = ExtResource("2_r")
 
 [node name="Cube" type="StaticBody3D" parent="Table"]
 transform = Transform3D(0.919841, 0, 0, 0, 10, 0, 0, 0, 0.993842, 0, -4.57016, 0)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Table/Cube"]
 shape = SubResource("BoxShape3D_1")
@@ -96,6 +98,7 @@ surface_material_override/0 = ExtResource("3_r")
 
 [node name="TableSplit" type="StaticBody3D" parent="Table"]
 transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Table/TableSplit"]
 shape = SubResource("BoxShape3D_1")
@@ -108,6 +111,7 @@ cast_shadow = 0
 
 [node name="TableSplit_2" type="StaticBody3D" parent="Table"]
 transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Table/TableSplit_2"]
 shape = SubResource("BoxShape3D_1")
@@ -127,6 +131,8 @@ angular_damp = 0.3
 continuous_cd = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
+collision_layer = 8192
+collision_mask = 4286598911
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="NPC"]
@@ -151,6 +157,8 @@ angular_damp = 0.3
 continuous_cd = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
+collision_layer = 8192
+collision_mask = 4286598911
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="NPC_2"]
@@ -175,6 +183,8 @@ angular_damp = 0.05
 continuous_cd = true
 metadata/unity_step_offset = 0.3
 floor_max_angle = 0.785398
+collision_layer = 256
+collision_mask = 4290650111
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="Player"]
@@ -207,6 +217,8 @@ angular_damp = 0.05
 continuous_cd = true
 metadata/unity_step_offset = 0.3
 floor_max_angle = 0.785398
+collision_layer = 256
+collision_mask = 4290650111
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="Player_2"]
@@ -239,6 +251,8 @@ angular_damp = 0.05
 continuous_cd = true
 metadata/unity_step_offset = 0.3
 floor_max_angle = 0.785398
+collision_layer = 256
+collision_mask = 4290650111
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="Player_3"]
@@ -264,6 +278,7 @@ shape = SubResource("CapsuleShape3D_2")
 
 [node name="!Flooor" type="StaticBody3D" parent="."]
 transform = Transform3D(100, 0, 0, 0, 7.02615, 0, 0, 0, 100, -62.807, -1.25871, 0)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="!Flooor"]
 shape = SubResource("BoxShape3D_1")
@@ -281,6 +296,8 @@ angular_damp = 0.3
 continuous_cd = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
+collision_layer = 8192
+collision_mask = 4286598911
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="NPC_3"]
@@ -298,6 +315,7 @@ shape = SubResource("CapsuleShape3D_2")
 
 [node name="!Flooor_2" type="StaticBody3D" parent="."]
 transform = Transform3D(100, 0, 0, 0, 7.02615, 0, 0, 0, 100, -59.1714, -2.33556, 0)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="!Flooor_2"]
 shape = SubResource("BoxShape3D_1")
@@ -315,6 +333,8 @@ angular_damp = 0.05
 continuous_cd = true
 metadata/unity_step_offset = 0.3
 floor_max_angle = 0.785398
+collision_layer = 256
+collision_mask = 4290650111
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="PlayerRender"]
@@ -345,6 +365,8 @@ mass = 1
 angular_damp = 0.05
 freeze = true
 freeze_mode = 1
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom"]
@@ -384,6 +406,8 @@ angular_damp = 0.05
 freeze = true
 freeze_mode = 1
 continuous_cd = true
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="bun-bottom/burger-bottom/Cheese"]
@@ -417,6 +441,8 @@ gravity_scale = 0.0
 angular_damp = 0.05
 freeze = true
 freeze_mode = 1
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="bun-bottom/burger-bottom/bun-top"]
@@ -453,6 +479,8 @@ freeze = true
 freeze_mode = 1
 continuous_cd = true
 physics_material_override = SubResource("PhysicsMaterial_8")
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("Animator", "NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="bun-bottom/burger-bottom/Lettuce"]
@@ -488,6 +516,8 @@ angular_damp = 0.05
 freeze = true
 freeze_mode = 1
 continuous_cd = true
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="bun-bottom/burger-bottom/Patty"]
@@ -523,6 +553,8 @@ angular_damp = 0.05
 freeze = true
 freeze_mode = 1
 continuous_cd = true
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="bun-bottom/burger-bottom/Tomato"]
@@ -558,6 +590,8 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("24_r")
 
 [node name="Trigger" type="Area3D" parent="bun-bottom/burger-bottom/triggerBunStack"]
+collision_layer = 1048576
+collision_mask = 4294955007
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom/burger-bottom/triggerBunStack/Trigger"]
 shape = SubResource("BoxShape3D_1")
@@ -575,6 +609,8 @@ angular_damp = 0.05
 freeze = true
 freeze_mode = 1
 continuous_cd = true
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="bun-bottom/burger-bottom/Tomato_2"]
@@ -603,6 +639,7 @@ shape = SubResource("BoxShape3D_10")
 
 [node name="!Flooor_3" type="StaticBody3D" parent="."]
 transform = Transform3D(100, 0, 0, 0, 1, 0, 0, 0, 100, 0, -0.352905, 0)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="!Flooor_3"]
 shape = SubResource("BoxShape3D_1")
@@ -642,6 +679,8 @@ angular_damp = 0.05
 continuous_cd = true
 metadata/unity_step_offset = 0.3
 floor_max_angle = 0.785398
+collision_layer = 256
+collision_mask = 4290650111
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="Player_4"]
@@ -674,6 +713,8 @@ angular_damp = 0.3
 continuous_cd = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
+collision_layer = 8192
+collision_mask = 4286598911
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="NPC_4"]
@@ -698,6 +739,8 @@ angular_damp = 0.05
 continuous_cd = true
 metadata/unity_step_offset = 0.3
 floor_max_angle = 0.785398
+collision_layer = 256
+collision_mask = 4290650111
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="Player_5"]
@@ -736,6 +779,8 @@ angular_damp = 0.05
 continuous_cd = true
 metadata/unity_step_offset = 0.3
 floor_max_angle = 0.785398
+collision_layer = 256
+collision_mask = 4290650111
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="Player_6"]
@@ -768,6 +813,8 @@ angular_damp = 0.3
 continuous_cd = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
+collision_layer = 8192
+collision_mask = 4286598911
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="NPC_5"]

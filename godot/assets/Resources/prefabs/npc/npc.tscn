@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://assets/Resources/skins/materials/1.tres" id="1_r"]
+[ext_resource type="Script" path="res://scripts/unity/NPC.gd" id="2_r"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 1
@@ -19,6 +20,8 @@ angular_damp = 0.3
 continuous_cd = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
+collision_layer = 8192
+collision_mask = 4286598911
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="."]
@@ -29,6 +32,7 @@ mesh = SubResource("CapsuleMesh_2")
 surface_material_override/0 = ExtResource("1_r")
 
 [node name="NPC" type="Node" parent="_Scaled"]
+script = ExtResource("2_r")
 metadata/unity_fields = {"playerToFollow": null, "nodeToFollow": null, "targetToFollow": null, "pathToFollow": [], "isFollowingPlayer": 0, "isFollowingTableNode": 0, "inside": 0, "exitNode": null, "exitListz": [], "tableGraph": null, "myNPCGroup": [], "myNPCGroupLeader": null, "targetSeat": null, "currentlyWants": 0, "previouslyWanted": 0, "idleTimeMin": 2, "idleTimeRand": 0, "idleStartTime": 0, "waitUntilNextIdle": 5, "desiredGroupSize": 2, "foodWaitStartTime": 0, "npcYRotationOffset": 74.9999}
 
 [node name="NetworkObject" type="Node" parent="_Scaled"]

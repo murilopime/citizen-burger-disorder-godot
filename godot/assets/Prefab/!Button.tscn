@@ -11,6 +11,8 @@ size = Vector2(1, 1)
 [node name="!Button" type="Area3D"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36.3159, 5.74421, 4.72)
 metadata/unity_layer = 19
+collision_layer = 524288
+collision_mask = 4294959103
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

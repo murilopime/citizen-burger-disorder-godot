@@ -309,6 +309,18 @@ class SceneConverter:
                 self.add_shape(area, c, bake if content is node else np.eye(3), np.zeros(3))
         if ntype in ("StaticBody3D", "RigidBody3D"):
             self.copy_physmat(node, solid)
+        # Unity layer N -> Godot physics layer bit N; mask = collision matrix row.
+        layer_bits = str(1 << layer)
+        layer_mask = str(self.p.layer_mask(layer))
+        # (Godot's default mask is 1, so the mask is always written.)
+        if ntype != "Node3D":
+            if layer:
+                node.props["collision_layer"] = layer_bits
+            node.props["collision_mask"] = layer_mask
+        if triggers:
+            if layer:
+                area.props["collision_layer"] = layer_bits
+            area.props["collision_mask"] = layer_mask
 
         # ---- rendering -------------------------------------------------------
         promote = [content is node and ntype == "Node3D"]

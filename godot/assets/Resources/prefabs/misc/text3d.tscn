@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/unity/RotateToLookAtCamera.gd" id="1_r"]
+
 [node name="text3d" type="Label3D"]
 transform = Transform3D(-5.06288e-07, 0, 1, 0, 1, 0, -1, 0, -5.06288e-07, -11.7883, 9.44292, -5.33283)
 text = "Hello World"
@@ -12,6 +14,7 @@ modulate = Color(1, 1, 1, 1)
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="RotateToLookAtCamera" type="Node" parent="."]
+script = ExtResource("1_r")
 metadata/unity_fields = {"YFlip": -180, "XFlip": 0}
 
 [node name="ShrinkWhenClose" type="Node" parent="."]

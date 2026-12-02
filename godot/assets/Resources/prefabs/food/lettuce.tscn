@@ -18,6 +18,8 @@ mass = 1
 angular_damp = 0.5
 continuous_cd = true
 physics_material_override = SubResource("PhysicsMaterial_2")
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("Animator", "NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="."]

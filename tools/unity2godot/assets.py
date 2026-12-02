@@ -107,6 +107,25 @@ class Project:
     builtin_res: dict = field(default_factory=dict)  # unity builtin fileID -> res:// obj
     font_res: dict = field(default_factory=dict)
     warnings: list = field(default_factory=list)
+    _layer_matrix: list = None
+
+    # physics layers -------------------------------------------------------
+    def layer_mask(self, layer: int) -> int:
+        """Unity's layer collision matrix row for `layer`, as a Godot mask.
+
+        Unity layer N maps to Godot physics layer N + 1 (bit N), so masks
+        carry over bit for bit."""
+        if self._layer_matrix is None:
+            self._layer_matrix = []
+            f = self.unity_assets.parent / "ProjectSettings" / "DynamicsManager.asset"
+            if f.exists():
+                text = f.read_text(errors="replace")
+                m = re.search(r"m_LayerCollisionMatrix:\s*\n((?:\s*-\s*\d+\s*\n?)+)", text)
+                if m:
+                    self._layer_matrix = [int(v) for v in re.findall(r"\d+", m.group(1))]
+        if 0 <= layer < len(self._layer_matrix):
+            return self._layer_matrix[layer] & 0xFFFFFFFF
+        return 0xFFFFFFFF
 
     # paths --------------------------------------------------------------
     def out_path(self, unity_file: Path, new_ext: str) -> Path:

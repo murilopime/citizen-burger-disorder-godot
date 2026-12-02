@@ -9,6 +9,7 @@ height = 1
 
 [node name="node" type="StaticBody3D" groups=["Node"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189.22, 10.2512, -130.667)
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_1")

@@ -19,3 +19,12 @@ func _ready() -> void:
 		player.rotation.y = spawn.global_rotation.y
 	else:
 		push_warning("Level has no 'Spawn' node; spawning player at the origin")
+	start_npc_spawners(level)
+
+
+## SpawnPlayer enabled every "Spawner" on the server; this game is the server.
+static func start_npc_spawners(world: Node) -> void:
+	SpawnNPC.reset()
+	for s in world.find_children("SpawnNPC", "Node", true, false):
+		if s is SpawnNPC:
+			s.process_mode = Node.PROCESS_MODE_INHERIT

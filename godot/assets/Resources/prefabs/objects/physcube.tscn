@@ -10,6 +10,7 @@ size = Vector3(2, 2, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.153, 0.889416, 33.659)
 mass = 1
 angular_damp = 0.05
+collision_mask = 4294934527
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="."]

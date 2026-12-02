@@ -23,7 +23,9 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] First-person player with stretchy arms: grab, carry and drop objects
   - [x] Food cooking (raw → cooked → burnt) on the grill and in the oven
   - [x] Burger stacking, serving on plates, washing plates in the sink, tips on the register
-- [ ] Phase 3 — AI: customers (NPC), rats
+- [ ] Phase 3 — AI
+  - [x] Customers: walk the waypoint graph, group up, sit, order (speech bubble), eat, tip, leave; passers-by
+  - [ ] Rats
 - [ ] Phase 4 — fire & physics polish
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
@@ -31,7 +33,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
-`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister` (see "Porting Unity scripts" below); the rest are still data only.
+`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister`, `NPC`, `SpawnNPC`, `GraphScript`, `TableGraph`, `TableNodes`, `Table`, `RotateToLookAtCamera` (see "Porting Unity scripts" below); the rest are still data only.
 
 ## Playing
 
@@ -68,4 +70,8 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`.
+
+Physics layers follow Unity: Unity layer N is Godot physics layer N + 1, and each
+body's mask is its row of Unity's layer collision matrix (so NPCs walk through
+invisible walls, players and each other, as in the original).

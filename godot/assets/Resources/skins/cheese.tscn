@@ -12,6 +12,8 @@ metadata/unity_layer = 20
 mass = 1
 angular_damp = 0.05
 continuous_cd = true
+collision_layer = 1048576
+collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="_Scaled" type="Node3D" parent="."]

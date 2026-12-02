@@ -51,6 +51,7 @@ angular_damp = 0.05
 freeze = true
 freeze_mode = 1
 continuous_cd = true
+collision_mask = 4294934527
 metadata/unity_components = PackedStringArray("Animator")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Truck"]
@@ -109,6 +110,7 @@ gravity_scale = 0.0
 angular_damp = 0.05
 freeze = true
 freeze_mode = 1
+collision_mask = 4294934527
 metadata/unity_components = PackedStringArray("FixedJoint")
 
 [node name="_Scaled" type="Node3D" parent="Truck/TruckRamp"]
@@ -127,12 +129,14 @@ gravity_scale = 0.0
 angular_damp = 0.05
 freeze = true
 freeze_mode = 1
+collision_mask = 4294934527
 metadata/unity_components = PackedStringArray("FixedJoint")
 
 [node name="_Scaled" type="Node3D" parent="TruckContentsTrigger"]
 transform = Transform3D(24.5335, 0, 0, 0, 10.8239, 0, 0, 0, 8.61921, 0, 0, 0)
 
 [node name="Trigger" type="Area3D" parent="TruckContentsTrigger/_Scaled"]
+collision_mask = 4294934527
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TruckContentsTrigger/_Scaled/Trigger"]
 shape = SubResource("BoxShape3D_7")

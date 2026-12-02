@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/unity/TableNodes.gd" id="1_r"]
+
 [sub_resource type="SphereShape3D" id="SphereShape3D_1"]
 radius = 0.5
 
@@ -10,6 +12,8 @@ height = 1
 [node name="tablenode" type="StaticBody3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2785, 4.03149, -13.3153)
 metadata/unity_layer = 8
+collision_layer = 256
+collision_mask = 4290650111
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_1")
@@ -19,6 +23,7 @@ disabled = true
 mesh = SubResource("SphereMesh_2")
 
 [node name="TableNodes" type="Node" parent="."]
+script = ExtResource("1_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="."]

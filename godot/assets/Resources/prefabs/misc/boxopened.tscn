@@ -18,6 +18,8 @@ metadata/unity_layer = 22
 mass = 1
 angular_damp = 0.05
 continuous_cd = true
+collision_layer = 4194304
+collision_mask = 4294463231
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -43,6 +45,8 @@ transform = Transform3D(-0.00507593, 0.999974, -0.00507175, 3.00814e-07, 0.00507
 metadata/unity_layer = 22
 mass = 1.2
 angular_damp = 0.05
+collision_layer = 4194304
+collision_mask = 4294463231
 metadata/unity_components = PackedStringArray("HingeJoint")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Box/Armature/1"]
@@ -58,6 +62,8 @@ transform = Transform3D(-0.006733, -0.999977, 2.40255e-07, 0.999977, -0.00673301
 metadata/unity_layer = 22
 mass = 0.6
 angular_damp = 0.05
+collision_layer = 4194304
+collision_mask = 4294463231
 metadata/unity_components = PackedStringArray("HingeJoint")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Box/Armature/3/6"]
@@ -69,6 +75,8 @@ transform = Transform3D(1.78536e-07, 1.79463e-07, 1, 0.999987, 0.00518135, -1.79
 metadata/unity_layer = 22
 mass = 0.1
 angular_damp = 0.05
+collision_layer = 4194304
+collision_mask = 4294463231
 metadata/unity_components = PackedStringArray("HingeJoint")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Box/Armature/3/6/4"]
@@ -88,6 +96,8 @@ transform = Transform3D(-0.0103617, 0.0101006, -0.999895, 0.00010474, 0.999949, 
 metadata/unity_layer = 22
 mass = 0.9
 angular_damp = 0.05
+collision_layer = 4194304
+collision_mask = 4294463231
 metadata/unity_components = PackedStringArray("HingeJoint")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Box/Armature/Bone_004/Bone_005/2"]
@@ -103,6 +113,8 @@ transform = Transform3D(0.00515335, 0.0208297, 0.99977, 0.000108636, -0.999783, 
 metadata/unity_layer = 22
 mass = 1
 angular_damp = 0.05
+collision_layer = 4194304
+collision_mask = 4294463231
 metadata/unity_components = PackedStringArray("HingeJoint")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Box/Armature/Bone_004/Bone_006/1"]
