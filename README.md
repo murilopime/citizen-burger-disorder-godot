@@ -19,7 +19,9 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 ## Status
 
 - [x] Phase 1 — asset & scene conversion (all 49 scenes/prefabs load without errors)
-- [ ] Phase 2 — single-player core: first-person player, picking up / dragging objects, food & cooking, grill, oven, sink, plates, register
+- [ ] Phase 2 — single-player core
+  - [x] First-person player with stretchy arms: grab, carry and drop objects
+  - [ ] Food & cooking, grill, oven, sink, plates, register, burger stacking
 - [ ] Phase 3 — AI: customers (NPC), rats
 - [ ] Phase 4 — fire & physics polish
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
@@ -28,6 +30,22 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 
 Unity scripts are not ported yet; each MonoBehaviour became a child `Node` named after
 the script, with its serialized field values stored in `metadata/unity_fields`.
+
+## Playing
+
+Run the project (F5); the main scene is `godot/scenes/game.tscn`.
+
+| Input | Action |
+|---|---|
+| WASD / arrows | Move |
+| Mouse | Look |
+| Shift / Ctrl | Run / walk slowly |
+| Hold Q / E | Stretch out the left / right arm |
+| Left mouse (with Q) / Right mouse or Alt (with E) | Grab with that hand; release to drop |
+| Esc | Free the mouse (click to capture again) |
+
+Tip: the arm points 30° above where you look (as in the original), so look
+down at the counter to reach food lying on it.
 
 ## Re-running the converter
 
