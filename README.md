@@ -29,8 +29,9 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
 - [ ] Phase 7 — improvements and bug fixes
 
-Unity scripts are not ported yet; each MonoBehaviour became a child `Node` named after
-the script, with its serialized field values stored in `metadata/unity_fields`.
+Each Unity MonoBehaviour became a child `Node` named after the script, with its
+serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
+`Grill`, `Oven` (see "Porting Unity scripts" below); the rest are still data only.
 
 ## Playing
 
