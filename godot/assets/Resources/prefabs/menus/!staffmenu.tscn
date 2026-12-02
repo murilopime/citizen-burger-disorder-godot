@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_3.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/StaffMenuTex 1.tres" id="2_r"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_1"]
+data = PackedVector3Array(0.043264, 1, 0.0168724, 0.043264, -1, 0.0168724, 1.5, -1, 0.02, 0.043264, 1, 0.0168724, 1.5, -1, 0.02, 1.5, 1, 0.02, 0, 1, 0.02, 0.043264, -1, 0.0168724, 0.043264, 1, 0.0168724, 0, 1, 0.02, 0, -1, 0.02, 0.043264, -1, 0.0168724, -0.043264, 1, 0.0168724, 0, -1, 0.02, 0, 1, 0.02, -0.043264, 1, 0.0168724, -0.043264, -1, 0.0168724, 0, -1, 0.02, -1.5, 1, 0.02, -0.043264, -1, 0.0168724, -0.043264, 1, 0.0168724, -1.5, 1, 0.02, -1.5, -1, 0.02, -0.043264, -1, 0.0168724, 0.043264, 1, -0.02, 1.5, 1, -0.02, 1.5, -1, -0.02, 0.043264, 1, -0.02, 1.5, -1, -0.02, 0.043264, -1, -0.02, 0, 1, -0.02, 0.043264, 1, -0.02, 0.043264, -1, -0.02, 0, 1, -0.02, 0.043264, -1, -0.02, 1e-06, -1, -0.02, -0.043264, 1, -0.02, 0, 1, -0.02, 1e-06, -1, -0.02, -0.043264, 1, -0.02, 1e-06, -1, -0.02, -0.043264, -1, -0.02, -1.5, 1, -0.02, -0.043264, 1, -0.02, -0.043264, -1, -0.02, -1.5, 1, -0.02, -0.043264, -1, -0.02, -1.5, -1, -0.02, -1.5, 1, 0.02, -1.5, 1, -0.02, -1.5, -1, -0.02, -1.5, 1, 0.02, -1.5, -1, -0.02, -1.5, -1, 0.02, 0.043264, -1, 0.0168724, 0.043264, -1, -0.02, 1.5, -1, -0.02, 0.043264, -1, 0.0168724, 1.5, -1, -0.02, 1.5, -1, 0.02, 0, -1, 0.02, 0.043264, -1, -0.02, 0.043264, -1, 0.0168724, 0, -1, 0.02, 1e-06, -1, -0.02, 0.043264, -1, -0.02, -0.043264, -1, 0.0168724, 1e-06, -1, -0.02, 0, -1, 0.02, -0.043264, -1, 0.0168724, -0.043264, -1, -0.02, 1e-06, -1, -0.02, -1.5, -1, 0.02, -0.043264, -1, -0.02, -0.043264, -1, 0.0168724, -1.5, -1, 0.02, -1.5, -1, -0.02, -0.043264, -1, -0.02, 1.5, -1, 0.02, 1.5, -1, -0.02, 1.5, 1, -0.02, 1.5, -1, 0.02, 1.5, 1, -0.02, 1.5, 1, 0.02, 0.043264, 1, -0.02, 0.043264, 1, 0.0168724, 1.5, 1, 0.02, 0.043264, 1, -0.02, 1.5, 1, 0.02, 1.5, 1, -0.02, 0, 1, -0.02, 0.043264, 1, 0.0168724, 0.043264, 1, -0.02, 0, 1, -0.02, 0, 1, 0.02, 0.043264, 1, 0.0168724, -0.043264, 1, -0.02, 0, 1, 0.02, 0, 1, -0.02, -0.043264, 1, -0.02, -0.043264, 1, 0.0168724, 0, 1, 0.02, -1.5, 1, -0.02, -0.043264, 1, 0.0168724, -0.043264, 1, -0.02, -1.5, 1, -0.02, -1.5, 1, 0.02, -0.043264, 1, 0.0168724)
+
+[node name="!staffmenu" type="RigidBody3D" groups=["Physics"]]
+transform = Transform3D(1, 0, 0, 0, -0.965926, -0.258819, 0, 0.258819, -0.965926, 9.47038, 6.28343, 17.5426)
+mass = 1
+angular_damp = 0.05
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="_Scaled" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.2, 0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
+
+[node name="PickupObject" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"createdInScene": 0, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0.6, 0.5, 0), "heldRotateXOffset": -15}
+
+[node name="DrawTexture" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"initNewTexOnStart": 1, "editable": 1, "lastDrawPos": Vector2(0, 0), "seenTutorial": 0, "generalTutorial": null, "leftHandTutorial": null, "rightHandTutorial": null, "usingLeftHandTutorial": null, "usingRightHandTutorial": null, "paperTutorial": null}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("ConcavePolygonShape3D_1")

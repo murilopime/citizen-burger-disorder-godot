@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_4.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/plate.tres" id="2_r"]
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="3_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2, 0.194586, 2)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2"]
+friction = 0.45
+bounce = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(1, 1, 1)
+
+[node name="plate" type="RigidBody3D" groups=["Physics"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.504887, 3.8655, 10.9997)
+metadata/unity_layer = 10
+mass = 1
+angular_damp = 0.05
+physics_material_override = SubResource("PhysicsMaterial_2")
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0481758, 0.00608444)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
+
+[node name="NetworkObject" type="Node" parent="."]
+metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
+
+[node name="PickupObject" type="Node" parent="."]
+metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0, 1), "heldRotateXOffset": -30}
+
+[node name="Flamable" type="Node" parent="."]
+metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 200, "burnoutAtHealth": -20, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 20, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
+
+[node name="triggerPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.8, 0, 0, 0, 0.1, 0, 0, 0, 1.8, 0, 0.0964031, 0)
+metadata/unity_layer = 10
+mesh = SubResource("BoxMesh_4")
+visible = false
+surface_material_override/0 = ExtResource("3_r")
+
+[node name="Trigger" type="Area3D" parent="triggerPlate"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="triggerPlate/Trigger"]
+shape = SubResource("BoxShape3D_3")
+
+[node name="Plate" type="Node" parent="triggerPlate"]
+metadata/unity_fields = {"foodOnPlate": []}

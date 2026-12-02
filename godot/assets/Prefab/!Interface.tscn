@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 1, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_2"]
+size = Vector2(1, 1)
+
+[node name="!Interface" type="StaticBody3D"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.9881, 7.2096, 3.71331)
+metadata/unity_layer = 19
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_1")
+disabled = true
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("QuadMesh_2")
+
+[node name="GInterface" type="Node" parent="."]
+metadata/unity_fields = {"elementPrefab": "unity:f4c018b7c0fb8e14c9198eed1d09ec87", "buttonPrefab": "unity:c4bab0418ef347d449bc42223a89cd65", "graphicElements": [], "screen": null, "origin": Vector3(0, 0, 0), "up": Vector3(0, 0, 0), "left": Vector3(0, 0, 0), "bounds": {"serializedVersion": 2, "x": 0, "y": 0, "width": 0, "height": 0}, "scale": Vector2(0, 0), "zLayer": 0.02, "backgroundColor": Color(0, 0, 0, 0)}

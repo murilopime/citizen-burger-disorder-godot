@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Material/greyDark.tres" id="1_r"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(1, 1, 1)
+
+[node name="!monitor" type="MeshInstance3D"]
+transform = Transform3D(-8.4631, 0.661392, 0.702147, -0.000247876, 6.6852, -0.13823, -8.5074, -0.658142, -0.698486, -32.7043, 7.88019, 8.7289)
+mesh = SubResource("BoxMesh_1")
+surface_material_override/0 = ExtResource("1_r")
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="GScreen" type="Node" parent="."]
+metadata/unity_fields = {"InterfacePrefab": "unity:!Interface.prefab", "NavigationPrefab": "unity:!Navigation.prefab", "computer": null, "screenBasePos": Vector3(0, 0, 0), "screenOrigin": Vector3(0, 0, 0), "screenResolution": Vector2(800, 450), "pixelsPerUnit": 0}
+
+[node name="Computer" type="Node" parent="."]
+metadata/unity_fields = {"portable": 0, "mPat": "res://assets/Material/Patty.tres", "mCedric": "res://assets/Material/Cedric.tres", "mGrace": "res://assets/Material/Grace.tres", "truckPrefab": "unity:truck.prefab", "cashRegister": null}

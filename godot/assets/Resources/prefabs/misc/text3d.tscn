@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[node name="text3d" type="Label3D"]
+transform = Transform3D(-5.06288e-07, 0, 1, 0, 1, 0, -1, 0, -5.06288e-07, -11.7883, 9.44292, -5.33283)
+text = "Hello World"
+font_size = 60
+pixel_size = 0.01
+outline_size = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+modulate = Color(1, 1, 1, 1)
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="RotateToLookAtCamera" type="Node" parent="."]
+metadata/unity_fields = {"YFlip": -180, "XFlip": 0}
+
+[node name="ShrinkWhenClose" type="Node" parent="."]
+metadata/unity_fields = {}

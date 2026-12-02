@@ -1,0 +1,16 @@
+# Godot
+godot/.godot/
+godot/android/
+godot/addons/.godot_ai_update/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

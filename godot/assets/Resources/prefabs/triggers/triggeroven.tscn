@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="1_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(1, 1, 1)
+
+[node name="triggeroven" type="Area3D"]
+transform = Transform3D(6.78253, 0, 0, 0, 6.20094, 0, 0, 0, 3.3583, -15.4277, 5.33094, 33.9648)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_2")
+visible = false
+surface_material_override/0 = ExtResource("1_r")
+
+[node name="Oven" type="Node" parent="."]
+metadata/unity_fields = {"sfxOvenCooking": null}

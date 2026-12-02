@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_6.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/speechBubbleTex.tres" id="2_r"]
+[ext_resource type="Material" path="res://assets/Material/burger.tres" id="3_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(1, 1, 1)
+
+[node name="!speechbubble" type="MeshInstance3D"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 24.0153, 7.63895, -2.29923)
+mesh = ExtResource("1_r")
+cast_shadow = 0
+surface_material_override/0 = ExtResource("2_r")
+
+[node name="RotateToLookAtCamera" type="Node" parent="."]
+metadata/unity_fields = {"YFlip": -180, "XFlip": 0}
+
+[node name="ShrinkWhenClose" type="Node" parent="."]
+process_mode = 4
+metadata/unity_fields = {}
+
+[node name="!speech" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, -1.5, 0, 1.5, 0, 0.03, 0, 0, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="!speech"]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Mesh" type="MeshInstance3D" parent="!speech"]
+mesh = SubResource("BoxMesh_2")
+cast_shadow = 0
+surface_material_override/0 = ExtResource("3_r")

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Material/Paper.tres" id="1_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.9, 1.2, 0.105)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(1, 1, 1)
+
+[node name="paper" type="RigidBody3D" groups=["Physics"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.54605, 5.20058, 32.8943)
+mass = 1
+angular_damp = 0.05
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="_Scaled" type="Node3D" parent="."]
+transform = Transform3D(-0.9, 0, 0, 0, 1.2, 0, 0, 0, -0.03, 0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
+mesh = SubResource("BoxMesh_2")
+surface_material_override/0 = ExtResource("1_r")
+
+[node name="DrawTexture" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"initNewTexOnStart": 0, "editable": 0, "lastDrawPos": Vector2(0, 0), "seenTutorial": 0, "generalTutorial": null, "leftHandTutorial": null, "rightHandTutorial": null, "usingLeftHandTutorial": null, "usingRightHandTutorial": null, "paperTutorial": null}
+
+[node name="NetworkObject" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
+
+[node name="PickupObject" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"createdInScene": 0, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0.7, 0.5, 0.1), "heldRotateXOffset": -30}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+shape = SubResource("BoxShape3D_1")

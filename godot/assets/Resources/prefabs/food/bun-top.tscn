@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[node name="bun-top" type="Node3D" groups=["PhysicsFood"]]
+transform = Transform3D(1.2864, 0, 6.95149e-07, 0, 1.2864, 0, -8.94238e-07, 0, 1, -20.3169, 3.48068, 12.2394)
+metadata/unity_layer = 20

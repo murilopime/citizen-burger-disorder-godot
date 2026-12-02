@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="1_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(1, 1, 1)
+
+[node name="triggertable" type="Area3D" groups=["Table"]]
+transform = Transform3D(7.18561, 0, 0, 0, 1.22247, 0, 0, 0, 2.58061, -6.84947, 1.07659, 3.32925)
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_2")
+visible = false
+surface_material_override/0 = ExtResource("1_r")
+
+[node name="Table" type="Node" parent="."]
+metadata/unity_fields = {"foodOrder": [], "npcAtTable": null, "myTableNode": null, "prefSpeech": "unity:!speechbubble.prefab", "reward": "unity:tip.prefab", "tableNumber": 1}

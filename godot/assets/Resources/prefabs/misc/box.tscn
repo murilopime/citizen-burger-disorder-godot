@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_1.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/box.tres" id="2_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1.7, 0.1, 1.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(1.7, 1.7, 0.1)
+
+[node name="box" type="RigidBody3D" groups=["Physics"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7599, -0.756658, 42.3788)
+mass = 1
+angular_damp = 0.05
+continuous_cd = true
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_1")
+
+[node name="NetworkObject" type="Node" parent="."]
+metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
+
+[node name="PickupObject" type="Node" parent="."]
+metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 1, 1), "heldRotateXOffset": -30}
+
+[node name="Box" type="Node" parent="."]
+metadata/unity_fields = {"contents": 0, "pattyPre": "unity:17b7eb0deecc2b94da26492ff126a573", "baconPre": "unity:02018a6ed59e2544f9e08c9f74987c02", "bunBotPre": "unity:7586508422493db4cb616982f95b57c4", "bunTopPre": "unity:60211ba4d04e4524f8f15f484da9caf2", "cheesePre": "unity:ee322ed7d0d1c3a478d60dcc8c7938f9", "lettucePre": "unity:ee168f99006fe114db428a7b84b134f3", "TomatoPre": "unity:52a0f287fdb43364c91a23e4198f1fd5"}
+
+[node name="Flamable" type="Node" parent="."]
+metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 20, "burnoutAtHealth": -300, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
+
+[node name="Box_2" type="Node3D" parent="."]
+metadata/unity_components = PackedStringArray("Animator")
+
+[node name="Armature" type="Node3D" parent="Box_2"]
+transform = Transform3D(1, 0, 0, 0, -1.68291e-07, -1, 0, 1, -1.68291e-07, -0.979108, -0.98193, 0.000449767)
+
+[node name="1" type="Node3D" parent="Box_2/Armature"]
+transform = Transform3D(-0.00507593, 0.999974, -0.00507175, 3.00814e-07, 0.00507182, 0.999987, 0.999987, 0.00507586, -2.6045e-05, 0, 0, 0)
+
+[node name="3" type="Node3D" parent="Box_2/Armature"]
+transform = Transform3D(-0.999977, -0.00671945, -8.85334e-06, -8.8522e-06, -1.98034e-07, 1, -0.00671945, 0.999977, 1.38547e-07, 0, 0, 0)
+
+[node name="6" type="Node3D" parent="Box_2/Armature/3"]
+transform = Transform3D(-0.006733, -0.999977, 2.40255e-07, 0.999977, -0.00673301, -2.71983e-07, 2.73595e-07, 2.38418e-07, 1, -1.97547, 1.49414e-07, 0)
+
+[node name="4" type="Node3D" parent="Box_2/Armature/3/6"]
+transform = Transform3D(1.78536e-07, 1.79463e-07, 1, 0.999987, 0.00518135, -1.79463e-07, -0.00518135, 0.999987, -1.78536e-07, -2.03684, 1.47558e-07, 0)
+
+[node name="Bone_004" type="Node3D" parent="Box_2/Armature"]
+transform = Transform3D(-0.999946, 1.30425e-07, 0.0104161, -0.000108626, -0.999946, -0.0104155, 0.0104155, -0.0104161, 0.999892, 0, 0, 0)
+
+[node name="Bone_005" type="Node3D" parent="Box_2/Armature/Bone_004"]
+transform = Transform3D(-0.0101005, -0.999895, 0.0104161, 0.999894, -0.010209, -0.0104155, 0.0105208, 0.0103098, 0.999891, -0.982648, 0, 0)
+
+[node name="2" type="Node3D" parent="Box_2/Armature/Bone_004/Bone_005"]
+transform = Transform3D(-0.0103617, 0.0101006, -0.999895, 0.00010474, 0.999949, 0.0101001, 0.999946, 0, -0.0103622, -1.01335, 0, 0)
+
+[node name="Bone_006" type="Node3D" parent="Box_2/Armature/Bone_004"]
+transform = Transform3D(-0.0208277, 0.999729, 0.0104161, -0.999731, -0.0207193, -0.0104155, -0.0101969, -0.0106302, 0.999892, -0.982648, 0, 0)
+
+[node name="5" type="Node3D" parent="Box_2/Armature/Bone_004/Bone_006"]
+transform = Transform3D(0.00515335, 0.0208297, 0.99977, 0.000108636, -0.999783, 0.0208294, 0.999987, 1.26988e-06, -0.0051545, -0.982808, 0, 0)
+
+[node name="Cube" type="MeshInstance3D" parent="Box_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.979108, -0.00044981, -0.98193)
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
+
+[node name="Shape_1" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.00507593, 0.999974, -0.00507175, -0.999987, -0.00507587, 2.58767e-05, 1.32524e-07, 0.00507182, 0.999987, -0.974032, 0.0180572, 0.000449635)
+shape = SubResource("BoxShape3D_2")
+disabled = true
+
+[node name="Shape_6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.35546e-05, 1, -9.09176e-06, -1, 1.35546e-05, 0, 0, 9.09176e-06, 1, 0.996304, 0.00479573, 0.000467285)
+shape = SubResource("BoxShape3D_2")
+disabled = true
+
+[node name="Shape_4" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999987, 0.00517226, 1.33751e-05, 1.3376e-05, -1.42479e-07, -1, -0.00517226, 0.999987, -2.11661e-07, -0.00369659, 1.04162, 0.00563958)
+shape = SubResource("BoxShape3D_3")
+disabled = true
+
+[node name="Shape_2" type="CollisionShape3D" parent="."]
+transform = Transform3D(-1.62925e-06, 1, -0.000108986, -0.999946, -4.99913e-07, 0.0103615, 0.0103615, 0.000108992, 0.999946, -0.00685709, 0.0282503, 1.00349)
+shape = SubResource("BoxShape3D_3")
+disabled = true
+
+[node name="Shape_5" type="CollisionShape3D" parent="."]
+transform = Transform3D(-2.40006e-06, 1, -0.000109431, -0.999987, -1.83604e-06, 0.00515377, 0.00515377, 0.000109437, 0.999987, -0.0168745, 0.0282925, -0.987194)
+shape = SubResource("BoxShape3D_3")
+disabled = true

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[node name="bun-bottom" type="RigidBody3D" groups=["PhysicsFood"]]
+transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -20.1616, 3.46717, 10.4961)
+metadata/unity_layer = 20
+mass = 1
+angular_damp = 0.05
+
+[node name="PickupObject" type="Node" parent="."]
+metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0, 1), "heldRotateXOffset": -30}
+
+[node name="burger-bottom" type="Node3D" parent="."]
+metadata/unity_layer = 20
+
+[node name="triggerBunStack" type="Node3D" parent="burger-bottom"]
+transform = Transform3D(1, 0, 0, 0, 0.0753417, 0, 0, 0, 1, 0, 0.15, 0)
+metadata/unity_layer = 20

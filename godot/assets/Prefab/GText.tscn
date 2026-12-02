@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/Resources/text/Sofia-Regular.otf" id="1_r"]
+
+[node name="GText" type="Label3D"]
+transform = Transform3D(-5.06288e-07, 0, 1, 0, 1, 0, -1, 0, -5.06288e-07, -34.893, 2.87423, 7.0369)
+text = "Hello World"
+font_size = 60
+pixel_size = 0.01
+outline_size = 0
+horizontal_alignment = 1
+vertical_alignment = 0
+modulate = Color(1, 1, 1, 1)
+font = ExtResource("1_r")

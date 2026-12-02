@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/Material/White 2.tres" id="1_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 1, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_2"]
+size = Vector2(1, 1)
+
+[node name="!Element" type="StaticBody3D"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36.3159, 7.75433, 4.87507)
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_1")
+disabled = true
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("QuadMesh_2")
+surface_material_override/0 = ExtResource("1_r")
+
+[node name="GElement" type="Node" parent="."]
+metadata/unity_fields = {"parentInterface": null, "parentNavigation": null, "textPrefab": "unity:c0d23df20435a5b48937b0f485b16912", "origin": Vector3(0, 0, 0), "up": Vector3(0, 0, 0), "left": Vector3(0, 0, 0), "bounds": {"serializedVersion": 2, "x": 0, "y": 0, "width": 0, "height": 0}, "zLayer": 0.01, "color": Color(1, 1, 1, 1), "textColor": Color(0, 0.503448, 1, 1), "text": "", "textSize": 0}

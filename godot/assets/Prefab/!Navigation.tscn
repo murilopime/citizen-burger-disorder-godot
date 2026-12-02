@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[sub_resource type="QuadMesh" id="QuadMesh_1"]
+size = Vector2(1, 1)
+
+[node name="!Navigation" type="MeshInstance3D"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.473, 4.08582, -0.655392)
+metadata/unity_layer = 19
+mesh = SubResource("QuadMesh_1")
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="INavigation" type="Node" parent="."]
+metadata/unity_fields = {"elementPrefab": "unity:f4c018b7c0fb8e14c9198eed1d09ec87", "buttonPrefab": "unity:c4bab0418ef347d449bc42223a89cd65", "graphicElements": [], "screen": null, "origin": Vector3(0, 0, 0), "up": Vector3(0, 0, 0), "left": Vector3(0, 0, 0), "bounds": {"serializedVersion": 2, "x": 0, "y": 0, "width": 0, "height": 0}, "scale": Vector2(0, 0), "zLayer": 0.02, "backgroundColor": Color(0, 0, 0, 0)}

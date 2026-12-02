@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="bubbles" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.21248, 3.24372, 34.2173)
+metadata/unity_components = PackedStringArray("EllipsoidParticleEmitter", "ParticleAnimator", "ParticleRenderer")
+
+[node name="DestroyAfterTime" type="Node" parent="."]
+metadata/unity_fields = {"existForDuration": 4}

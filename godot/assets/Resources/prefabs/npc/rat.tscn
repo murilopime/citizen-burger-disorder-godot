@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_0.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/rat-Tex.tres" id="2_r"]
+
+[node name="rat" type="MeshInstance3D" groups=["PhysicsFood"]]
+transform = Transform3D(-0.204872, 0, 0.978789, 0, 1, 0, -0.978789, 0, -0.204872, -0.068151, 1.01021, 33.6677)
+metadata/unity_layer = 13
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")

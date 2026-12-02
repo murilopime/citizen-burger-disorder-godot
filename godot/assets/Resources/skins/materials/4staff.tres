@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Resources/skins/4staff.png" id="1"]
+
+[resource]
+resource_name = "4staff"
+albedo_texture = ExtResource("1")
+uv1_offset = Vector3(1, -0, 0)
+albedo_color = Color(1, 1, 1, 1)
+roughness = 1.0
+metallic_specular = 0.2

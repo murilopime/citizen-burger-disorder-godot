@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_1.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/fire-extinguisher-tex.tres" id="2_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.601722, 2.53924, 0.674189)
+
+[node name="fireextinguisher" type="RigidBody3D" groups=["Physics"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7691, 6.16344, -6.48975)
+mass = 1
+angular_damp = 0.05
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="_Scaled" type="Node3D" parent="."]
+transform = Transform3D(1.30809, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
+
+[node name="NetworkObject" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
+
+[node name="PickupObject" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, -0.5, 1), "heldRotateXOffset": -30}
+
+[node name="Flamable" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 1, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 1, "burnHealth": 45, "burnoutAtHealth": -300, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
+
+[node name="FireInputController" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"WaterOn": 0}
+
+[node name="SprayWater" type="Node" parent="_Scaled"]
+metadata/unity_fields = {}
+
+[node name="WaterEmitter" type="Node3D" parent="_Scaled"]
+transform = Transform3D(0.764472, 0, 0, 0, 0.0697565, 0.997564, 0, -0.997564, 0.0697565, 0, 1.35174, -0.405973)
+metadata/unity_components = PackedStringArray("EllipsoidParticleEmitter", "ParticleAnimator", "ParticleRenderer", "WorldParticleCollider")
+
+[node name="Foam" type="Node3D" parent="_Scaled"]
+transform = Transform3D(0.764472, 0, 0, 0, 0.270264, 0.962786, 0, -0.962786, 0.270264, 0, 1.35174, -0.405973)
+metadata/unity_components = PackedStringArray("EllipsoidParticleEmitter", "ParticleAnimator", "ParticleRenderer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0261618, 0.0206146, -0.11)
+shape = SubResource("BoxShape3D_1")

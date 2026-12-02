@@ -1,0 +1,337 @@
+"""Asset conversion: GUID index, meshes (-> .obj), materials (-> .tres),
+textures/fonts (copied), audio clips (-> .ogg).
+
+Coordinate convention: Unity is left-handed (+Z forward), Godot right-handed
+(-Z forward). We mirror the Z axis everywhere: positions/normals get z negated
+and triangle winding is reversed; see scene.py for the matching transform math.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import struct
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import uyaml
+from .uyaml import as_list, inum, num, ref
+
+BUILTIN_GUID_EXTRA = "0000000000000000e000000000000000"
+BUILTIN_GUID_SHADER = "0000000000000000f000000000000000"
+
+# Unity built-in meshes (guid ...e000) -> Godot primitive description
+BUILTIN_MESHES = {
+    10202: ("BoxMesh", {"size": (1.0, 1.0, 1.0)}),
+    10206: ("CylinderMesh", {"top_radius": 0.5, "bottom_radius": 0.5, "height": 2.0}),
+    10207: ("SphereMesh", {"radius": 0.5, "height": 1.0}),
+    10208: ("CapsuleMesh", {"radius": 0.5, "height": 2.0}),
+    10209: ("PlaneMesh", {"size": (10.0, 10.0)}),
+    10210: ("QuadMesh", {"size": (1.0, 1.0)}),
+}
+
+
+def godot_name(rel: str) -> str:
+    return rel.replace("\\", "/")
+
+
+@dataclass
+class MeshData:
+    name: str
+    positions: list
+    normals: list | None
+    uvs: list | None
+    submeshes: list  # list of flat index lists (already mirrored winding)
+
+
+@dataclass
+class Project:
+    unity_assets: Path
+    out_root: Path  # Godot project root
+    out_sub: str = "assets"
+    guid_to_path: dict = field(default_factory=dict)  # guid -> Path (unity file)
+    meshes: dict = field(default_factory=dict)  # guid -> MeshData
+    mesh_res: dict = field(default_factory=dict)  # guid -> res:// path of .obj
+    material_res: dict = field(default_factory=dict)  # guid -> res:// .tres
+    texture_res: dict = field(default_factory=dict)  # guid -> res:// png
+    audio_res: dict = field(default_factory=dict)  # guid -> res:// ogg
+    script_names: dict = field(default_factory=dict)  # guid -> class name
+    font_res: dict = field(default_factory=dict)
+    warnings: list = field(default_factory=list)
+
+    # paths --------------------------------------------------------------
+    def out_path(self, unity_file: Path, new_ext: str) -> Path:
+        rel = unity_file.relative_to(self.unity_assets)
+        return (self.out_root / self.out_sub / rel).with_suffix(new_ext)
+
+    def res(self, out_file: Path) -> str:
+        return "res://" + godot_name(str(out_file.relative_to(self.out_root)))
+
+    def warn(self, msg: str):
+        self.warnings.append(msg)
+
+    # index --------------------------------------------------------------
+    def index(self):
+        for meta in self.unity_assets.rglob("*.meta"):
+            m = re.search(r"^guid:\s*([0-9a-f]{32})", meta.read_text(errors="replace"), re.M)
+            if m:
+                self.guid_to_path[m.group(1)] = meta.with_suffix("")
+        for guid, p in self.guid_to_path.items():
+            if p.suffix == ".cs":
+                self.script_names[guid] = p.stem
+
+    # conversion ---------------------------------------------------------
+    def convert_all(self):
+        self.index()
+        for guid, p in sorted(self.guid_to_path.items(), key=lambda kv: str(kv[1])):
+            if not p.is_file():
+                continue
+            ext = p.suffix.lower()
+            try:
+                if ext in (".png", ".jpg", ".jpeg", ".tga"):
+                    self._copy(guid, p, self.texture_res)
+                elif ext in (".ttf", ".otf"):
+                    self._copy(guid, p, self.font_res)
+                elif ext == ".audioclip":
+                    self._audio(guid, p)
+                elif ext == ".asset" and p.parent.name == "Mesh":
+                    self._mesh(guid, p)
+            except Exception as e:  # keep going, report at the end
+                self.warn(f"{p.name}: {type(e).__name__}: {e}")
+        # materials last: they reference textures
+        for guid, p in self.guid_to_path.items():
+            if p.suffix.lower() == ".mat" and p.is_file():
+                try:
+                    self._material(guid, p)
+                except Exception as e:
+                    self.warn(f"{p.name}: {type(e).__name__}: {e}")
+
+    def _copy(self, guid, p, table):
+        dst = self.out_path(p, p.suffix.lower())
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(p, dst)
+        table[guid] = self.res(dst)
+
+    def _audio(self, guid, p):
+        doc = next(iter(uyaml.load(p).values()))
+        blob = bytes.fromhex(str(doc.data.get("m_AudioData") or ""))
+        if blob[:4] == b"OggS":
+            ext = ".ogg"
+        elif blob[:4] == b"RIFF":
+            ext = ".wav"
+        elif blob[:3] == b"ID3" or blob[:2] == b"\xff\xfb":
+            ext = ".mp3"
+        else:
+            self.warn(f"{p.name}: unknown audio format {blob[:8]!r}")
+            return
+        dst = self.out_path(p, ext)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(blob)
+        self.audio_res[guid] = self.res(dst)
+
+    # meshes ---------------------------------------------------------------
+    def _mesh(self, guid, p):
+        doc = next((d for d in uyaml.load(p).values() if d.type == "Mesh"), None)
+        if doc is None:
+            return
+        md = decode_mesh(doc.data)
+        if md is None:
+            self.warn(f"{p.name}: mesh has no readable vertex data")
+            return
+        self.meshes[guid] = md
+        dst = self.out_path(p, ".obj")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(mesh_to_obj(md), encoding="utf-8")
+        self.mesh_res[guid] = self.res(dst)
+
+    # materials ------------------------------------------------------------
+    def _material(self, guid, p):
+        doc = next((d for d in uyaml.load(p).values() if d.type == "Material"), None)
+        if doc is None:
+            return
+        d = doc.data
+        props = d.get("m_SavedProperties") or {}
+        def entries(v):
+            if isinstance(v, dict):
+                return as_list(v.get("data"))
+            return as_list(v)
+
+        tex = {}
+        for e in entries(props.get("m_TexEnvs")):
+            name = (e.get("first") or {}).get("name")
+            sec = e.get("second") or {}
+            tex[name] = sec
+        floats = {}
+        for e in entries(props.get("m_Floats")):
+            floats[(e.get("first") or {}).get("name")] = num(e.get("second"))
+        colors = {}
+        for e in entries(props.get("m_Colors")):
+            colors[(e.get("first") or {}).get("name")] = uyaml.color(e.get("second"))
+
+        shader = ref(d.get("m_Shader"))
+        shader_id = shader[0] if shader else 0
+        shader_guid = shader[1] if shader else None
+
+        lines = []
+        ext = []
+        main = tex.get("_MainTex") or {}
+        r = ref(main.get("m_Texture"))
+        if r and r[1] in self.texture_res:
+            ext.append(("Texture2D", self.texture_res[r[1]]))
+            lines.append(f'albedo_texture = ExtResource("{len(ext)}")')
+            sx, sy = uyaml.vec(main.get("m_Scale"), "xy", 1.0)
+            ox, oy = uyaml.vec(main.get("m_Offset"), "xy", 0.0)
+            if (sx, sy) != (1.0, 1.0):
+                lines.append(f"uv1_scale = Vector3({sx:g}, {sy:g}, 1)")
+            if (ox, oy) != (0.0, 0.0):
+                lines.append(f"uv1_offset = Vector3({ox:g}, {-oy:g}, 0)")
+        elif r:
+            self.warn(f"{p.name}: _MainTex {r} not found")
+        c = colors.get("_Color") or colors.get("_TintColor")
+        if c:
+            if "_TintColor" in colors and "_Color" not in colors:
+                c = tuple(min(1.0, 2 * x) for x in c[:3]) + (c[3],)
+            lines.append("albedo_color = Color(%g, %g, %g, %g)" % c)
+
+        kind = classify_shader(shader_id, shader_guid, self.guid_to_path)
+        if kind == "cutout":
+            lines.append("transparency = 2")
+            lines.append(f"alpha_scissor_threshold = {floats.get('_Cutoff', 0.5):g}")
+        elif kind in ("transparent", "particle_alpha"):
+            lines.append("transparency = 1")
+        elif kind == "particle_add":
+            lines.append("transparency = 1")
+            lines.append("blend_mode = 1")
+        if kind.startswith("particle") or kind == "unlit":
+            lines.append("shading_mode = 0")
+        if kind == "specular":
+            lines.append("roughness = %g" % max(0.15, 1.0 - floats.get("_Shininess", 0.08) * 2))
+        else:
+            lines.append("roughness = 1.0")
+        lines.append("metallic_specular = %g" % (0.5 if kind == "specular" else 0.2))
+
+        dst = self.out_path(p, ".tres")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        out = [f'[gd_resource type="StandardMaterial3D" format=3]', ""]
+        for i, (t, path) in enumerate(ext, 1):
+            out.append(f'[ext_resource type="{t}" path="{path}" id="{i}"]')
+        if ext:
+            out.append("")
+        out.append("[resource]")
+        out.append(f'resource_name = "{d.get("m_Name", p.stem)}"')
+        out += lines
+        dst.write_text("\n".join(out) + "\n", encoding="utf-8")
+        self.material_res[guid] = self.res(dst)
+
+
+def classify_shader(fid, guid, guid_to_path) -> str:
+    if guid and guid != BUILTIN_GUID_SHADER:
+        p = guid_to_path.get(guid)
+        name = p.read_text(errors="replace").split("\n", 2)[0] if p and p.exists() else ""
+        if "Transparent" in name:
+            return "transparent"
+        return "diffuse"
+    # Unity 4 built-in shader ids (approximate grouping)
+    if fid in (3, 5, 9, 11):
+        return "specular"
+    if 30 <= fid <= 39:
+        return "transparent"
+    if 40 <= fid <= 59:
+        return "cutout"
+    if 100 <= fid <= 109:
+        return "unlit"
+    if fid in (200, 202):
+        return "particle_add"
+    if 200 <= fid <= 299:
+        return "particle_alpha"
+    return "diffuse"
+
+
+# ---------------------------------------------------------------------------
+# Mesh decoding (Unity 4.x serializedVersion 8)
+
+def decode_mesh(d: dict) -> MeshData | None:
+    vd = d.get("m_VertexData") or {}
+    raw = bytes.fromhex(str(vd.get("_typelessdata") or ""))
+    count = inum(vd.get("m_VertexCount"))
+    if not raw or not count:
+        return None
+    channels = as_list(vd.get("m_Channels"))
+    streams = as_list(vd.get("m_Streams"))
+    mask = inum(vd.get("m_CurrentChannels"))
+
+    def read(ch_index, comps_wanted):
+        if not (mask >> ch_index) & 1 or ch_index >= len(channels):
+            return None
+        ch = channels[ch_index]
+        dim = inum(ch.get("dimension"))
+        if dim == 0:
+            return None
+        st = streams[inum(ch.get("stream"))]
+        base, stride, off, fmt = inum(st.get("offset")), inum(st.get("stride")), inum(ch.get("offset")), inum(ch.get("format"))
+        out = []
+        for i in range(count):
+            o = base + i * stride + off
+            if fmt == 0:
+                vals = struct.unpack_from(f"<{dim}f", raw, o)
+            elif fmt == 1:
+                vals = struct.unpack_from(f"<{dim}e", raw, o)
+            else:
+                vals = tuple(b / 255.0 for b in raw[o:o + dim])
+            out.append(tuple(vals[:comps_wanted]))
+        return out
+
+    pos = read(0, 3)
+    nrm = read(1, 3)
+    uv = read(3, 2)
+    if pos is None:
+        return None
+    ib = bytes.fromhex(str(d.get("m_IndexBuffer") or ""))
+    idx = struct.unpack(f"<{len(ib) // 2}H", ib[: len(ib) // 2 * 2])
+    subs = []
+    for sm in as_list(d.get("m_SubMeshes")):
+        first = inum(sm.get("firstByte")) // 2
+        n = inum(sm.get("indexCount"))
+        topo = inum(sm.get("topology"))
+        tri = list(idx[first:first + n])
+        if topo == 1:  # strip -> list
+            lst = []
+            for k in range(len(tri) - 2):
+                a, b, c = tri[k], tri[k + 1], tri[k + 2]
+                if a == b or b == c or a == c:
+                    continue
+                lst += [a, b, c] if k % 2 == 0 else [b, a, c]
+            tri = lst
+        # mirror Z => reverse winding
+        flipped = []
+        for k in range(0, len(tri) - 2, 3):
+            flipped += [tri[k], tri[k + 2], tri[k + 1]]
+        subs.append(flipped)
+    pos = [(x, y, -z) for x, y, z in pos]
+    if nrm:
+        nrm = [(x, y, -z) for x, y, z in nrm]
+    return MeshData(str(d.get("m_Name") or "mesh"), pos, nrm, uv, subs)
+
+
+def mesh_to_obj(md: MeshData) -> str:
+    out = [f"# converted from Unity mesh {md.name}", f"o {md.name}"]
+    out += ["v %.6f %.6f %.6f" % p for p in md.positions]
+    if md.uvs:
+        out += ["vt %.6f %.6f" % uv for uv in md.uvs]
+    if md.normals:
+        out += ["vn %.6f %.6f %.6f" % n for n in md.normals]
+
+    def vref(i):
+        i += 1
+        if md.uvs and md.normals:
+            return f"{i}/{i}/{i}"
+        if md.uvs:
+            return f"{i}/{i}"
+        if md.normals:
+            return f"{i}//{i}"
+        return str(i)
+
+    for s, tri in enumerate(md.submeshes):
+        out.append(f"usemtl surface_{s}")
+        for k in range(0, len(tri), 3):
+            out.append("f " + " ".join(vref(i) for i in tri[k:k + 3]))
+    return "\n".join(out) + "\n"

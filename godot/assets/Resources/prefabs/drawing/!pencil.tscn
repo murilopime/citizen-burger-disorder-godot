@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="!pencil" type="Node3D" groups=["Physics"]]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.5, 5.43783, 3.58747, 32.7711)
+
+[node name="!pencilBody" type="Node3D" parent="."]
+transform = Transform3D(-0.1, 0, 0, 0, 0.1, 0, 0, 0, -1, 0.00387351, -1.58946e-06, 0.525887)
+
+[node name="!pencilBody_2" type="Node3D" parent="."]
+transform = Transform3D(-0.08, 0, 0, 0, 0.08, 0, 0, 0, -0.08, 0, 0, 0)

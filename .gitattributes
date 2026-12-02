@@ -1,0 +1,7 @@
+# Keep files byte-exact (Godot prefers LF; the godot_ai plugin verifies file hashes)
+* text=auto eol=lf
+godot/addons/** -text
+*.png binary
+*.ogg binary
+*.ttf binary
+*.otf binary
