@@ -114,7 +114,7 @@ static func _visual_aabb(b: Node3D) -> AABB:
 	var box := AABB()
 	var first := true
 	for m in b.find_children("*", "MeshInstance3D", true, false):
-		if not m.visible:
+		if not m.is_visible_in_tree() or m.layers == 0:
 			continue
 		var g: AABB = m.global_transform * m.get_aabb()
 		box = g if first else box.merge(g)

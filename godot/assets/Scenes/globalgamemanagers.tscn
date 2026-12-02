@@ -103,7 +103,8 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Table/TableSplit"]
 mesh = ExtResource("1_r")
-visible = false
+layers = 0
+cast_shadow = 0
 
 [node name="TableSplit_2" type="StaticBody3D" parent="Table"]
 transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
@@ -114,7 +115,8 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Table/TableSplit_2"]
 mesh = ExtResource("1_r")
-visible = false
+layers = 0
+cast_shadow = 0
 
 [node name="NPC" type="RigidBody3D" parent="." groups=["NPC"]]
 transform = Transform3D(0.999405, 0, 0.0345046, 0, 1, 0, -0.0345046, 0, 0.999405, -19.4706, 5.25437, 24.5781)
@@ -369,7 +371,8 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 [node name="burger-bottom" type="MeshInstance3D" parent="bun-bottom"]
 metadata/unity_layer = 20
 mesh = ExtResource("1_r")
-visible = false
+layers = 0
+cast_shadow = 0
 surface_material_override/0 = ExtResource("14_r")
 
 [node name="Cheese" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
@@ -550,7 +553,8 @@ shape = SubResource("BoxShape3D_10")
 transform = Transform3D(1, 0, 0, 0, 0.0753417, 0, 0, 0, 1, 0, 0.15, 0)
 metadata/unity_layer = 20
 mesh = ExtResource("1_r")
-visible = false
+layers = 0
+cast_shadow = 0
 surface_material_override/0 = ExtResource("24_r")
 
 [node name="Trigger" type="Area3D" parent="bun-bottom/burger-bottom/triggerBunStack"]

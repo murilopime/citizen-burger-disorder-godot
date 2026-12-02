@@ -15,7 +15,8 @@ shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1_r")
-visible = false
+layers = 0
+cast_shadow = 0
 surface_material_override/0 = ExtResource("2_r")
 
 [node name="Table" type="Node" parent="."]

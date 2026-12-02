@@ -486,7 +486,10 @@ class SceneConverter:
             return
         d = rend.data
         if inum(d.get("m_Enabled"), 1) == 0:
-            node.props["visible"] = "false"
+            # Unity only hides this renderer, never the children: drop the
+            # render layers instead of hiding the node (and its subtree).
+            node.props["layers"] = "0"
+            node.props["cast_shadow"] = "0"
         if inum(d.get("m_CastShadows"), 1) == 0:
             node.props["cast_shadow"] = "0"
         mats = as_list(d.get("m_Materials"))
@@ -515,7 +518,7 @@ class SceneConverter:
         if fr and fr[1] in self.p.font_res:
             node.props["font"] = self.ext_res("FontFile", self.p.font_res[fr[1]])
         if rend is not None and inum(rend.data.get("m_Enabled"), 1) == 0:
-            node.props["visible"] = "false"
+            node.props["layers"] = "0"
 
     def light(self, host, lt):
         d = lt.data

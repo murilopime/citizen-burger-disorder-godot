@@ -139,7 +139,8 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="TruckContentsTrigger/_Scaled"]
 mesh = ExtResource("10_r")
-visible = false
+layers = 0
+cast_shadow = 0
 
 [node name="TruckContents" type="Node" parent="TruckContentsTrigger/_Scaled"]
 metadata/unity_fields = {}

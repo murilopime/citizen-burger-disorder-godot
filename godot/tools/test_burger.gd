@@ -24,6 +24,7 @@ func _init() -> void:
 	await drop_on(patty, bun.global_position + Vector3.UP * 1.0)
 	check(stack.food_on_burger.size() == 1, "patty stacked (stack=%d)" % stack.food_on_burger.size())
 	check(patty.get_parent() != level, "patty is now part of the burger")
+	check(patty.is_visible_in_tree(), "stacked patty is still visible")
 
 	# Top bun closes it.
 	await drop_on(top, bun.global_position + Vector3.UP * 1.5)

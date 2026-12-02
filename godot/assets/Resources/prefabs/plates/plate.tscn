@@ -45,7 +45,8 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 transform = Transform3D(1.8, 0, 0, 0, 0.1, 0, 0, 0, 1.8, 0, 0.0964031, 0)
 metadata/unity_layer = 10
 mesh = ExtResource("3_r")
-visible = false
+layers = 0
+cast_shadow = 0
 surface_material_override/0 = ExtResource("4_r")
 
 [node name="Trigger" type="Area3D" parent="triggerPlate"]

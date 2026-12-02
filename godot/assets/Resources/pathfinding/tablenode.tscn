@@ -30,4 +30,4 @@ outline_size = 0
 horizontal_alignment = 1
 vertical_alignment = 1
 modulate = Color(1, 1, 1, 1)
-visible = false
+layers = 0
