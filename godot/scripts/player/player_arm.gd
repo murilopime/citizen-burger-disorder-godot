@@ -111,8 +111,8 @@ func _carry(delta: float) -> void:
 		+ hand.global_basis.x.normalized() * (-side) * _held_offset.x \
 		+ hand.global_basis.y.normalized() * _held_offset.y
 	var t := minf(30.0 * delta, 1.0)
-	var basis := held.global_basis.orthonormalized().slerp(player.aim_basis(_held_pitch), t)
-	held.global_transform = Transform3D(basis, held.global_position.lerp(target, t))
+	var rot := held.global_basis.orthonormalized().slerp(player.aim_basis(_held_pitch), t)
+	held.global_transform = Transform3D(rot, held.global_position.lerp(target, t))
 
 
 func drop() -> void:
