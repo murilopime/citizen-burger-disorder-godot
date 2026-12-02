@@ -2,6 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="2_r"]
+[ext_resource type="Script" path="res://scripts/unity/Grill.gd" id="3_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1, 1, 1)
@@ -17,4 +18,5 @@ mesh = ExtResource("1_r")
 surface_material_override/0 = ExtResource("2_r")
 
 [node name="Grill" type="Node" parent="."]
+script = ExtResource("3_r")
 metadata/unity_fields = {"sfxMeatCooking": "res://assets/AudioClip/patty.ogg"}

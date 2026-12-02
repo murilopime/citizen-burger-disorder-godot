@@ -227,6 +227,11 @@ class Project:
         shader_id = shader[0] if shader else 0
         shader_guid = shader[1] if shader else None
 
+        p_shader = self.guid_to_path.get(shader_guid) if shader_guid else None
+        if p_shader and p_shader.exists() and 'Shader "TextureChange"' in p_shader.read_text(errors="replace"):
+            self._blend_material(guid, p, d, tex, floats, colors)
+            return
+
         lines = []
         ext = []
         main = tex.get("_MainTex") or {}
@@ -275,6 +280,32 @@ class Project:
         out.append("[resource]")
         out.append(f'resource_name = "{d.get("m_Name", p.stem)}"')
         out += lines
+        dst.write_text("\n".join(out) + "\n", encoding="utf-8")
+        self.material_res[guid] = self.res(dst)
+
+    def _blend_material(self, guid, p, d, tex, floats, colors):
+        """Unity "TextureChange" (uncooked/cooked lerp) -> ShaderMaterial."""
+        ext = [("Shader", "res://shaders/texture_blend.gdshader")]
+        lines = ['shader = ExtResource("1")']
+        for unity_name, param in (("_MainTex", "uncooked_texture"), ("_Texture2", "cooked_texture")):
+            r = ref((tex.get(unity_name) or {}).get("m_Texture"))
+            if r and r[1] in self.texture_res:
+                ext.append(("Texture2D", self.texture_res[r[1]]))
+                lines.append(f'shader_parameter/{param} = ExtResource("{len(ext)}")')
+        main = tex.get("_MainTex") or {}
+        sx, sy = uyaml.vec(main.get("m_Scale"), "xy", 1.0)
+        ox, oy = uyaml.vec(main.get("m_Offset"), "xy", 0.0)
+        lines.append(f"shader_parameter/uv_scale = Vector2({sx:g}, {sy:g})")
+        lines.append(f"shader_parameter/uv_offset = Vector2({ox:g}, {-oy:g})")
+        c = colors.get("_Color", (1.0, 1.0, 1.0, 1.0))
+        lines.append("shader_parameter/albedo = Color(%g, %g, %g, %g)" % c)
+        lines.append(f"shader_parameter/blend = {floats.get('_Blend', 0.0):g}")
+        dst = self.out_path(p, ".tres")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        out = ['[gd_resource type="ShaderMaterial" format=3]', ""]
+        for i, (t, path) in enumerate(ext, 1):
+            out.append(f'[ext_resource type="{t}" path="{path}" id="{i}"]')
+        out += ["", "[resource]", f'resource_name = "{d.get("m_Name", p.stem)}"'] + lines
         dst.write_text("\n".join(out) + "\n", encoding="utf-8")
         self.material_res[guid] = self.res(dst)
 

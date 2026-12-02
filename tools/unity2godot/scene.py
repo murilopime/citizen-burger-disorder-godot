@@ -343,6 +343,9 @@ class SceneConverter:
             sname = self.p.script_names.get(r[1], None) if r else None
             sname = sname or "MissingScript"
             sn = GNode(sname, "Node", content)
+            port = self.p.out_root / "scripts" / "unity" / f"{sname}.gd"
+            if port.exists():
+                sn.props["script"] = self.ext_res("Script", f"res://scripts/unity/{sname}.gd")
             if inum(mb.data.get("m_Enabled"), 1) == 0:
                 sn.props["process_mode"] = "4"
             self.pending_meta.append((sn, mb))

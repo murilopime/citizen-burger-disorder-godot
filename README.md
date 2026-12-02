@@ -21,7 +21,8 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [x] Phase 1 — asset & scene conversion (all 49 scenes/prefabs load without errors)
 - [ ] Phase 2 — single-player core
   - [x] First-person player with stretchy arms: grab, carry and drop objects
-  - [ ] Food & cooking, grill, oven, sink, plates, register, burger stacking
+  - [x] Food cooking (raw → cooked → burnt) on the grill and in the oven
+  - [ ] Sink, plates, register, burger stacking
 - [ ] Phase 3 — AI: customers (NPC), rats
 - [ ] Phase 4 — fire & physics polish
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
@@ -56,3 +57,14 @@ uv run --no-project --with pyyaml --with numpy python -m unity2godot ../unity-or
 ```
 
 Coordinates are converted from Unity's left-handed space by mirroring Z.
+
+## Porting Unity scripts
+
+Ports of Unity MonoBehaviours live in `godot/scripts/unity/<ScriptName>.gd`
+and extend `UnityComponent`. When such a file exists, the converter attaches
+it to every node that had that script in Unity; the original serialized
+values stay available through `field("unityFieldName")`. After adding a new
+port, re-run the converter.
+
+Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
+and `res://tools/test_cooking.gd`.
