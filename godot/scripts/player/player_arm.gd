@@ -86,6 +86,7 @@ func _try_grab() -> void:
 func _grab(body: RigidBody3D) -> void:
 	held = body
 	body.set_meta("held_by", self)
+	body.set_meta("last_held_by", player)  # PickupObject.lastPlayerHolding
 	_held_offset = Vector3(0, 0, 1)
 	_held_pitch = 30.0
 	var pickup := body.find_child("PickupObject", true, false)

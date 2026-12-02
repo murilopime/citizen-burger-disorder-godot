@@ -24,10 +24,11 @@
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder.obj" id="22_r"]
 [ext_resource type="Material" path="res://assets/Material/tomato6.tres" id="23_r"]
 [ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="24_r"]
-[ext_resource type="AudioStream" path="res://assets/AudioClip/Building_Vistas_Together.ogg" id="25_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/3staff.tres" id="26_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/5.tres" id="27_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/2.tres" id="28_r"]
+[ext_resource type="Script" path="res://scripts/unity/BurgerStacking.gd" id="25_r"]
+[ext_resource type="AudioStream" path="res://assets/AudioClip/Building_Vistas_Together.ogg" id="26_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/3staff.tres" id="27_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/5.tres" id="28_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/2.tres" id="29_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1, 1, 1)
@@ -558,6 +559,7 @@ surface_material_override/0 = ExtResource("24_r")
 shape = SubResource("BoxShape3D_1")
 
 [node name="BurgerStacking" type="Node" parent="bun-bottom/burger-bottom/triggerBunStack"]
+script = ExtResource("25_r")
 metadata/unity_fields = {"foodOnBurger": []}
 
 [node name="Tomato_2" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
@@ -614,7 +616,7 @@ metadata/unity_clear_color = Color(0, 0, 0, 0.0196078)
 metadata/unity_components = PackedStringArray("AudioListener", "FlareLayer", "GUILayer")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Main Camera"]
-stream = ExtResource("25_r")
+stream = ExtResource("26_r")
 volume_db = -13.9794
 pitch_scale = 1
 autoplay = true
@@ -643,7 +645,7 @@ transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player_4/_Scaled"]
 mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("26_r")
+surface_material_override/0 = ExtResource("27_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player_4/_Scaled"]
 volume_db = 0
@@ -675,7 +677,7 @@ transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_4/_Scaled"]
 mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("27_r")
+surface_material_override/0 = ExtResource("28_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_4/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -769,7 +771,7 @@ transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_5/_Scaled"]
 mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("28_r")
+surface_material_override/0 = ExtResource("29_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_5/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}

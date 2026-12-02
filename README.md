@@ -22,7 +22,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [ ] Phase 2 — single-player core
   - [x] First-person player with stretchy arms: grab, carry and drop objects
   - [x] Food cooking (raw → cooked → burnt) on the grill and in the oven
-  - [ ] Sink, plates, register, burger stacking
+  - [x] Burger stacking, serving on plates, washing plates in the sink, tips on the register
 - [ ] Phase 3 — AI: customers (NPC), rats
 - [ ] Phase 4 — fire & physics polish
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
@@ -31,7 +31,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
-`Grill`, `Oven` (see "Porting Unity scripts" below); the rest are still data only.
+`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister` (see "Porting Unity scripts" below); the rest are still data only.
 
 ## Playing
 
@@ -68,4 +68,4 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`.

@@ -10,7 +10,7 @@ var _sound: AudioStream
 
 
 func _ready() -> void:
-	_area = game_object() as Area3D
+	_area = trigger_area()
 	if _area == null:
 		push_warning("%s: parent is not an Area3D trigger" % name)
 		set_physics_process(false)
@@ -36,7 +36,7 @@ func _on_body_entered(b: Node3D) -> void:
 func _play_at(pos: Vector3) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = _sound
-	(get_tree().current_scene if get_tree().current_scene else get_tree().root).add_child(p)
+	spawn_in_world(p)
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
 	p.play()

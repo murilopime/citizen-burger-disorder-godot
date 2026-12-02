@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://assets/Material/plate.tres" id="2_r"]
 [ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="3_r"]
 [ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="4_r"]
+[ext_resource type="Script" path="res://scripts/unity/Plate.gd" id="5_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2, 0.194586, 2)
@@ -53,4 +54,5 @@ surface_material_override/0 = ExtResource("4_r")
 shape = SubResource("BoxShape3D_3")
 
 [node name="Plate" type="Node" parent="triggerPlate"]
+script = ExtResource("5_r")
 metadata/unity_fields = {"foodOnPlate": []}
