@@ -25,11 +25,16 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Burger stacking, serving on plates, washing plates in the sink, tips on the register
 - [ ] Phase 3 — AI
   - [x] Customers: walk the waypoint graph, group up, sit, order (speech bubble), eat, tip, leave; passers-by
-  - [ ] Rats
+  - [ ] Rats: food left on the floor draws rats that steal it (`Rat`, `FloorTrigger`, `!RatGraph`); the sink scares them off
+  - [ ] Time of day: 8:00-22:00 day (1 game hour = 60 s), customer rate by hour, ambient light dims at night (`TimeOfDay`)
 - [ ] Phase 4 — fire & physics polish
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
+  - [ ] Main menu and in-game UI
+  - [ ] Kitchen monitor: open orders per table, ingredient ordering (`Computer`)
+  - [ ] Delivery truck: drives in after an order and drops boxes of ingredients (`TruckDriving`, `TruckContents`, `Box`)
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
 - [ ] Phase 7 — improvements and bug fixes
+  - [ ] "Follow me": lead a customer by hand (the original had the RPC but never moved the NPC)
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
