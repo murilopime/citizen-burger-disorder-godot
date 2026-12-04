@@ -1,10 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://blu2sg58bq8nl"]
 
-[ext_resource type="Texture2D" path="res://assets/Texture2D/kitchenRoof.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://cxxn0da8i22lr" path="res://assets/Texture2D/kitchenRoof.png" id="1"]
 
 [resource]
 resource_name = "kitchenRoof"
 albedo_texture = ExtResource("1")
-albedo_color = Color(1, 1, 1, 1)
-roughness = 1.0
 metallic_specular = 0.2

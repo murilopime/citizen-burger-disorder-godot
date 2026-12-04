@@ -1,10 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://6gt43k720xqy"]
 
-[ext_resource type="Texture2D" path="res://assets/Texture2D/lightGrey.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://nimt0yi8q7ak" path="res://assets/Texture2D/lightGrey.png" id="1"]
 
 [resource]
 resource_name = "lightGrey"
 albedo_texture = ExtResource("1")
-albedo_color = Color(1, 1, 1, 1)
-roughness = 1.0
 metallic_specular = 0.2

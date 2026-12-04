@@ -1,10 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://8maan2h3rhh0"]
 
-[ext_resource type="Texture2D" path="res://assets/Texture2D/5gDMYkH.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://d3hnqfqydo1i4" path="res://assets/Texture2D/5gDMYkH.png" id="1"]
 
 [resource]
 resource_name = "5gDMYkH"
 albedo_texture = ExtResource("1")
-albedo_color = Color(1, 1, 1, 1)
 roughness = 0.84375
-metallic_specular = 0.5

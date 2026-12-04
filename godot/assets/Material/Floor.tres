@@ -1,11 +1,9 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cos66la207ryu"]
 
-[ext_resource type="Texture2D" path="res://assets/Texture2D/Floor.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://cf3nhiqwseopx" path="res://assets/Texture2D/Floor.png" id="1"]
 
 [resource]
 resource_name = "Floor"
 albedo_texture = ExtResource("1")
-uv1_scale = Vector3(40, 10, 1)
-albedo_color = Color(1, 1, 1, 1)
 roughness = 0.84375
-metallic_specular = 0.5
+uv1_scale = Vector3(40, 10, 1)

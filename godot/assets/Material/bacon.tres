@@ -1,15 +1,16 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bnn1jnm0s18lj"]
 
-[ext_resource type="Shader" path="res://shaders/texture_blend.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://assets/Texture2D/bacon2.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/Texture2D/bacon2-cooked.png" id="3"]
+[ext_resource type="Shader" uid="uid://cxfl8x5rpf2tu" path="res://shaders/texture_blend.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://c0ue4kdyyw03j" path="res://assets/Texture2D/bacon2.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://bu4xloedi4xq6" path="res://assets/Texture2D/bacon2-cooked.png" id="3"]
 
 [resource]
 resource_name = "bacon"
+render_priority = 0
 shader = ExtResource("1")
+shader_parameter/albedo = Color(1, 1, 1, 1)
 shader_parameter/uncooked_texture = ExtResource("2")
 shader_parameter/cooked_texture = ExtResource("3")
+shader_parameter/blend = 0.0
 shader_parameter/uv_scale = Vector2(1, 1)
-shader_parameter/uv_offset = Vector2(0, -0)
-shader_parameter/albedo = Color(1, 1, 1, 1)
-shader_parameter/blend = 0
+shader_parameter/uv_offset = Vector2(0, 0)

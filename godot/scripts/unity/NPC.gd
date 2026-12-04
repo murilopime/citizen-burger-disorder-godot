@@ -36,6 +36,8 @@ const NPC_SEPARATION_WEIGHT := 0.8
 const CROWD_STUCK_AFTER := 2.0
 const GHOST_TIME := 3.0
 const GHOST_LAYER := 16
+## A served customer waits this long for the rest of the group, then leaves.
+const GROUP_LEAVE_WAIT := 20.0
 const SKIN := "res://assets/Resources/skins/materials/%s.tres"
 ## Unity layers the NPC raycasts see through (NPC.layerMask and
 ## NPC.pathfindLayerMask): Player, InvisibleWall, NPC, Node, NodeBlockingWall.
@@ -75,7 +77,9 @@ var _closest_to_seat_time := 0.0
 var _stand_position := Vector3.ZERO
 var _closest_to_waypoint := INF
 var _closest_to_waypoint_time := 0.0
+var _no_progress_count := 0
 var _ghost_until := -1.0
+var _leave_since := -1.0
 var _solid_layer := 0
 var _solid_mask := 0
 
@@ -210,9 +214,22 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 	if to_go < _closest_to_waypoint - 0.5:
 		_closest_to_waypoint = to_go
 		_closest_to_waypoint_time = _now
+		_no_progress_count = 0
 	elif _now - _closest_to_waypoint_time > CROWD_STUCK_AFTER:
 		_closest_to_waypoint_time = _now
+		_no_progress_count += 1
 		_set_ghost(true)
+		if _no_progress_count >= 3:
+			# Walking through people did not help: something solid is in the
+			# way. Aim at the next waypoint, or plan again from here.
+			_no_progress_count = 0
+			_closest_to_waypoint = INF
+			_new_bias(2.0)
+			if path_to_follow.size() > 1:
+				path_to_follow.remove_at(0)
+			else:
+				_create_path(goal.global_position)
+			return
 	_steer(path_to_follow[0].global_position + _bias, AVOID_NODES_WEIGHT)
 
 
@@ -314,6 +331,11 @@ func _get_to_seat() -> void:
 	if dist < SEAT_REACHED or stuck:
 		_sit()
 		return
+	# Further away and not getting closer: probably blocked by people (someone
+	# already sitting): walk through them for a moment.
+	if dist >= SIT_ANYWAY_DISTANCE and _now - _closest_to_seat_time > CROWD_STUCK_AFTER:
+		_closest_to_seat_time = _now
+		_set_ghost(true)
 	var blocked := not linecast(body.get_world_3d(), pos, seat, mask_without(SIGHT_LAYERS_IGNORED)).is_empty()
 	if blocked and not path_to_follow.is_empty():
 		_steer(path_to_follow[0].global_position, AVOID_NODES_WEIGHT, 0.8)
@@ -346,6 +368,15 @@ func _sit() -> void:
 ## toLeave: the group leader waits until everybody wants to go, then the
 ## whole group frees its seats and heads for an exit.
 func _leave() -> void:
+	if _leave_since < 0.0:
+		_leave_since = _now
+	# Served, but the rest of the group is still waiting for food: do not sit
+	# there for minutes (the original waited for the whole group).
+	if _now - _leave_since > GROUP_LEAVE_WAIT:
+		if is_instance_valid(my_npc_group_leader):
+			my_npc_group_leader.my_npc_group.erase(self)
+		_head_out()
+		return
 	if my_npc_group_leader != null and is_instance_valid(my_npc_group_leader):
 		return
 	for m in my_npc_group:
@@ -360,6 +391,7 @@ func _leave() -> void:
 
 
 func _head_out() -> void:
+	_leave_since = -1.0
 	if body.freeze:
 		body.global_position = _stand_position
 		body.freeze = false
@@ -416,7 +448,7 @@ func _steer(target: Vector3, avoid_weight: float, speed_scale := 1.0) -> void:
 		_brake()
 		return
 	seek = seek.normalized() * FOLLOW_WEIGHT
-	var dir := seek + _separate_avoid_nodes(pos) * avoid_weight
+	var dir := seek + _separate_avoid_nodes(pos, seek) * avoid_weight
 	if _ghost_until < 0.0:
 		dir += _separate_npcs(pos) * NPC_SEPARATION_WEIGHT
 	dir.y = 0.0
@@ -427,13 +459,20 @@ func _steer(target: Vector3, avoid_weight: float, speed_scale := 1.0) -> void:
 	_drive(dir.normalized() * walk_speed * speed_scale)
 
 
-func _separate_avoid_nodes(pos: Vector3) -> Vector3:
+## SeparateAvoidNodes: pushed away from the "!AvoidNodes" markers (posts and
+## corners). A marker straight ahead would only push back, cancelling the seek
+## and pinning the NPC against the post, so the push also slides sideways
+## (to whichever side the NPC already is), steering it round.
+func _separate_avoid_nodes(pos: Vector3, seek: Vector3) -> Vector3:
 	var push := Vector3.ZERO
+	var side := Vector3(-seek.z, 0.0, seek.x).normalized()
 	for n in _avoid_nodes:
 		var away := pos - n.global_position
 		away.y = 0.0
 		if away.length() < UNSAFE_DISTANCE and away.length_squared() > 1e-6:
 			push += away.normalized()
+			if away.dot(seek) < 0.0:  # the marker is ahead
+				push += side * (1.0 if away.dot(side) >= 0.0 else -1.0)
 	return push
 
 
