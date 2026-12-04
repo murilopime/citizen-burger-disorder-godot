@@ -1,23 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/Material/feac.tres" id="1_r"]
-[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="2_r"]
-[ext_resource type="Material" path="res://assets/Material/darkred.tres" id="3_r"]
-[ext_resource type="FontFile" path="res://assets/Resources/text/Sofia-Regular.otf" id="4_r"]
-[ext_resource type="FontFile" path="res://assets/Resources/text/ERASMD.ttf" id="5_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCapsule.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/feac.tres" id="2_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="3_r"]
+[ext_resource type="Material" path="res://assets/Material/darkred.tres" id="4_r"]
+[ext_resource type="FontFile" path="res://assets/Resources/text/Sofia-Regular.otf" id="5_r"]
+[ext_resource type="FontFile" path="res://assets/Resources/text/ERASMD.ttf" id="6_r"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 1
 height = 6
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_2"]
-radius = 0.5
-height = 2
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
 size = Vector3(0.8, 0.5, 0.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
 size = Vector3(0.85, 0.2, 0.15)
 
 [node name="player" type="RigidBody3D" groups=["Player"]]
@@ -37,8 +34,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
-mesh = SubResource("CapsuleMesh_2")
-surface_material_override/0 = ExtResource("1_r")
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="_Scaled"]
 volume_db = 0
@@ -56,13 +53,13 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 [node name="NameTag" type="MeshInstance3D" parent="_Scaled"]
 transform = Transform3D(0.4, 0, 0, 0, 0.166667, 0, 0, 0, 0.05, 0.0791009, 0.1478, -0.484584)
 metadata/unity_layer = 8
-mesh = ExtResource("2_r")
+mesh = ExtResource("3_r")
 
 [node name="NameTagTop" type="MeshInstance3D" parent="_Scaled/NameTag"]
 transform = Transform3D(1.0625, 0, 0, 0, 0.4, 0, 0, 0, 1.5, 0, 0.658304, 0)
 metadata/unity_layer = 8
-mesh = ExtResource("2_r")
-surface_material_override/0 = ExtResource("3_r")
+mesh = ExtResource("3_r")
+surface_material_override/0 = ExtResource("4_r")
 
 [node name="Hello" type="Label3D" parent="_Scaled/NameTag"]
 transform = Transform3D(-1.25, 0, 8.74228e-07, 0, 3.89059, 0, -1.09278e-07, 0, -10, 0, 0.354475, -0.896416)
@@ -74,7 +71,7 @@ outline_size = 0
 horizontal_alignment = 1
 vertical_alignment = 1
 modulate = Color(1, 0, 0, 1)
-font = ExtResource("4_r")
+font = ExtResource("5_r")
 
 [node name="Username" type="Label3D" parent="_Scaled/NameTag"]
 transform = Transform3D(-1.95949, 0, 0, 0, 9.42064, 0, 0, 0, -10, 0, -0.0722442, -0.896416)
@@ -86,7 +83,7 @@ outline_size = 0
 horizontal_alignment = 1
 vertical_alignment = 1
 modulate = Color(0, 0, 0, 1)
-font = ExtResource("5_r")
+font = ExtResource("6_r")
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -95,10 +92,10 @@ shape = SubResource("CapsuleShape3D_1")
 
 [node name="Shape_NameTag" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.158202, 0.443401, -0.969168)
-shape = SubResource("BoxShape3D_3")
+shape = SubResource("BoxShape3D_2")
 disabled = true
 
 [node name="Shape_NameTagTop" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.158202, 0.772553, -0.969168)
-shape = SubResource("BoxShape3D_4")
+shape = SubResource("BoxShape3D_3")
 disabled = true

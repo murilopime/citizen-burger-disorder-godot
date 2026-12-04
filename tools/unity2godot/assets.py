@@ -7,6 +7,7 @@ and triangle winding is reversed; see scene.py for the matching transform math.
 """
 from __future__ import annotations
 
+import math
 import re
 import shutil
 import struct
@@ -76,6 +77,37 @@ def builtin_unity_meshes() -> dict:
             b, c, d = a + 1, a + n + 1, a + n + 2
             tri += [a, c, d, a, d, b]  # CCW seen from +Y
     out[10209] = MeshData("UnityPlane", pos, nrm, uv, [tri])
+
+    # Capsule: radius 0.5, height 2. Unity spreads v linearly over the height
+    # (Godot's CapsuleMesh gives each cap a fixed third, squashing the NPC
+    # skins: hair and face). u wraps once around, with u = 0.5 at the front
+    # (Unity +Z = Godot -Z) and growing to the right of someone looking at it.
+    pos, nrm, uv, tri = [], [], [], []
+    segs, cap_rings, cyl_rings = 24, 8, 4
+    profile = []  # (y, ring radius, normal xz scale, normal y)
+    for k in range(cap_rings + 1):  # bottom cap, pole to equator
+        phi = -math.pi / 2 + (math.pi / 2) * k / cap_rings
+        profile.append((-0.5 + 0.5 * math.sin(phi), 0.5 * math.cos(phi), math.cos(phi), math.sin(phi)))
+    for k in range(1, cyl_rings + 1):
+        profile.append((-0.5 + k / cyl_rings, 0.5, 1.0, 0.0))
+    for k in range(1, cap_rings + 1):  # top cap, equator to pole
+        phi = (math.pi / 2) * k / cap_rings
+        profile.append((0.5 + 0.5 * math.sin(phi), 0.5 * math.cos(phi), math.cos(phi), math.sin(phi)))
+    for y, r, nxz, ny in profile:
+        for i in range(segs + 1):
+            u = i / segs  # seam at the back (u = 0 / 1), front at u = 0.5
+            th = 2 * math.pi * (u - 0.5)
+            dx, dz = -math.sin(th), -math.cos(th)
+            pos.append((r * dx, y, r * dz))
+            nrm.append((nxz * dx, ny, nxz * dz))
+            uv.append((u, (y + 1) / 2))
+    row = segs + 1
+    for j in range(len(profile) - 1):
+        for i in range(segs):
+            a = j * row + i
+            b, c, d = a + 1, a + row, a + row + 1
+            tri += [a, b, d, a, d, c]  # CCW seen from outside
+    out[10208] = MeshData("UnityCapsule", pos, nrm, uv, [tri])
     return out
 
 

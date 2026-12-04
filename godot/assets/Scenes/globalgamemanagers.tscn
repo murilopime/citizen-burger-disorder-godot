@@ -3,32 +3,33 @@
 [ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/wood.tres" id="2_r"]
 [ext_resource type="Material" path="res://assets/Material/tablemain.tres" id="3_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/1.tres" id="4_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/4.tres" id="5_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/2staff.tres" id="6_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/4staff.tres" id="7_r"]
-[ext_resource type="Material" path="res://assets/Material/FloorSq.tres" id="8_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/3.tres" id="9_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/1staff.tres" id="10_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Sphere.obj" id="11_r"]
-[ext_resource type="Material" path="res://assets/Material/bun-bottom.tres" id="12_r"]
-[ext_resource type="Script" path="res://scripts/unity/Food.gd" id="13_r"]
-[ext_resource type="Material" path="res://assets/Material/darkred.tres" id="14_r"]
-[ext_resource type="Material" path="res://assets/Material/cheese.tres" id="15_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Sphere_0.obj" id="16_r"]
-[ext_resource type="Material" path="res://assets/Material/unnamed.tres" id="17_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube.obj" id="18_r"]
-[ext_resource type="Material" path="res://assets/Material/lettuce 1.tres" id="19_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_0.obj" id="20_r"]
-[ext_resource type="Material" path="res://assets/Material/brown.tres" id="21_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder.obj" id="22_r"]
-[ext_resource type="Material" path="res://assets/Material/tomato6.tres" id="23_r"]
-[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="24_r"]
-[ext_resource type="Script" path="res://scripts/unity/BurgerStacking.gd" id="25_r"]
-[ext_resource type="AudioStream" path="res://assets/AudioClip/Building_Vistas_Together.ogg" id="26_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/3staff.tres" id="27_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/5.tres" id="28_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/2.tres" id="29_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCapsule.obj" id="4_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/1.tres" id="5_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/4.tres" id="6_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/2staff.tres" id="7_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/4staff.tres" id="8_r"]
+[ext_resource type="Material" path="res://assets/Material/FloorSq.tres" id="9_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/3.tres" id="10_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/1staff.tres" id="11_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Sphere.obj" id="12_r"]
+[ext_resource type="Material" path="res://assets/Material/bun-bottom.tres" id="13_r"]
+[ext_resource type="Script" path="res://scripts/unity/Food.gd" id="14_r"]
+[ext_resource type="Material" path="res://assets/Material/darkred.tres" id="15_r"]
+[ext_resource type="Material" path="res://assets/Material/cheese.tres" id="16_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Sphere_0.obj" id="17_r"]
+[ext_resource type="Material" path="res://assets/Material/unnamed.tres" id="18_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube.obj" id="19_r"]
+[ext_resource type="Material" path="res://assets/Material/lettuce 1.tres" id="20_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_0.obj" id="21_r"]
+[ext_resource type="Material" path="res://assets/Material/brown.tres" id="22_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder.obj" id="23_r"]
+[ext_resource type="Material" path="res://assets/Material/tomato6.tres" id="24_r"]
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="25_r"]
+[ext_resource type="Script" path="res://scripts/unity/BurgerStacking.gd" id="26_r"]
+[ext_resource type="AudioStream" path="res://assets/AudioClip/Building_Vistas_Together.ogg" id="27_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/3staff.tres" id="28_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/5.tres" id="29_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/2.tres" id="30_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1, 1, 1)
@@ -37,33 +38,29 @@ size = Vector3(1, 1, 1)
 radius = 1
 height = 6
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_3"]
-radius = 0.5
-height = 2
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
 size = Vector3(0.89, 0.205592, 0.89)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
 size = Vector3(1, 0.05, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
 size = Vector3(0.797566, 0.480936, 0.69)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
 size = Vector3(0.92, 0.104, 0.84)
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8"]
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7"]
 friction = 1
 bounce = 0
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
 size = Vector3(0.854326, 0.187086, 0.613071)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_10"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
 size = Vector3(0.6, 0.050862, 0.6)
 
-[sub_resource type="Environment" id="Environment_11"]
+[sub_resource type="Environment" id="Environment_10"]
 background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
@@ -139,8 +136,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("4_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("5_r")
 
 [node name="NetworkObject" type="Node" parent="NPC/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -165,8 +162,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_2/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("5_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("6_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_2/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -191,8 +188,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("6_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("7_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player/_Scaled"]
 volume_db = 0
@@ -225,8 +222,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player_2/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("7_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("8_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player_2/_Scaled"]
 volume_db = 0
@@ -259,8 +256,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player_3/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("7_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("8_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player_3/_Scaled"]
 volume_db = 0
@@ -285,7 +282,7 @@ shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="!Flooor"]
 mesh = ExtResource("1_r")
-surface_material_override/0 = ExtResource("8_r")
+surface_material_override/0 = ExtResource("9_r")
 
 [node name="NPC_3" type="RigidBody3D" parent="." groups=["NPC"]]
 transform = Transform3D(0.999981, 0, -0.00623879, 0, 1, 0, 0.00623879, 0, 0.999981, -23.8229, 5.25437, 20.8688)
@@ -304,8 +301,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_3/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("9_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("10_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_3/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -322,7 +319,7 @@ shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="!Flooor_2"]
 mesh = ExtResource("1_r")
-surface_material_override/0 = ExtResource("8_r")
+surface_material_override/0 = ExtResource("9_r")
 
 [node name="PlayerRender" type="RigidBody3D" parent="." groups=["Player"]]
 transform = Transform3D(0.400902, 0, -0.916121, 0, 1, 0, 0.916121, 0, 0.400902, -27.503, 4.50904, -1.49021)
@@ -341,8 +338,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="PlayerRender/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("10_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("11_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="PlayerRender/_Scaled"]
 volume_db = 0
@@ -371,14 +368,14 @@ metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-shape = SubResource("BoxShape3D_4")
+shape = SubResource("BoxShape3D_3")
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-bottom"]
-mesh = ExtResource("11_r")
-surface_material_override/0 = ExtResource("12_r")
+mesh = ExtResource("12_r")
+surface_material_override/0 = ExtResource("13_r")
 
 [node name="Food" type="Node" parent="bun-bottom"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 metadata/unity_fields = {"type": 4, "cooked": 0, "overcooked": 0, "cookTimeIdeal": 15, "cookTimeBurnDelay": 5, "cookTimeBurned": 5, "foodTemp": 10, "supportsTextureBlend": 0, "textureToKeep": 0.5, "cookedRed": 0.5, "cookedGreen": 0.3, "cookedBlue": 0, "cookSpeedModifier": 1, "inFood": 0, "snapsToCentreInBurger": 1, "ignoreTriggerDelay": 0, "foodBeenOnFloor": 0, "beingHeldByRat": null}
 
 [node name="NetworkObject" type="Node" parent="bun-bottom"]
@@ -395,7 +392,7 @@ metadata/unity_layer = 20
 mesh = ExtResource("1_r")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("14_r")
+surface_material_override/0 = ExtResource("15_r")
 
 [node name="Cheese" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00577533, 0.1318, 0.0188141)
@@ -415,10 +412,10 @@ transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-bottom/burger-bottom/Cheese/_Scaled"]
 mesh = ExtResource("1_r")
-surface_material_override/0 = ExtResource("15_r")
+surface_material_override/0 = ExtResource("16_r")
 
 [node name="Food" type="Node" parent="bun-bottom/burger-bottom/Cheese/_Scaled"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 metadata/unity_fields = {"type": 6, "cooked": 0, "overcooked": 0, "cookTimeIdeal": 15, "cookTimeBurnDelay": 5, "cookTimeBurned": 5, "foodTemp": 10, "supportsTextureBlend": 0, "textureToKeep": 0.5, "cookedRed": 0.2, "cookedGreen": 0, "cookedBlue": 0, "cookSpeedModifier": 1, "inFood": 0, "snapsToCentreInBurger": 1, "ignoreTriggerDelay": 0, "foodBeenOnFloor": 0, "beingHeldByRat": null}
 
 [node name="NetworkObject" type="Node" parent="bun-bottom/burger-bottom/Cheese/_Scaled"]
@@ -431,7 +428,7 @@ metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObje
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 20, "burnoutAtHealth": -200, "currentBurnHealth": 0, "tempUntilIgniteFire": 70, "startTemp": 20, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom/burger-bottom/Cheese"]
-shape = SubResource("BoxShape3D_5")
+shape = SubResource("BoxShape3D_4")
 
 [node name="bun-top" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
 transform = Transform3D(0.994927, -0.0978362, -0.0234236, 0.100601, 0.967582, 0.231655, 0, -0.232836, 0.972516, -0.0150717, 0.449638, -0.0478902)
@@ -449,11 +446,11 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-bottom/burger-bottom/bun-top/_Scaled"]
-mesh = ExtResource("16_r")
-surface_material_override/0 = ExtResource("17_r")
+mesh = ExtResource("17_r")
+surface_material_override/0 = ExtResource("18_r")
 
 [node name="Food" type="Node" parent="bun-bottom/burger-bottom/bun-top/_Scaled"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 metadata/unity_fields = {"type": 3, "cooked": 0, "overcooked": 0, "cookTimeIdeal": 15, "cookTimeBurnDelay": 5, "cookTimeBurned": 5, "foodTemp": 10, "supportsTextureBlend": 0, "textureToKeep": 0.5, "cookedRed": 0.5, "cookedGreen": 0.3, "cookedBlue": 0, "cookSpeedModifier": 1, "inFood": 0, "snapsToCentreInBurger": 1, "ignoreTriggerDelay": 0, "foodBeenOnFloor": 0, "beingHeldByRat": null}
 
 [node name="NetworkObject" type="Node" parent="bun-bottom/burger-bottom/bun-top/_Scaled"]
@@ -467,7 +464,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom/burger-bottom/bun-top"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_6")
+shape = SubResource("BoxShape3D_5")
 
 [node name="Lettuce" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
 transform = Transform3D(0.996559, 0, 0.0828887, 0, 1, 0, -0.0828887, 0, 0.996559, 0.0146779, 0.342108, 0.0358992)
@@ -478,7 +475,7 @@ angular_damp = 0.5
 freeze = true
 freeze_mode = 1
 continuous_cd = true
-physics_material_override = SubResource("PhysicsMaterial_8")
+physics_material_override = SubResource("PhysicsMaterial_7")
 collision_layer = 1048576
 collision_mask = 4294955007
 metadata/unity_components = PackedStringArray("Animator", "NetworkView")
@@ -487,11 +484,11 @@ metadata/unity_components = PackedStringArray("Animator", "NetworkView")
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-bottom/burger-bottom/Lettuce/_Scaled"]
-mesh = ExtResource("18_r")
-surface_material_override/0 = ExtResource("19_r")
+mesh = ExtResource("19_r")
+surface_material_override/0 = ExtResource("20_r")
 
 [node name="Food" type="Node" parent="bun-bottom/burger-bottom/Lettuce/_Scaled"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 metadata/unity_fields = {"type": 5, "cooked": 0, "overcooked": 0, "cookTimeIdeal": 10, "cookTimeBurnDelay": 10, "cookTimeBurned": 10, "foodTemp": 10, "supportsTextureBlend": 0, "textureToKeep": 0.5, "cookedRed": 0.2, "cookedGreen": 0, "cookedBlue": 0, "cookSpeedModifier": 1, "inFood": 0, "snapsToCentreInBurger": 1, "ignoreTriggerDelay": 0, "foodBeenOnFloor": 0, "beingHeldByRat": null}
 
 [node name="NetworkObject" type="Node" parent="bun-bottom/burger-bottom/Lettuce/_Scaled"]
@@ -505,7 +502,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom/burger-bottom/Lettuce"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.021943, -0.0074044, 0.0066076)
-shape = SubResource("BoxShape3D_7")
+shape = SubResource("BoxShape3D_6")
 
 [node name="Patty" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00771999, 0.198514, -0.0126247)
@@ -524,11 +521,11 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-bottom/burger-bottom/Patty/_Scaled"]
-mesh = ExtResource("20_r")
-surface_material_override/0 = ExtResource("21_r")
+mesh = ExtResource("21_r")
+surface_material_override/0 = ExtResource("22_r")
 
 [node name="Food" type="Node" parent="bun-bottom/burger-bottom/Patty/_Scaled"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 metadata/unity_fields = {"type": 1, "cooked": 1, "overcooked": 0, "cookTimeIdeal": 30, "cookTimeBurnDelay": 15, "cookTimeBurned": 10, "foodTemp": 20, "supportsTextureBlend": 1, "textureToKeep": 0.5, "cookedRed": 0.2, "cookedGreen": 0, "cookedBlue": 0, "cookSpeedModifier": 1, "inFood": 0, "snapsToCentreInBurger": 1, "ignoreTriggerDelay": 0, "foodBeenOnFloor": 0, "beingHeldByRat": null}
 
 [node name="NetworkObject" type="Node" parent="bun-bottom/burger-bottom/Patty/_Scaled"]
@@ -542,7 +539,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom/burger-bottom/Patty"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0183352, 0.0081104, -0.0160168)
-shape = SubResource("BoxShape3D_9")
+shape = SubResource("BoxShape3D_8")
 
 [node name="Tomato" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.138392, 0.386704, 0.229804)
@@ -561,8 +558,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.0832907, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-bottom/burger-bottom/Tomato/_Scaled"]
-mesh = ExtResource("22_r")
-surface_material_override/0 = ExtResource("23_r")
+mesh = ExtResource("23_r")
+surface_material_override/0 = ExtResource("24_r")
 
 [node name="NetworkObject" type="Node" parent="bun-bottom/burger-bottom/Tomato/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -571,7 +568,7 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0, 1), "heldRotateXOffset": -30}
 
 [node name="Food" type="Node" parent="bun-bottom/burger-bottom/Tomato/_Scaled"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 metadata/unity_fields = {"type": 7, "cooked": 0, "overcooked": 0, "cookTimeIdeal": 10, "cookTimeBurnDelay": 10, "cookTimeBurned": 10, "foodTemp": 10, "supportsTextureBlend": 0, "textureToKeep": 0.5, "cookedRed": 0.2, "cookedGreen": 0, "cookedBlue": 0, "cookSpeedModifier": 1, "inFood": 0, "snapsToCentreInBurger": 0, "ignoreTriggerDelay": 0, "foodBeenOnFloor": 0, "beingHeldByRat": null}
 
 [node name="Flamable" type="Node" parent="bun-bottom/burger-bottom/Tomato/_Scaled"]
@@ -579,7 +576,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom/burger-bottom/Tomato"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.000897884, 0, 6.50848e-05)
-shape = SubResource("BoxShape3D_10")
+shape = SubResource("BoxShape3D_9")
 
 [node name="triggerBunStack" type="MeshInstance3D" parent="bun-bottom/burger-bottom"]
 transform = Transform3D(1, 0, 0, 0, 0.0753417, 0, 0, 0, 1, 0, 0.15, 0)
@@ -587,7 +584,7 @@ metadata/unity_layer = 20
 mesh = ExtResource("1_r")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("24_r")
+surface_material_override/0 = ExtResource("25_r")
 
 [node name="Trigger" type="Area3D" parent="bun-bottom/burger-bottom/triggerBunStack"]
 collision_layer = 1048576
@@ -597,7 +594,7 @@ collision_mask = 4294955007
 shape = SubResource("BoxShape3D_1")
 
 [node name="BurgerStacking" type="Node" parent="bun-bottom/burger-bottom/triggerBunStack"]
-script = ExtResource("25_r")
+script = ExtResource("26_r")
 metadata/unity_fields = {"foodOnBurger": []}
 
 [node name="Tomato_2" type="RigidBody3D" parent="bun-bottom/burger-bottom" groups=["PhysicsFood"]]
@@ -617,8 +614,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.0832907, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-bottom/burger-bottom/Tomato_2/_Scaled"]
-mesh = ExtResource("22_r")
-surface_material_override/0 = ExtResource("23_r")
+mesh = ExtResource("23_r")
+surface_material_override/0 = ExtResource("24_r")
 
 [node name="NetworkObject" type="Node" parent="bun-bottom/burger-bottom/Tomato_2/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -627,7 +624,7 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0, 1), "heldRotateXOffset": -30}
 
 [node name="Food" type="Node" parent="bun-bottom/burger-bottom/Tomato_2/_Scaled"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 metadata/unity_fields = {"type": 7, "cooked": 0, "overcooked": 0, "cookTimeIdeal": 10, "cookTimeBurnDelay": 10, "cookTimeBurned": 10, "foodTemp": 10, "supportsTextureBlend": 0, "textureToKeep": 0.5, "cookedRed": 0.2, "cookedGreen": 0, "cookedBlue": 0, "cookSpeedModifier": 1, "inFood": 0, "snapsToCentreInBurger": 0, "ignoreTriggerDelay": 0, "foodBeenOnFloor": 0, "beingHeldByRat": null}
 
 [node name="Flamable" type="Node" parent="bun-bottom/burger-bottom/Tomato_2/_Scaled"]
@@ -635,7 +632,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-bottom/burger-bottom/Tomato_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.000897884, 0, 6.50848e-05)
-shape = SubResource("BoxShape3D_10")
+shape = SubResource("BoxShape3D_9")
 
 [node name="!Flooor_3" type="StaticBody3D" parent="."]
 transform = Transform3D(100, 0, 0, 0, 1, 0, 0, 0, 100, 0, -0.352905, 0)
@@ -646,7 +643,7 @@ shape = SubResource("BoxShape3D_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="!Flooor_3"]
 mesh = ExtResource("1_r")
-surface_material_override/0 = ExtResource("8_r")
+surface_material_override/0 = ExtResource("9_r")
 
 [node name="Main Camera" type="Camera3D" parent="." groups=["MainCamera"]]
 transform = Transform3D(0.320066, 0, 0.947395, 0, 1, 0, -0.947395, 0, 0.320066, 5.407, 5.49952, 11.9008)
@@ -657,7 +654,7 @@ metadata/unity_clear_color = Color(0, 0, 0, 0.0196078)
 metadata/unity_components = PackedStringArray("AudioListener", "FlareLayer", "GUILayer")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Main Camera"]
-stream = ExtResource("26_r")
+stream = ExtResource("27_r")
 volume_db = -13.9794
 pitch_scale = 1
 autoplay = true
@@ -687,8 +684,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player_4/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("27_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("28_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player_4/_Scaled"]
 volume_db = 0
@@ -721,8 +718,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_4/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("28_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("29_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_4/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -747,8 +744,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player_5/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("10_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("11_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player_5/_Scaled"]
 volume_db = 0
@@ -787,8 +784,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player_6/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("6_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("7_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player_6/_Scaled"]
 volume_db = 0
@@ -821,8 +818,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_5/_Scaled"]
-mesh = SubResource("CapsuleMesh_3")
-surface_material_override/0 = ExtResource("29_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("30_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_5/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -831,4 +828,4 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 shape = SubResource("CapsuleShape3D_2")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_11")
+environment = SubResource("Environment_10")

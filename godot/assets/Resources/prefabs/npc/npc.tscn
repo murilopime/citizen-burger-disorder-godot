@@ -1,15 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/1.tres" id="1_r"]
-[ext_resource type="Script" path="res://scripts/unity/NPC.gd" id="2_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCapsule.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/1.tres" id="2_r"]
+[ext_resource type="Script" path="res://scripts/unity/NPC.gd" id="3_r"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 1
 height = 6
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_2"]
-radius = 0.5
-height = 2
 
 [node name="npc" type="RigidBody3D" groups=["NPC"]]
 transform = Transform3D(-0.913283, 0, 0.407326, 0, 1, 0, -0.407326, 0, -0.913283, -8.71777, 3.64021, -45.6507)
@@ -28,11 +25,11 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
-mesh = SubResource("CapsuleMesh_2")
-surface_material_override/0 = ExtResource("1_r")
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
 
 [node name="NPC" type="Node" parent="_Scaled"]
-script = ExtResource("2_r")
+script = ExtResource("3_r")
 metadata/unity_fields = {"playerToFollow": null, "nodeToFollow": null, "targetToFollow": null, "pathToFollow": [], "isFollowingPlayer": 0, "isFollowingTableNode": 0, "inside": 0, "exitNode": null, "exitListz": [], "tableGraph": null, "myNPCGroup": [], "myNPCGroupLeader": null, "targetSeat": null, "currentlyWants": 0, "previouslyWanted": 0, "idleTimeMin": 2, "idleTimeRand": 0, "idleStartTime": 0, "waitUntilNextIdle": 5, "desiredGroupSize": 2, "foodWaitStartTime": 0, "npcYRotationOffset": 74.9999}
 
 [node name="NetworkObject" type="Node" parent="_Scaled"]

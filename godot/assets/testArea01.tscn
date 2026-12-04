@@ -42,31 +42,32 @@
 [ext_resource type="Material" path="res://assets/Material/grey.tres" id="40_r"]
 [ext_resource type="Script" path="res://scripts/unity/Sink.gd" id="41_r"]
 [ext_resource type="Material" path="res://assets/Material/Vq6ad.tres" id="42_r"]
-[ext_resource type="Material" path="res://assets/Material/tabletop.tres" id="43_r"]
-[ext_resource type="Material" path="res://assets/Material/kitchenRoof.tres" id="44_r"]
-[ext_resource type="Material" path="res://assets/Material/kitchenWalls.tres" id="45_r"]
-[ext_resource type="Material" path="res://assets/Material/lowerWall.tres" id="46_r"]
-[ext_resource type="Material" path="res://assets/Material/lowerWallLight.tres" id="47_r"]
-[ext_resource type="Material" path="res://assets/Material/Floor.tres" id="48_r"]
-[ext_resource type="Material" path="res://assets/Material/upperWall.tres" id="49_r"]
-[ext_resource type="Material" path="res://assets/Material/kitchenFloor.tres" id="50_r"]
-[ext_resource type="Material" path="res://assets/Material/tablemain.tres" id="51_r"]
-[ext_resource type="Material" path="res://assets/Material/DoubleCheese.tres" id="52_r"]
-[ext_resource type="Material" path="res://assets/Material/floor_0.tres" id="53_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Sphere_0.obj" id="54_r"]
-[ext_resource type="Material" path="res://assets/Material/unnamed.tres" id="55_r"]
-[ext_resource type="Script" path="res://scripts/unity/GraphScript.gd" id="56_r"]
-[ext_resource type="Material" path="res://assets/Material/BLCkYpI.tres" id="57_r"]
-[ext_resource type="Script" path="res://scripts/unity/Grill.gd" id="58_r"]
-[ext_resource type="Material" path="res://assets/Material/n0kvMQ6.tres" id="59_r"]
-[ext_resource type="Script" path="res://scripts/unity/TableGraph.gd" id="60_r"]
-[ext_resource type="Script" path="res://scripts/unity/TableNodes.gd" id="61_r"]
-[ext_resource type="Material" path="res://assets/Material/jTZL8p0.tres" id="62_r"]
-[ext_resource type="Material" path="res://assets/Material/o41Pq.tres" id="63_r"]
-[ext_resource type="Material" path="res://assets/Material/red.tres" id="64_r"]
-[ext_resource type="Material" path="res://assets/Material/VF9IcfX.tres" id="65_r"]
-[ext_resource type="Material" path="res://assets/Material/N1psFxI.tres" id="66_r"]
-[ext_resource type="Material" path="res://assets/Material/poster-1.tres" id="67_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCapsule.obj" id="43_r"]
+[ext_resource type="Material" path="res://assets/Material/tabletop.tres" id="44_r"]
+[ext_resource type="Material" path="res://assets/Material/kitchenRoof.tres" id="45_r"]
+[ext_resource type="Material" path="res://assets/Material/kitchenWalls.tres" id="46_r"]
+[ext_resource type="Material" path="res://assets/Material/lowerWall.tres" id="47_r"]
+[ext_resource type="Material" path="res://assets/Material/lowerWallLight.tres" id="48_r"]
+[ext_resource type="Material" path="res://assets/Material/Floor.tres" id="49_r"]
+[ext_resource type="Material" path="res://assets/Material/upperWall.tres" id="50_r"]
+[ext_resource type="Material" path="res://assets/Material/kitchenFloor.tres" id="51_r"]
+[ext_resource type="Material" path="res://assets/Material/tablemain.tres" id="52_r"]
+[ext_resource type="Material" path="res://assets/Material/DoubleCheese.tres" id="53_r"]
+[ext_resource type="Material" path="res://assets/Material/floor_0.tres" id="54_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Sphere_0.obj" id="55_r"]
+[ext_resource type="Material" path="res://assets/Material/unnamed.tres" id="56_r"]
+[ext_resource type="Script" path="res://scripts/unity/GraphScript.gd" id="57_r"]
+[ext_resource type="Material" path="res://assets/Material/BLCkYpI.tres" id="58_r"]
+[ext_resource type="Script" path="res://scripts/unity/Grill.gd" id="59_r"]
+[ext_resource type="Material" path="res://assets/Material/n0kvMQ6.tres" id="60_r"]
+[ext_resource type="Script" path="res://scripts/unity/TableGraph.gd" id="61_r"]
+[ext_resource type="Script" path="res://scripts/unity/TableNodes.gd" id="62_r"]
+[ext_resource type="Material" path="res://assets/Material/jTZL8p0.tres" id="63_r"]
+[ext_resource type="Material" path="res://assets/Material/o41Pq.tres" id="64_r"]
+[ext_resource type="Material" path="res://assets/Material/red.tres" id="65_r"]
+[ext_resource type="Material" path="res://assets/Material/VF9IcfX.tres" id="66_r"]
+[ext_resource type="Material" path="res://assets/Material/N1psFxI.tres" id="67_r"]
+[ext_resource type="Material" path="res://assets/Material/poster-1.tres" id="68_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.854326, 0.187086, 0.613071)
@@ -134,14 +135,10 @@ size = Vector3(0.89, 0.205592, 0.89)
 [sub_resource type="SphereShape3D" id="SphereShape3D_20"]
 radius = 0.5
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_21"]
-radius = 0.5
-height = 2
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_22"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_21"]
 size = Vector3(0.797566, 0.480936, 0.69)
 
-[sub_resource type="Environment" id="Environment_23"]
+[sub_resource type="Environment" id="Environment_22"]
 background_mode = 1
 background_color = Color(0.545098, 0.580392, 0.741176, 1)
 ambient_light_source = 2
@@ -4919,7 +4916,7 @@ collision_mask = 4286598911
 shape = SubResource("CapsuleShape3D_13")
 
 [node name="Mesh" type="MeshInstance3D" parent="RatKing"]
-mesh = SubResource("CapsuleMesh_21")
+mesh = ExtResource("43_r")
 surface_material_override/0 = ExtResource("30_r")
 
 [node name="Cube_5" type="StaticBody3D" parent="."]
@@ -4942,7 +4939,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("43_r")
+surface_material_override/0 = ExtResource("44_r")
 
 [node name="Cube_2" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(29.1739, 0, 2.5321e-06, 0, 0.348371, 0, -2.02802e-05, 0, 3.64252, 8.20572, -0.122923, 83.295)
@@ -4953,7 +4950,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_2"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("44_r")
+surface_material_override/0 = ExtResource("45_r")
 
 [node name="Cube_3" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, -2.64899, 0, 1.94188, 0, 0.768845, 0, 0, 15.5386, 0.0128069, 98.271)
@@ -5008,7 +5005,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_7"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_8" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(159.923, 0, 0, 0, 0.109637, 0, 0, 0, 29.4903, 12.0966, -0.305022, -49.1146)
@@ -5032,7 +5029,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_9"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_10" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(24.1422, 0, 0, 0, 0.392217, 0, 0, 0, 1.27877, -4.44287, 0.734275, 30.0572)
@@ -5045,7 +5042,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_10"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_11" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(10.2866, 0, 0, 0, 1.68294, 0, 0, 0, 11.3089, -4.58166, 0.397744, -54.5614)
@@ -5091,7 +5088,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_14"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("47_r")
+surface_material_override/0 = ExtResource("48_r")
 
 [node name="Cube_15" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(4.09294, 0, 0, 0, 1.75707, 0, 0, 0, 11.3089, 13.6365, 0.463986, -55.3051)
@@ -5289,7 +5286,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_32"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_33" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(8.77945, 0, 0, 0, 1.75707, 0, 0, 0, 11.3089, 21.9629, 0.463986, -56.3054)
@@ -5335,7 +5332,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_36"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("47_r")
+surface_material_override/0 = ExtResource("48_r")
 
 [node name="Cube_37" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(16.1994, 0, 0, 0, 0.817983, 0, 0, 0, 11.3089, 21.9629, 2.10112, -56.3054)
@@ -5368,7 +5365,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_39"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_40" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, 14.6947, 0, 0.296562, 0, -659.761, 0, 0, 98.5155, -0.511182, -49.1145)
@@ -5447,7 +5444,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_46"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("48_r")
+surface_material_override/0 = ExtResource("49_r")
 
 [node name="Cube_47" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, 7.14828, 0, 0.109637, 0, -66.8152, 0, 0, -71.4389, -0.301493, 33.2978)
@@ -5790,7 +5787,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_77"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("47_r")
+surface_material_override/0 = ExtResource("48_r")
 
 [node name="Cube_78" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.845197, 0, 0, 0, 0.979829, 0, 0, 0, 0.962855, 19.5978, 0.338789, 30.0572)
@@ -5801,7 +5798,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_78"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_79" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.845197, 0, 0, 0, 0.979829, 0, 0, 0, 5.94516, 7.20886, 0.194195, 26.7687)
@@ -5823,7 +5820,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_80"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_81" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, 1.46915, 0, 1.10309, 0, -25.4718, 0, 0, 26.95, 0.756434, 42.5567)
@@ -5834,7 +5831,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_81"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("49_r")
+surface_material_override/0 = ExtResource("50_r")
 
 [node name="Cube_82" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, 1.79785, 0, 0.127799, 0, -25.4718, 0, 0, 26.95, 0.198642, 42.7238)
@@ -5845,7 +5842,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_82"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_83" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, 1.79785, 0, 0.127799, 0, -34.0122, 0, 0, -8.2141, 0.198642, 47.6959)
@@ -5856,7 +5853,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_83"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_84" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, 1.46915, 0, 1.10309, 0, -34.0122, 0, 0, -8.2141, 0.756434, 47.6959)
@@ -5867,7 +5864,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_84"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("49_r")
+surface_material_override/0 = ExtResource("50_r")
 
 [node name="Cube_85" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, 1.46915, 0, 0.53542, 0, -34.0121, 0, 0, -8.2141, -0.0554817, 47.6959)
@@ -5878,7 +5875,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_85"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("47_r")
+surface_material_override/0 = ExtResource("48_r")
 
 [node name="Cube_86" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.845197, 0, 0, 0, 0.979829, 0, 0, 0, 0.962855, -7.43752, 0.338789, 30.0572)
@@ -5891,7 +5888,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_86"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_87" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.845197, 0, 0, 0, 0.979829, 0, 0, 0, 0.962855, 26.2797, 0.338789, 30.0572)
@@ -5904,7 +5901,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_87"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_88" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.845197, 0, 0, 0, 0.979829, 0, 0, 0, 2.21125, 7.46215, 0.194195, 29.2915)
@@ -5954,7 +5951,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_91"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("50_r")
+surface_material_override/0 = ExtResource("51_r")
 
 [node name="Cube_92" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(17.0803, 0, 2.31206e-06, 0, 0.53542, 0, -1.00936e-05, 0, 3.91246, 8.91411, -0.182038, 55.0647)
@@ -5965,7 +5962,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_92"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_93" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(17.662, 0, 2.82934e-06, 0, 0.127799, 0, -1.04373e-05, 0, 4.78781, 9.05886, 0.0720854, 55.0647)
@@ -5976,7 +5973,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_93"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("43_r")
+surface_material_override/0 = ExtResource("44_r")
 
 [node name="Cube_94" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(15.9011, 0, 2.33735e-06, 0, 0.127799, 0, -2.06728e-05, 0, 1.79785, 25.1146, 0.198642, 54.7251)
@@ -5987,7 +5984,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_94"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_95" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(15.9011, 0, 1.91002e-06, 0, 1.10309, 0, -2.06727e-05, 0, 1.46915, 25.1325, 0.756434, 54.7251)
@@ -5998,7 +5995,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_95"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("49_r")
+surface_material_override/0 = ExtResource("50_r")
 
 [node name="Cube_96" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(15.9011, 0, 1.91001e-06, 0, 0.53542, 0, -2.06727e-05, 0, 1.46915, 25.1971, -0.0554817, 54.7251)
@@ -6009,7 +6006,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_96"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("47_r")
+surface_material_override/0 = ExtResource("48_r")
 
 [node name="Cube_97" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(40.0739, 0, 0, 0, 0.988531, 0, 0, 0, 4.42048, 4.98229, -0.319992, 66.7315)
@@ -6066,7 +6063,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_101"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_102" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(27.7138, 0, 0, 0, 0.988531, 0, 0, 0, 4.50365, -6.00183, 0.638076, 66.8149)
@@ -6077,7 +6074,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_102"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_103" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(40.0739, 0, 0, 0, 0.143056, 0, 0, 0, 4.42048, 4.98229, 1.19257, 66.7315)
@@ -6100,7 +6097,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_104"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("47_r")
+surface_material_override/0 = ExtResource("48_r")
 
 [node name="Cube_105" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.762856, 0, 2.76245e-05, 0, 1.10309, 0, -1.52571e-06, 0, 13.8123, 30.7942, 0.756434, 60.8023)
@@ -6111,7 +6108,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_105"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("49_r")
+surface_material_override/0 = ExtResource("50_r")
 
 [node name="Cube_106" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.762857, 0, 3.38051e-05, 0, 0.127799, 0, -1.52571e-06, 0, 16.9025, 30.7397, 0.198642, 59.36)
@@ -6122,7 +6119,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_106"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("46_r")
+surface_material_override/0 = ExtResource("47_r")
 
 [node name="Cube_107" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(1.15049, 0, 0, 0, 1.32611, 0, 0, 0, 25.5703, -13.4891, 0.367376, 78.8108)
@@ -6133,7 +6130,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_107"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_108" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.5805, 0, 0, 0, 2.57813, 0, 0, 0, 3.00506, 15.2731, -0.445161, 65.8887)
@@ -6244,7 +6241,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_117"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_118" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(5.08823, 0, 0, 0, 2.48155, 0, 0, 0, 2.80702, 28.9303, -0.198506, 86.4336)
@@ -6255,7 +6252,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_118"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_119" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(6.04135, 0, 0, 0, 0.0783916, 0, 0, 0, 0.59477, 29.2908, 0.142664, 85.1332)
@@ -6366,7 +6363,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_128"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_129" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.870369, 0, 0, 0, 0.0783916, 0, 0, 0, 6.40584, -6.4389, 0.142664, 68.0665)
@@ -6421,7 +6418,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_133"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("45_r")
+surface_material_override/0 = ExtResource("46_r")
 
 [node name="Cube_134" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0.897844, 0, 0, 0, 1.24287, 0, 0, 0, 0.600388, -6.4389, 0.368903, 75.76)
@@ -6465,7 +6462,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_137"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("43_r")
+surface_material_override/0 = ExtResource("44_r")
 
 [node name="Cube_138" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0, -1.04291, 0, 4.56409, 0, 6.067, 0, 0, -16.0793, -0.282319, 94.951)
@@ -6526,7 +6523,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_141"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("52_r")
+surface_material_override/0 = ExtResource("53_r")
 
 [node name="Cube_142" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(1.75969, 0, 0, 0, 3.18842, 0, 0, 0, 4.09138, -8.38755, 0.0290412, 28.6712)
@@ -7055,7 +7052,7 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_189"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("43_r")
+surface_material_override/0 = ExtResource("44_r")
 
 [node name="Cube_190" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(34.1373, 0, 0, 0, 0.109637, 0, 0, 0, 1.54324, 9.36208, -0.313546, 13.247)
@@ -7067,7 +7064,7 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_190"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_191" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(34.1373, 0, 0, 0, 0.109637, 0, 0, 0, 1.54324, 9.36208, -0.313546, 16.9333)
@@ -7079,7 +7076,7 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_191"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_192" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(34.1373, 0, 0, 0, 0.109637, 0, 0, 0, 1.54324, 9.36208, -0.313546, 20.6441)
@@ -7091,7 +7088,7 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_192"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_193" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(34.1373, 0, 0, 0, 0.109637, 0, 0, 0, 1.54324, 9.36208, -0.313546, 24.7445)
@@ -7103,7 +7100,7 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_193"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_194" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(34.1373, 0, 0, 0, 0.109637, 0, 0, 0, 1.54324, 9.36208, -0.313546, 28.7618)
@@ -7115,7 +7112,7 @@ disabled = true
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_194"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_195" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(0, 0.00618504, -14.6713, -1.58999e-06, 0.109463, 0.828983, 200.847, 0, 0, -60.5321, -0.737514, 155.197)
@@ -7311,7 +7308,7 @@ shape = SubResource("BoxShape3D_4")
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Roof"]
 mesh = ExtResource("7_r")
 cast_shadow = 0
-surface_material_override/0 = ExtResource("44_r")
+surface_material_override/0 = ExtResource("45_r")
 
 [node name="Cube_208" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(48.9716, 0, 0, 0, 0.109637, 0, 0, 0, 28.1925, 12.0966, -0.316866, 40.9239)
@@ -7322,7 +7319,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Cube_208"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("53_r")
+surface_material_override/0 = ExtResource("54_r")
 
 [node name="Cube_209" type="StaticBody3D" parent="Cube_5"]
 transform = Transform3D(14.9971, 0, 0, 0, 0.911165, 0, 0, 0, 11.3089, -7.67931, 2.08164, -56.2519)
@@ -7602,7 +7599,7 @@ shape = SubResource("BoxShape3D_4")
 [node name="Mesh" type="MeshInstance3D" parent="Cube_5/Roof_2"]
 mesh = ExtResource("7_r")
 cast_shadow = 0
-surface_material_override/0 = ExtResource("43_r")
+surface_material_override/0 = ExtResource("44_r")
 
 [node name="bun-bottom_3" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -20.1616, 3.46717, 10.4961)
@@ -7679,8 +7676,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-top/_Scaled"]
-mesh = ExtResource("54_r")
-surface_material_override/0 = ExtResource("55_r")
+mesh = ExtResource("55_r")
+surface_material_override/0 = ExtResource("56_r")
 
 [node name="Food" type="Node" parent="bun-top/_Scaled"]
 script = ExtResource("3_r")
@@ -7697,7 +7694,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-top"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_21")
 
 [node name="Patty_6" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -7.53859, 3.80213, 12.0671)
@@ -7852,7 +7849,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -80.3212)
 
 [node name="GraphScript" type="Node" parent="!RatGraph"]
-script = ExtResource("56_r")
+script = ExtResource("57_r")
 metadata/unity_fields = {"nodes": [], "enterance": null}
 
 [node name="Node" type="StaticBody3D" parent="!RatGraph"]
@@ -12274,8 +12271,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-top_2/_Scaled"]
-mesh = ExtResource("54_r")
-surface_material_override/0 = ExtResource("55_r")
+mesh = ExtResource("55_r")
+surface_material_override/0 = ExtResource("56_r")
 
 [node name="Food" type="Node" parent="bun-top_2/_Scaled"]
 script = ExtResource("3_r")
@@ -12292,7 +12289,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-top_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_21")
 
 [node name="invisibleWall_5" type="StaticBody3D" parent="."]
 transform = Transform3D(9.61653e-05, 0, 41.2682, 0, 20.9537, 0, -42.2355, 0, 9.39629e-05, 76.586, 7.55429, -44.2297)
@@ -12566,8 +12563,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-top_3/_Scaled"]
-mesh = ExtResource("54_r")
-surface_material_override/0 = ExtResource("55_r")
+mesh = ExtResource("55_r")
+surface_material_override/0 = ExtResource("56_r")
 
 [node name="Food" type="Node" parent="bun-top_3/_Scaled"]
 script = ExtResource("3_r")
@@ -12584,7 +12581,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-top_3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_21")
 
 [node name="Patty_8" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -7.53859, 3.50607, 10.8525)
@@ -12685,8 +12682,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-top_4/_Scaled"]
-mesh = ExtResource("54_r")
-surface_material_override/0 = ExtResource("55_r")
+mesh = ExtResource("55_r")
+surface_material_override/0 = ExtResource("56_r")
 
 [node name="Food" type="Node" parent="bun-top_4/_Scaled"]
 script = ExtResource("3_r")
@@ -12703,7 +12700,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-top_4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_21")
 
 [node name="bun-top_5" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -23.1087, 3.48068, 12.2394)
@@ -12718,8 +12715,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-top_5/_Scaled"]
-mesh = ExtResource("54_r")
-surface_material_override/0 = ExtResource("55_r")
+mesh = ExtResource("55_r")
+surface_material_override/0 = ExtResource("56_r")
 
 [node name="Food" type="Node" parent="bun-top_5/_Scaled"]
 script = ExtResource("3_r")
@@ -12736,7 +12733,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-top_5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_21")
 
 [node name="Tip_5" type="RigidBody3D" parent="." groups=["Physics"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6751, 4.55627, -20.8698)
@@ -12918,7 +12915,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="Plane_5"]
 mesh = ExtResource("12_r")
-surface_material_override/0 = ExtResource("57_r")
+surface_material_override/0 = ExtResource("58_r")
 
 [node name="Tomato_10" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.0447, 3.42403, 11.77)
@@ -12998,7 +12995,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="Grill" type="Node" parent="~triggerGrill"]
-script = ExtResource("58_r")
+script = ExtResource("59_r")
 metadata/unity_fields = {"sfxMeatCooking": "res://assets/AudioClip/patty.ogg"}
 
 [node name="GrillCubes" type="StaticBody3D" parent="~triggerGrill"]
@@ -13088,7 +13085,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="~triggerGrill/GrillCubes_8"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="GrillCubes_9" type="StaticBody3D" parent="~triggerGrill"]
 transform = Transform3D(-1.56994e-06, 0, 0.0170708, 0, 6.76852, 0, -0.931304, 0, 0, 0.762867, -3.2505, 0.0550009)
@@ -13111,7 +13108,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="Plane_6"]
 mesh = ExtResource("12_r")
-surface_material_override/0 = ExtResource("59_r")
+surface_material_override/0 = ExtResource("60_r")
 
 [node name="Box_6" type="RigidBody3D" parent="." groups=["Physics"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.00458, -0.756658, 42.3788)
@@ -13640,7 +13637,7 @@ font = ExtResource("4_r")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.639811, 0)
 
 [node name="TableGraph" type="Node" parent="!TableNodes"]
-script = ExtResource("60_r")
+script = ExtResource("61_r")
 metadata/unity_fields = {"nodes": []}
 
 [node name="TableNode" type="StaticBody3D" parent="!TableNodes"]
@@ -13661,7 +13658,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode"]
@@ -13693,7 +13690,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_2"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_2"]
@@ -13725,7 +13722,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_3"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_3"]
@@ -13757,7 +13754,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_4"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_4"]
@@ -13789,7 +13786,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_5"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_5"]
@@ -13821,7 +13818,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_6"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_6"]
@@ -13853,7 +13850,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_7"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_7"]
@@ -13885,7 +13882,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_8"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_8"]
@@ -13917,7 +13914,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_9"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_9"]
@@ -13949,7 +13946,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("8_r")
 
 [node name="TableNodes" type="Node" parent="!TableNodes/TableNode_10"]
-script = ExtResource("61_r")
+script = ExtResource("62_r")
 metadata/unity_fields = {"table": null, "occupied": 0, "occupiedStartTime": 0}
 
 [node name="Speech" type="Label3D" parent="!TableNodes/TableNode_10"]
@@ -14019,7 +14016,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="Plane_7"]
 mesh = ExtResource("12_r")
-surface_material_override/0 = ExtResource("62_r")
+surface_material_override/0 = ExtResource("63_r")
 
 [node name="Lettuce_9" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -12.1174, 4.47388, 11.1798)
@@ -14323,7 +14320,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="Plane_8"]
 mesh = ExtResource("12_r")
-surface_material_override/0 = ExtResource("63_r")
+surface_material_override/0 = ExtResource("64_r")
 
 [node name="Plate_8" type="RigidBody3D" parent="." groups=["Physics"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.77938, 3.81491, 10.9997)
@@ -14980,7 +14977,7 @@ shape = SubResource("BoxShape3D_12")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -80.3212)
 
 [node name="GraphScript" type="Node" parent="!NavigationGraph"]
-script = ExtResource("56_r")
+script = ExtResource("57_r")
 metadata/unity_fields = {"nodes": [], "enterance": null}
 
 [node name="Node" type="StaticBody3D" parent="!NavigationGraph"]
@@ -15060,7 +15057,7 @@ disabled = true
 mesh = SubResource("SphereMesh_15")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("64_r")
+surface_material_override/0 = ExtResource("65_r")
 
 [node name="NavigationScript" type="Node" parent="!NavigationGraph/ExitNode"]
 metadata/unity_fields = {"index": 0, "edges": ""}
@@ -15091,7 +15088,7 @@ disabled = true
 mesh = SubResource("SphereMesh_15")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("64_r")
+surface_material_override/0 = ExtResource("65_r")
 
 [node name="NavigationScript" type="Node" parent="!NavigationGraph/ExitNode_2"]
 metadata/unity_fields = {"index": 0, "edges": ""}
@@ -15122,7 +15119,7 @@ disabled = true
 mesh = SubResource("SphereMesh_15")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("64_r")
+surface_material_override/0 = ExtResource("65_r")
 
 [node name="NavigationScript" type="Node" parent="!NavigationGraph/ExitNode_3"]
 metadata/unity_fields = {"index": 0, "edges": ""}
@@ -15153,7 +15150,7 @@ disabled = true
 mesh = SubResource("SphereMesh_15")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("64_r")
+surface_material_override/0 = ExtResource("65_r")
 
 [node name="NavigationScript" type="Node" parent="!NavigationGraph/ExitNode_4"]
 metadata/unity_fields = {"index": 0, "edges": ""}
@@ -19952,8 +19949,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-top_6/_Scaled"]
-mesh = ExtResource("54_r")
-surface_material_override/0 = ExtResource("55_r")
+mesh = ExtResource("55_r")
+surface_material_override/0 = ExtResource("56_r")
 
 [node name="Food" type="Node" parent="bun-top_6/_Scaled"]
 script = ExtResource("3_r")
@@ -19970,7 +19967,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-top_6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_21")
 
 [node name="!FireWatch" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.93225)
@@ -20030,7 +20027,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="Plane_9"]
 mesh = ExtResource("12_r")
-surface_material_override/0 = ExtResource("65_r")
+surface_material_override/0 = ExtResource("66_r")
 
 [node name="!TruckGoalEND" type="Area3D" parent="." groups=["TruckGoal"]]
 transform = Transform3D(-0.187177, 0, -5.99895, 0, 6, 0, 9.99825, 0, -0.112306, 227.797, -4.61444, 336.13)
@@ -20090,7 +20087,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="Plane_10"]
 mesh = ExtResource("12_r")
-surface_material_override/0 = ExtResource("66_r")
+surface_material_override/0 = ExtResource("67_r")
 
 [node name="Tomato_24" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.0447, 3.90408, 10.9518)
@@ -20136,7 +20133,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="Plane_11"]
 mesh = ExtResource("12_r")
-surface_material_override/0 = ExtResource("67_r")
+surface_material_override/0 = ExtResource("68_r")
 
 [node name="Lettuce_14" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -13.6532, 3.5777, 11.607)
@@ -20549,8 +20546,8 @@ metadata/unity_components = PackedStringArray("NetworkView")
 transform = Transform3D(1.2864, 0, 0, 0, 1.2864, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="bun-top_7/_Scaled"]
-mesh = ExtResource("54_r")
-surface_material_override/0 = ExtResource("55_r")
+mesh = ExtResource("55_r")
+surface_material_override/0 = ExtResource("56_r")
 
 [node name="Food" type="Node" parent="bun-top_7/_Scaled"]
 script = ExtResource("3_r")
@@ -20567,7 +20564,7 @@ metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bun-top_7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.68363e-07, 0.145451, 0)
-shape = SubResource("BoxShape3D_22")
+shape = SubResource("BoxShape3D_21")
 
 [node name="Cheese_12" type="RigidBody3D" parent="." groups=["PhysicsFood"]]
 transform = Transform3D(1, 0, 6.95149e-07, 0, 1, 0, -6.95149e-07, 0, 1, -9.27867, 3.89198, 11.3799)
@@ -20656,7 +20653,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Table_4/Cube"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_2" type="StaticBody3D" parent="Table_4"]
 transform = Transform3D(8.27932, 0, 0, 0, 0.991088, 0, 0, 0, 7.23863, -6.7901, 0.956616, 5.44892)
@@ -20667,7 +20664,7 @@ shape = SubResource("BoxShape3D_4")
 
 [node name="Mesh" type="MeshInstance3D" parent="Table_4/Cube_2"]
 mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("51_r")
+surface_material_override/0 = ExtResource("52_r")
 
 [node name="Cube_3" type="StaticBody3D" parent="Table_4"]
 transform = Transform3D(7.41447, 0, 0, 0, 0.432705, 0, 0, 0, 2.79684, -6.88797, 1.31563, 3.33994)
@@ -20742,4 +20739,4 @@ script = ExtResource("15_r")
 metadata/unity_fields = {"foodOrder": [], "npcAtTable": null, "myTableNode": null, "prefSpeech": "unity:6338be23f2961e441bcc2bc3d8bd40d5", "reward": "unity:4ad360270d022c44b816c02f87d6fd11", "tableNumber": 1}
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_23")
+environment = SubResource("Environment_22")
