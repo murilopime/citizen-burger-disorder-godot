@@ -56,7 +56,7 @@ down at the counter to reach food lying on it.
 ```sh
 git submodule update --init
 cd tools
-uv run --no-project --with pyyaml --with numpy python -m unity2godot ../unity-original/Assets ../godot
+uv run --no-project --with pyyaml --with numpy --with pillow python -m unity2godot ../unity-original/Assets ../godot
 ```
 
 Coordinates are converted from Unity's left-handed space by mirroring Z.

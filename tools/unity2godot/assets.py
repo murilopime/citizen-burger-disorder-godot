@@ -111,6 +111,10 @@ def builtin_unity_meshes() -> dict:
     return out
 
 
+# NPC skins saved with the artist's magenta guide line still painted on.
+TEXTURES_WITH_GUIDE_LINE = {"Resources/skins/6.png", "Resources/skins/TEMPLATE.png"}
+
+
 def godot_name(rel: str) -> str:
     return rel.replace("\\", "/")
 
@@ -217,6 +221,41 @@ class Project:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(p, dst)
         table[guid] = self.res(dst)
+        rel = p.relative_to(self.unity_assets).as_posix()
+        if rel in TEXTURES_WITH_GUIDE_LINE:
+            self._remove_guide_line(dst)
+
+    def _remove_guide_line(self, png: Path):
+        """Paints over the magenta guide line some NPC skins were saved with,
+        using the colour next to it on the same row."""
+        try:
+            from PIL import Image
+        except ImportError:
+            self.warn(f"{png.name}: install pillow to remove its magenta guide line")
+            return
+        import numpy as np
+        img = Image.open(png).convert("RGBA")
+        a = np.array(img)
+        r, g, b = (a[..., i].astype(int) for i in range(3))
+        strong = (r > 180) & (g < 90) & (b > 180)
+        # Anti-aliased edges are paler; take any magenta-ish pixel a few
+        # columns either side of the line.
+        cols = np.nonzero(strong.sum(axis=0) > 10)[0]
+        near = np.zeros(a.shape[1], dtype=bool)
+        for c in cols:
+            near[max(0, c - 4):c + 5] = True
+        magentaish = (r - g > 40) & (b - g > 40)
+        guide = strong | (magentaish & near[np.newaxis, :])
+        for y, x in zip(*np.nonzero(guide)):
+            for dx in range(1, a.shape[1]):
+                for xx in (x - dx, x + dx):
+                    if 0 <= xx < a.shape[1] and not guide[y, xx]:
+                        a[y, x] = a[y, xx]
+                        break
+                else:
+                    continue
+                break
+        Image.fromarray(a).save(png)
 
     def _audio(self, guid, p):
         doc = next(iter(uyaml.load(p).values()))

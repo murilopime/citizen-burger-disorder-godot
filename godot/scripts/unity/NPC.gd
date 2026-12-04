@@ -24,6 +24,10 @@ const BASE_SPEED := 7.0  ## walking speed in units/s, before the random factor (
 const NPC_LAYER := 13
 const STEER_GAIN := 6.0  ## how fast the velocity follows the wanted velocity
 const TURN_SPEED := 8.0
+const SIT_ANYWAY_DISTANCE := 5.0  ## sit if this close and not getting closer...
+const SIT_ANYWAY_AFTER := 1.5  ## ...for this many seconds
+const GROUP_WAIT_MIN := 2.0
+const GROUP_WAIT_MAX := 4.0
 const SKIN := "res://assets/Resources/skins/materials/%s.tres"
 ## Unity layers the NPC raycasts see through (NPC.layerMask and
 ## NPC.pathfindLayerMask): Player, InvisibleWall, NPC, Node, NodeBlockingWall.
@@ -54,10 +58,13 @@ var body: RigidBody3D
 var _graph: GraphScript
 var _avoid_nodes: Array[Node3D] = []
 var _bias := Vector3.ZERO  ## random offset from waypoints, so crowds spread out
-var _speed := BASE_SPEED
+var walk_speed := BASE_SPEED  ## units/s; groups share one pace
 var _now := 0.0
 var _last_stuck_check := 0.0
 var _times_stuck := 0
+var _closest_to_seat := INF
+var _closest_to_seat_time := 0.0
+var _stand_position := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -81,7 +88,7 @@ func _ready() -> void:
 			if c is Node3D:
 				_avoid_nodes.append(c)
 	_new_bias(5.0)
-	_speed = BASE_SPEED * randf_range(0.9, 1.5)
+	walk_speed = BASE_SPEED * randf_range(0.9, 1.5)
 	find_exit(true)
 
 
@@ -234,7 +241,9 @@ func _find_seat() -> void:
 	else:
 		my_npc_group = []
 		my_npc_group_leader = null
-		_go_idle(randf_range(10, 30))
+		# The rest of the group is still on its way: look again soon (the
+		# original waited 10-30 s, leaving people standing at the door).
+		_go_idle(randf_range(GROUP_WAIT_MIN, GROUP_WAIT_MAX))
 
 
 func _take_free_seat(seats: Array) -> bool:
@@ -243,6 +252,8 @@ func _take_free_seat(seats: Array) -> bool:
 		if not seat.occupied:
 			target_seat = seat
 			seat.set_occupied(true)
+			_closest_to_seat = INF
+			_closest_to_seat_time = _now
 			set_wants(Wants.TO_GET_TO_SEAT)
 			var start := _graph.closest_node(body.global_position)
 			var goal := _graph.closest_visible_node(seat.seat_position(), body.global_position)
@@ -270,7 +281,13 @@ func _get_to_seat() -> void:
 	if not path_to_follow.is_empty() and flat_distance(path_to_follow[0].global_position, pos) < SEAT_NODE_REACHED:
 		path_to_follow.remove_at(0)
 	var dist := flat_distance(seat, pos)
-	if dist < SEAT_REACHED:
+	if dist < _closest_to_seat - 0.3:
+		_closest_to_seat = dist
+		_closest_to_seat_time = _now
+	# Close by but blocked by the table or the bench (the body is wide): sit
+	# down anyway instead of pushing against the furniture forever.
+	var stuck := dist < SIT_ANYWAY_DISTANCE and _now - _closest_to_seat_time > SIT_ANYWAY_AFTER
+	if dist < SEAT_REACHED or stuck:
 		_sit()
 		return
 	var blocked := not linecast(body.get_world_3d(), pos, seat, mask_without(SIGHT_LAYERS_IGNORED)).is_empty()
@@ -284,7 +301,17 @@ func _get_to_seat() -> void:
 
 func _sit() -> void:
 	var table := target_seat.get_table()
+	# Sit on the seat, facing the table, and stay put while eating.
+	_stand_position = body.global_position
 	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	body.freeze = true
+	var seat := target_seat.seat_position()
+	var look := (table.game_object().global_position if table else _stand_position) - seat
+	look.y = 0.0
+	var b := body.global_basis if look.length_squared() < 1e-4 else Basis.looking_at(look, Vector3.UP)
+	body.global_transform = Transform3D(b, Vector3(seat.x, body.global_position.y, seat.z))
 	set_wants(Wants.TO_EAT)
 	food_wait_start_time = _now
 	if table:
@@ -309,6 +336,9 @@ func _leave() -> void:
 
 
 func _head_out() -> void:
+	if body.freeze:
+		body.global_position = _stand_position
+		body.freeze = false
 	if target_seat:
 		var table := target_seat.get_table()
 		if table and table.npc_at_table == self:
@@ -368,7 +398,7 @@ func _steer(target: Vector3, avoid_weight: float, speed_scale := 1.0) -> void:
 		_brake()
 		return
 	_face(seek)
-	_drive(dir.normalized() * _speed * speed_scale)
+	_drive(dir.normalized() * walk_speed * speed_scale)
 
 
 func _separate_avoid_nodes(pos: Vector3) -> Vector3:

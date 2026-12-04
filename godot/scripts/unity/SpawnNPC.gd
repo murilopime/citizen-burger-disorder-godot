@@ -72,8 +72,16 @@ func _physics_process(delta: float) -> void:
 	if tg == null or tg.find_unoccupied_table_for_group(size) == -1:
 		wants = NPC.Wants.TO_EXIT_SCENE  # no room: they just walk past
 	var from := _random_spawner()
+	# A group walks together: everyone keeps the first one's pace, so they
+	# reach the door at the same time instead of waiting for each other.
+	var pace := 0.0
 	for i in size:
-		from.spawn_npc(wants, size)
+		var npc := from.spawn_npc(wants, size)
+		if npc == null:
+			continue
+		if pace == 0.0:
+			pace = npc.walk_speed
+		npc.walk_speed = pace
 
 
 func _random_spawner() -> SpawnNPC:
