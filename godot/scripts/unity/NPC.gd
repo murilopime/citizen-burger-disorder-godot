@@ -28,6 +28,14 @@ const SIT_ANYWAY_DISTANCE := 5.0  ## sit if this close and not getting closer...
 const SIT_ANYWAY_AFTER := 1.5  ## ...for this many seconds
 const GROUP_WAIT_MIN := 2.0
 const GROUP_WAIT_MAX := 4.0
+## Keep this far from other NPCs (SeparateFlock in the original, unused there).
+const NPC_SEPARATION_DISTANCE := 3.0
+const NPC_SEPARATION_WEIGHT := 0.8
+## Stuck in a crowd for this long: walk through other NPCs for a moment, like
+## the original moving a stuck NPC to the "NPCnoCollisions" layer (16).
+const CROWD_STUCK_AFTER := 2.0
+const GHOST_TIME := 3.0
+const GHOST_LAYER := 16
 const SKIN := "res://assets/Resources/skins/materials/%s.tres"
 ## Unity layers the NPC raycasts see through (NPC.layerMask and
 ## NPC.pathfindLayerMask): Player, InvisibleWall, NPC, Node, NodeBlockingWall.
@@ -65,6 +73,11 @@ var _times_stuck := 0
 var _closest_to_seat := INF
 var _closest_to_seat_time := 0.0
 var _stand_position := Vector3.ZERO
+var _closest_to_waypoint := INF
+var _closest_to_waypoint_time := 0.0
+var _ghost_until := -1.0
+var _solid_layer := 0
+var _solid_mask := 0
 
 
 func _ready() -> void:
@@ -123,6 +136,8 @@ func set_skin(skin_name: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	_now += delta
+	if _ghost_until >= 0.0 and _now > _ghost_until:
+		_set_ghost(false)
 	if _graph == null:
 		return
 	match currently_wants:
@@ -177,6 +192,8 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 			return
 		if randf() > 0.5:
 			_new_bias(5.0)
+		_closest_to_waypoint = INF
+		_closest_to_waypoint_time = _now
 	if path_to_follow.is_empty():
 		_arrived(exiting)
 		return
@@ -189,6 +206,13 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 			_create_path(goal.global_position)
 			_times_stuck += 1
 			return
+	var to_go := flat_distance(path_to_follow[0].global_position + _bias, pos)
+	if to_go < _closest_to_waypoint - 0.5:
+		_closest_to_waypoint = to_go
+		_closest_to_waypoint_time = _now
+	elif _now - _closest_to_waypoint_time > CROWD_STUCK_AFTER:
+		_closest_to_waypoint_time = _now
+		_set_ghost(true)
 	_steer(path_to_follow[0].global_position + _bias, AVOID_NODES_WEIGHT)
 
 
@@ -393,6 +417,8 @@ func _steer(target: Vector3, avoid_weight: float, speed_scale := 1.0) -> void:
 		return
 	seek = seek.normalized() * FOLLOW_WEIGHT
 	var dir := seek + _separate_avoid_nodes(pos) * avoid_weight
+	if _ghost_until < 0.0:
+		dir += _separate_npcs(pos) * NPC_SEPARATION_WEIGHT
 	dir.y = 0.0
 	if dir.length_squared() < 1e-6:
 		_brake()
@@ -409,6 +435,34 @@ func _separate_avoid_nodes(pos: Vector3) -> Vector3:
 		if away.length() < UNSAFE_DISTANCE and away.length_squared() > 1e-6:
 			push += away.normalized()
 	return push
+
+
+func _separate_npcs(pos: Vector3) -> Vector3:
+	var push := Vector3.ZERO
+	for other in all:
+		if other == self or not is_instance_valid(other.body):
+			continue
+		var away := pos - other.body.global_position
+		away.y = 0.0
+		var d := away.length()
+		if d < NPC_SEPARATION_DISTANCE and d > 1e-3:
+			push += away / d * (1.0 - d / NPC_SEPARATION_DISTANCE)
+	return push
+
+
+## Walk through other NPCs (on) or bump into them again (off).
+func _set_ghost(on: bool) -> void:
+	if on:
+		if _ghost_until < 0.0:
+			_solid_layer = body.collision_layer
+			_solid_mask = body.collision_mask
+			body.collision_layer = 1 << GHOST_LAYER
+			body.collision_mask = _solid_mask & ~(1 << NPC_LAYER)
+		_ghost_until = _now + GHOST_TIME
+	elif _ghost_until >= 0.0:
+		body.collision_layer = _solid_layer
+		body.collision_mask = _solid_mask
+		_ghost_until = -1.0
 
 
 func _drive(wanted: Vector3) -> void:
