@@ -38,11 +38,18 @@ const GHOST_TIME := 3.0
 const GHOST_LAYER := 16
 ## A served customer waits this long for the rest of the group, then leaves.
 const GROUP_LEAVE_WAIT := 20.0
+## Still stuck after walking through people, this close to the seat: sit.
+const SIT_WHEN_STUCK_DISTANCE := 12.0
+## Radius used to check that the body fits a way (the capsule is 1 wide).
+const BODY_CLEARANCE := 0.9
+## Not getting any closer to the seat for this long: sit down anyway.
+const SIT_FALLBACK_AFTER := 8.0
 const SKIN := "res://assets/Resources/skins/materials/%s.tres"
 ## Unity layers the NPC raycasts see through (NPC.layerMask and
 ## NPC.pathfindLayerMask): Player, InvisibleWall, NPC, Node, NodeBlockingWall.
-const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
-const PATHFIND_LAYERS_IGNORED: Array[int] = [8, 12, 14, 15]
+const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14, 16]
+const PATHFIND_LAYERS_IGNORED: Array[int] = [8, 12, 14, 15, 16]
+## (16 = NPCnoCollisions: NPCs passing through others, or seated.)
 
 static var npcs_waiting := 0  ## Enterance.npcsWaiting
 static var current_npcs := 0  ## SpawnNPC.currentNPCs
@@ -80,6 +87,10 @@ var _closest_to_waypoint_time := 0.0
 var _no_progress_count := 0
 var _ghost_until := -1.0
 var _leave_since := -1.0
+var _seat_stuck_count := 0
+var _seated_layer := 0
+var _last_seat_progress := 0.0
+var _seated_mask := 0
 var _solid_layer := 0
 var _solid_mask := 0
 
@@ -295,9 +306,11 @@ func _take_free_seat(seats: Array) -> bool:
 			seat.set_occupied(true)
 			_closest_to_seat = INF
 			_closest_to_seat_time = _now
+			_last_seat_progress = _now
+			_seat_stuck_count = 0
 			set_wants(Wants.TO_GET_TO_SEAT)
 			var start := _graph.closest_node(body.global_position)
-			var goal := _graph.closest_visible_node(seat.seat_position(), body.global_position)
+			var goal := _graph.closest_visible_node(_seat_at_body_height(seat), body.global_position, BODY_CLEARANCE)
 			path_to_follow = _graph.find_path(start, goal)
 			npcs_waiting -= 1
 			return true
@@ -325,18 +338,40 @@ func _get_to_seat() -> void:
 	if dist < _closest_to_seat - 0.3:
 		_closest_to_seat = dist
 		_closest_to_seat_time = _now
+		_seat_stuck_count = 0
+		_last_seat_progress = _now
+	# Last resort: nothing worked for a while (something low on the floor the
+	# checks cannot see). Go and sit down rather than stand there for ever.
+	if _now - _last_seat_progress > SIT_FALLBACK_AFTER:
+		_sit()
+		return
 	# Close by but blocked by the table or the bench (the body is wide): sit
 	# down anyway instead of pushing against the furniture forever.
 	var stuck := dist < SIT_ANYWAY_DISTANCE and _now - _closest_to_seat_time > SIT_ANYWAY_AFTER
 	if dist < SEAT_REACHED or stuck:
 		_sit()
 		return
-	# Further away and not getting closer: probably blocked by people (someone
-	# already sitting): walk through them for a moment.
-	if dist >= SIT_ANYWAY_DISTANCE and _now - _closest_to_seat_time > CROWD_STUCK_AFTER:
+	# Further away and not getting closer. First assume people are in the way
+	# (someone already sitting) and walk through them; if that does not help,
+	# it is furniture: sit down when the seat is near enough, otherwise plan
+	# the route to the seat again from here.
+	if _now - _closest_to_seat_time > CROWD_STUCK_AFTER:
 		_closest_to_seat_time = _now
-		_set_ghost(true)
-	var blocked := not linecast(body.get_world_3d(), pos, seat, mask_without(SIGHT_LAYERS_IGNORED)).is_empty()
+		_seat_stuck_count += 1
+		if _seat_stuck_count == 1:
+			_set_ghost(true)
+		elif dist < SIT_WHEN_STUCK_DISTANCE:
+			_sit()
+			return
+		else:
+			_seat_stuck_count = 0
+			var start := _graph.closest_visible_node(pos, pos)
+			var goal := _graph.closest_visible_node(_seat_at_body_height(target_seat), pos, BODY_CLEARANCE)
+			path_to_follow = _graph.find_path(start, goal)
+	# Walk straight to the seat only if the whole body fits the way there (a
+	# thin ray slips past table corners the body then gets caught on).
+	var blocked := not GraphScript.body_clear(body.get_world_3d(), pos, Vector3(seat.x, pos.y, seat.z),
+			BODY_CLEARANCE, mask_without(SIGHT_LAYERS_IGNORED), GraphScript.SEAT_MARGIN)
 	if blocked and not path_to_follow.is_empty():
 		_steer(path_to_follow[0].global_position, AVOID_NODES_WEIGHT, 0.8)
 		return
@@ -353,6 +388,13 @@ func _sit() -> void:
 	body.angular_velocity = Vector3.ZERO
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	body.freeze = true
+	# Seated people do not block the others (in the original NPCs never
+	# collided with each other): move to the no-collision layer while seated.
+	_set_ghost(false)
+	_seated_layer = body.collision_layer
+	_seated_mask = body.collision_mask
+	body.collision_layer = 1 << GHOST_LAYER
+	body.collision_mask = _seated_mask & ~(1 << NPC_LAYER)
 	var seat := target_seat.seat_position()
 	var look := (table.game_object().global_position if table else _stand_position) - seat
 	look.y = 0.0
@@ -393,6 +435,8 @@ func _leave() -> void:
 func _head_out() -> void:
 	_leave_since = -1.0
 	if body.freeze:
+		body.collision_layer = _seated_layer
+		body.collision_mask = _seated_mask
 		body.global_position = _stand_position
 		body.freeze = false
 	if target_seat:
@@ -479,8 +523,8 @@ func _separate_avoid_nodes(pos: Vector3, seek: Vector3) -> Vector3:
 func _separate_npcs(pos: Vector3) -> Vector3:
 	var push := Vector3.ZERO
 	for other in all:
-		if other == self or not is_instance_valid(other.body):
-			continue
+		if other == self or not is_instance_valid(other.body) or other.body.freeze:
+			continue  # (seated people are walked past)
 		var away := pos - other.body.global_position
 		away.y = 0.0
 		var d := away.length()
@@ -521,3 +565,9 @@ func _face(dir: Vector3) -> void:
 	var fwd := -body.global_basis.z
 	var err := Vector2(fwd.x, fwd.z).angle_to(Vector2(dir.x, dir.z))
 	body.angular_velocity = Vector3(0.0, -err * TURN_SPEED, 0.0)
+
+
+## Where the body centre would be when standing on the seat.
+func _seat_at_body_height(seat: TableNodes) -> Vector3:
+	var p := seat.seat_position()
+	return Vector3(p.x, body.global_position.y, p.z)

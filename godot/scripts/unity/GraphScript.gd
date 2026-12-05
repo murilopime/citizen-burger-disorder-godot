@@ -10,7 +10,11 @@ const EDGE_CLEARANCE := 0.6
 ## NavigationScript.CalcEdges mask: not Player, InvisibleWall, NPC.
 const EDGE_LAYERS_IGNORED: Array[int] = [8, 12, 13]
 ## NPC.layerMask (seat / visibility checks): also not Node.
-const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
+const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14, 16]
+## How close to a seat an NPC body has to get (it sits down from there).
+const SEAT_MARGIN := 2.5
+## Height of an NPC body (capsule), centred on the body position.
+const BODY_HEIGHT := 6.0
 
 ## Graphs by GameObject name ("!NavigationGraph", "!RatGraph").
 static var _graphs := {}
@@ -59,16 +63,25 @@ func closest_node(p: Vector3, skip := -1) -> int:
 
 
 ## Index of the nearest node that can be seen from `p` (no static world in
-## between) and is not right on top of `self_pos`.
-func closest_visible_node(p: Vector3, self_pos: Vector3) -> int:
+## between) and is not right on top of `self_pos`. With `clearance` > 0 the
+## node must be reachable by a sphere that wide (an NPC body), not just
+## visible along a thin ray.
+func closest_visible_node(p: Vector3, self_pos: Vector3, clearance := 0.0) -> int:
 	var world := game_object().get_world_3d()
+	var mask := mask_without(SIGHT_LAYERS_IGNORED)
 	var best := -1
 	var best_d := INF
 	for i in nodes.size():
 		var n := nodes[i].global_position
 		var d := n.distance_to(p)
-		if d < best_d and n.distance_to(self_pos) > 0.5 \
-				and UnityComponent.linecast(world, p, n, mask_without(SIGHT_LAYERS_IGNORED)).is_empty():
+		if d >= best_d or n.distance_to(self_pos) <= 0.5:
+			continue
+		# Cast from the node (open floor) towards p, at p's height (a body
+		# centre): a seat is right next to its table, so the body only has to
+		# get close to it.
+		var clear := body_clear(world, Vector3(n.x, p.y, n.z), p, clearance, mask, SEAT_MARGIN) if clearance > 0.0 \
+				else UnityComponent.linecast(world, p, n, mask).is_empty()
+		if clear:
 			best_d = d
 			best = i
 	return best
@@ -162,3 +175,22 @@ func _moving_bodies() -> Array[RID]:
 		if not (b is StaticBody3D):
 			rids.append((b as PhysicsBody3D).get_rid())
 	return rids
+
+
+## Whether an NPC body (a capsule `radius` wide, from just above its feet to
+## its head; `a` and `b` are body centres) can travel from `a` to within
+## `margin` of `b` without hitting anything on `mask`. Low furniture (stools)
+## counts, unlike with a thin ray or a sphere at chest height.
+static func body_clear(world: World3D, a: Vector3, b: Vector3, radius: float, mask: int, margin := 0.0) -> bool:
+	var shape := CapsuleShape3D.new()
+	shape.radius = radius
+	shape.height = BODY_HEIGHT - 0.4
+	a += Vector3.UP * 0.2
+	b += Vector3.UP * 0.2
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = mask
+	q.transform = Transform3D(Basis(), a)
+	q.motion = b - a
+	var travelled: float = world.direct_space_state.cast_motion(q)[0] * a.distance_to(b)
+	return travelled >= a.distance_to(b) - margin - 0.001
