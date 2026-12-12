@@ -75,7 +75,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`.
 
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 

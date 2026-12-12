@@ -18,6 +18,8 @@ const SPEED_MAX := 13.0
 const STEER_GAIN := 8.0
 const TURN_SPEED := 10.0
 const STUNNED_AFTER_DROP := 1.5
+const REPLAN_EVERY := 1.0  ## seconds between plans when the route runs out
+const STUCK_MOVE := 1.5  ## moved less than this in STUCK_AFTER seconds: stuck
 const MAX_FOOD_HEIGHT := 1.5  ## food higher above the rat than this is out of reach
 const IGNORE_FOOD_FOR := 15.0  ## seconds, after failing to reach a piece of food
 ## Rat.pathfindLayerMask: not Player, InvisibleWall, NPC, Node.
@@ -43,6 +45,8 @@ var _best_time := 0.0
 var _now := 0.0
 var _stunned_until := -1.0
 var _stuck_count := 0
+var _next_plan_time := 0.0
+var _last_sample := Vector3.INF
 var _in_play := true
 var _food_best := INF
 var _food_best_time := 0.0
@@ -108,7 +112,7 @@ func _physics_process(delta: float) -> void:
 	var food_in_sight := _can_see_food()
 	if target_location != null and flat_distance(body.global_position, target_location) < TARGET_REACHED and food_in_sight == null:
 		target_location = null
-	if path_to_follow.is_empty():
+	if path_to_follow.is_empty() and _now >= _next_plan_time:
 		_create_path(target_location if target_location != null else exit_node.global_position)
 
 	if flat_distance(exit_node.global_position, body.global_position) < EXIT_REACHED:
@@ -146,15 +150,21 @@ func _physics_process(delta: float) -> void:
 		return
 	_target_food = null
 
+	if not path_to_follow.is_empty() \
+			and flat_distance(path_to_follow[0].global_position, body.global_position) < NODE_REACHED:
+		path_to_follow.remove_at(0)
+		_best_distance = INF
+	# No route (or the last leg): head straight for the target, or the exit.
+	_steer(_goal())
+	_check_stuck()
+
+
+func _goal() -> Vector3:
 	if not path_to_follow.is_empty():
-		if flat_distance(path_to_follow[0].global_position, body.global_position) < NODE_REACHED:
-			path_to_follow.remove_at(0)
-			_best_distance = INF
-		if not path_to_follow.is_empty():
-			_steer(path_to_follow[0].global_position)
-		elif target_location != null:
-			_steer(target_location)
-		_check_stuck()
+		return path_to_follow[0].global_position
+	if target_location != null:
+		return target_location
+	return exit_node.global_position
 
 
 func _process(_delta: float) -> void:
@@ -281,34 +291,39 @@ func _create_path(target: Vector3) -> void:
 	if start == -1:
 		start = _graph.closest_node(here)
 	path_to_follow = _graph.find_path(start, _graph.closest_node(target))
+	_next_plan_time = _now + REPLAN_EVERY
+	# Re-measure against the new waypoint, but keep the clock: planning again
+	# is not progress (resetting it here let rats re-plan for ever).
 	_best_distance = INF
-	_best_time = _now
 
 
 ## Rat.LateUpdate: not getting closer to the next waypoint for 2 s, plan again.
+## Every STUCK_AFTER seconds: a rat that has not really moved since the last
+## look (even if it jiggles between two waypoints) is stuck.
 func _check_stuck() -> void:
-	if path_to_follow.is_empty():
+	if _now - _best_time < STUCK_AFTER:
 		return
-	var d := flat_distance(path_to_follow[0].global_position, body.global_position)
-	if d < _best_distance - 0.3:
-		_best_distance = d
-		_best_time = _now
+	_best_time = _now
+	var moved := flat_distance(body.global_position, _last_sample)
+	_last_sample = body.global_position
+	if moved >= STUCK_MOVE:
 		_stuck_count = 0
-	elif _now - _best_time > STUCK_AFTER:
+	else:
 		# Stuck on a corner. First plan again; then skip the waypoint it cannot
-		# reach; then forget the food (it may be out of reach) and leave.
+		# reach; then forget the food (it may be out of reach) and leave; if
+		# even that is stuck, wriggle sideways and skip ahead.
 		_stuck_count += 1
-		_best_time = _now
-		_best_distance = INF
 		if _stuck_count == 1:
 			_create_path(target_location if target_location != null else exit_node.global_position)
 		elif _stuck_count == 2 and path_to_follow.size() > 1:
 			path_to_follow.remove_at(0)
-		else:
-			_stuck_count = 0
+		elif target_location != null or _target_food != null:
 			target_location = null
 			_create_path(exit_node.global_position)
-			if not path_to_follow.is_empty():
+		else:
+			var side := body.global_basis.x * (1.0 if randf() > 0.5 else -1.0)
+			body.apply_central_impulse(side * _speed * body.mass)
+			if path_to_follow.size() > 1:
 				path_to_follow.remove_at(0)
 
 

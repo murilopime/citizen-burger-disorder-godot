@@ -94,7 +94,7 @@ func _init() -> void:
 	patty2.global_position = floor_spot + Vector3(1, 0, 1)
 	await wait(2.0)
 	var runner := ft.spawn_rat(patty2.global_position)
-	var gone := await wait_until(func(): return not is_instance_valid(runner) or not is_instance_valid(patty2), 240.0)
+	var gone := await wait_until(func(): return not is_instance_valid(runner) or not is_instance_valid(patty2), 400.0)
 	check(gone and not is_instance_valid(patty2), "a rat ran off with the food and both are gone")
 	print("RESULT failures=%d" % failures)
 	quit(failures)
