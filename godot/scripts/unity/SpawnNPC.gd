@@ -13,8 +13,6 @@ const SPAWN_MAX_RAND := 40.0
 const CITIZEN_SPAWN_DELAY := 20.0
 ## max(players, 3) in the original: the delay is divided by at least 3.
 const PLAYER_FACTOR := 3.0
-## TODO(TimeOfDay): busier at some hours (timeOfDaySpawnMultipliers).
-const TIME_OF_DAY_MULTIPLIER := 1.0
 
 ## Shared by all spawners (static in Unity): when the next group is due.
 static var _group_clock := 0.0
@@ -55,7 +53,9 @@ func _physics_process(delta: float) -> void:
 	_group_clock += delta
 	if _group_clock < _next_group_at:
 		return
-	var delay := SPAWN_MIN_DELAY * (1.0 / (TIME_OF_DAY_MULTIPLIER + 0.001)) / PLAYER_FACTOR
+	# Busier at some hours (TimeOfDay.SPAWN_MULTIPLIERS); 1 without a clock.
+	var rate := TimeOfDay.spawn_multiplier() if TimeOfDay.instance else 1.0
+	var delay := SPAWN_MIN_DELAY * (1.0 / (rate + 0.001)) / PLAYER_FACTOR
 	_next_group_at = _group_clock + delay + randf_range(0.0, SPAWN_MAX_RAND + 1.0)
 	if NPC.current_npcs >= MAX_NPCS:
 		return

@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bmhkirb3hdx2a"]
 
-[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
-[ext_resource type="Script" path="res://scripts/player/player_arm.gd" id="2_arm"]
+[ext_resource type="Script" uid="uid://g6fisbhidev6" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://bi07njiyvixab" path="res://scripts/player/player_arm.gd" id="2_arm"]
 [ext_resource type="Material" path="res://assets/Resources/skins/materials/1staff.tres" id="3_skin"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
@@ -18,53 +18,53 @@ size = Vector3(0.5, 0.5, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_hand"]
 size = Vector3(0.6, 0.6, 0.6)
 
-[node name="Player" type="CharacterBody3D" groups=["Player"]]
+[node name="Player" type="CharacterBody3D" unique_id=884727014 groups=["Player"]]
 collision_layer = 256
 collision_mask = 4290650111
 floor_snap_length = 0.5
 script = ExtResource("1_player")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1934772445]
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1450418752]
 cast_shadow = 3
 mesh = SubResource("CapsuleMesh_body")
 surface_material_override/0 = ExtResource("3_skin")
 
-[node name="Head" type="Node3D" parent="."]
+[node name="Head" type="Node3D" parent="." unique_id=152541325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Head"]
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=67969112]
 fov = 70.0
 near = 0.1
 far = 1000.0
 
-[node name="LeftArm" type="Node3D" parent="."]
+[node name="LeftArm" type="Node3D" parent="." unique_id=1381317345]
 script = ExtResource("2_arm")
 
-[node name="Mesh" type="MeshInstance3D" parent="LeftArm"]
+[node name="Mesh" type="MeshInstance3D" parent="LeftArm" unique_id=1126459799]
 mesh = SubResource("BoxMesh_arm")
 surface_material_override/0 = ExtResource("3_skin")
 
-[node name="Hand" type="Node3D" parent="LeftArm"]
+[node name="Hand" type="Node3D" parent="LeftArm" unique_id=1255171539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
 
-[node name="Mesh" type="MeshInstance3D" parent="LeftArm/Hand"]
+[node name="Mesh" type="MeshInstance3D" parent="LeftArm/Hand" unique_id=136598994]
 mesh = SubResource("BoxMesh_hand")
 surface_material_override/0 = ExtResource("3_skin")
 
-[node name="RightArm" type="Node3D" parent="."]
+[node name="RightArm" type="Node3D" parent="." unique_id=123235221]
 script = ExtResource("2_arm")
 side = 1
 
-[node name="Mesh" type="MeshInstance3D" parent="RightArm"]
+[node name="Mesh" type="MeshInstance3D" parent="RightArm" unique_id=717952777]
 mesh = SubResource("BoxMesh_arm")
 surface_material_override/0 = ExtResource("3_skin")
 
-[node name="Hand" type="Node3D" parent="RightArm"]
+[node name="Hand" type="Node3D" parent="RightArm" unique_id=2118498881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
 
-[node name="Mesh" type="MeshInstance3D" parent="RightArm/Hand"]
+[node name="Mesh" type="MeshInstance3D" parent="RightArm/Hand" unique_id=918197530]
 mesh = SubResource("BoxMesh_hand")
 surface_material_override/0 = ExtResource("3_skin")

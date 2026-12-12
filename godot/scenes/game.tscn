@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cl0haonu0y472"]
 
-[ext_resource type="Script" path="res://scripts/game/game.gd" id="1_game"]
-[ext_resource type="PackedScene" path="res://assets/testArea01.tscn" id="2_level"]
+[ext_resource type="Script" uid="uid://cy8mst4d7e2wt" path="res://scripts/game/game.gd" id="1_game"]
+[ext_resource type="PackedScene" uid="uid://bbo3pwd4psf5c" path="res://assets/testArea01.tscn" id="2_level"]
 
-[node name="Game" type="Node3D"]
+[node name="Game" type="Node3D" unique_id=942882508]
 script = ExtResource("1_game")
 
-[node name="Level" parent="." instance=ExtResource("2_level")]
+[node name="Level" parent="." unique_id=2140412657 instance=ExtResource("2_level")]
