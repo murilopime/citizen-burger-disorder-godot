@@ -19,8 +19,9 @@ const MENU_WAIT := 120.0
 const FOOD_WAIT := 400.0
 const GROUP_RADIUS := 40.0
 const BASE_SPEED := 7.0  ## walking speed in units/s, before the random factor (x0.9-1.5)
-## Unity layer of NPCs. The original collision matrix lets NPCs walk through
-## each other; they bump into each other here so they do not overlap.
+## Unity layer of NPCs. As in the original collision matrix, NPCs do not
+## collide with each other (bumping made crowds jam in the street); the soft
+## push in _separate_npcs keeps them from overlapping much.
 const NPC_LAYER := 13
 const STEER_GAIN := 6.0  ## how fast the velocity follows the wanted velocity
 const TURN_SPEED := 8.0
@@ -108,7 +109,6 @@ func _ready() -> void:
 	body.axis_lock_angular_x = true
 	body.axis_lock_angular_z = true
 	body.can_sleep = false  # forces alone do not wake a sleeping body
-	body.collision_mask |= 1 << NPC_LAYER
 	_graph = GraphScript.named("!NavigationGraph")
 	var avoid := _world_root().find_child("!AvoidNodes", true, false)
 	if avoid:
