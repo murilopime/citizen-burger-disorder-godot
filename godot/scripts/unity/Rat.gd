@@ -17,6 +17,7 @@ const SPEED_MIN := 9.0  ## units/s (the original rolled 300-500 "force")
 const SPEED_MAX := 13.0
 const STEER_GAIN := 8.0
 const TURN_SPEED := 10.0
+const STUNNED_AFTER_DROP := 1.5
 ## Rat.pathfindLayerMask: not Player, InvisibleWall, NPC, Node.
 const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
 
@@ -38,6 +39,9 @@ var _stolen_mask := 0
 var _best_distance := INF
 var _best_time := 0.0
 var _now := 0.0
+var _stunned_until := -1.0
+var _stuck_count := 0
+var _in_play := true
 
 
 func _ready() -> void:
@@ -75,6 +79,12 @@ func _physics_process(delta: float) -> void:
 	_now += delta
 	if _graph == null or exit_node == null:
 		return
+	# Stacked into a burger (Unity destroyed its Rigidbody, which switched the
+	# rat off): it is just an ingredient now.
+	var me := Food.of(body)
+	if me and me.in_food:
+		_out_of_play()
+		return
 	# Picked up by a player: let go of everything; once dropped, run away.
 	if body.has_meta("held_by"):
 		_was_held = true
@@ -83,7 +93,12 @@ func _physics_process(delta: float) -> void:
 	elif _was_held:
 		_was_held = false
 		give_up()
+		# Dazed for a moment after being let go, so it can land where it was
+		# dropped (on a burger, in the sink) before running for the exit.
+		_stunned_until = _now + STUNNED_AFTER_DROP
 		_create_path(exit_node.global_position)
+	if _now < _stunned_until:
+		return
 
 	var food_in_sight := _can_see_food()
 	if target_location != null and body.global_position.distance_to(target_location) < TARGET_REACHED and food_in_sight == null:
@@ -143,10 +158,7 @@ func drown() -> void:
 	if drowned:
 		return
 	drowned = true
-	give_up()
-	set_physics_process(false)
-	set_process(false)
-	FloorTrigger.current_rats -= 1
+	_out_of_play()
 
 
 ## Rat.GiveUp: drop the food and stop chasing anything.
@@ -185,13 +197,23 @@ func _release() -> void:
 		b.freeze = false
 
 
+## No longer a live rat (stacked in a burger): stop and free its slot.
+func _out_of_play() -> void:
+	if not _in_play:
+		return
+	_in_play = false
+	give_up()
+	set_physics_process(false)
+	set_process(false)
+	FloorTrigger.current_rats -= 1
+
+
 ## Out of the level with the loot.
 func _escape() -> void:
 	if is_instance_valid(stolen_food):
 		UnityComponent.destroy_attached(stolen_food.body)
 	stolen_food = null
-	FloorTrigger.current_rats -= 1
-	set_physics_process(false)
+	_out_of_play()
 	body.queue_free()
 
 
@@ -248,8 +270,23 @@ func _check_stuck() -> void:
 	if d < _best_distance - 0.3:
 		_best_distance = d
 		_best_time = _now
+		_stuck_count = 0
 	elif _now - _best_time > STUCK_AFTER:
-		_create_path(target_location if target_location != null else exit_node.global_position)
+		# Stuck on a corner. First plan again; then skip the waypoint it cannot
+		# reach; then forget the food (it may be out of reach) and leave.
+		_stuck_count += 1
+		_best_time = _now
+		_best_distance = INF
+		if _stuck_count == 1:
+			_create_path(target_location if target_location != null else exit_node.global_position)
+		elif _stuck_count == 2 and path_to_follow.size() > 1:
+			path_to_follow.remove_at(0)
+		else:
+			_stuck_count = 0
+			target_location = null
+			_create_path(exit_node.global_position)
+			if not path_to_follow.is_empty():
+				path_to_follow.remove_at(0)
 
 
 func _steer(target: Vector3) -> void:

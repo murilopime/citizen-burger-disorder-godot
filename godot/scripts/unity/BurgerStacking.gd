@@ -25,6 +25,9 @@ func _ready() -> void:
 		_stack_parent = _bun
 	_original_local_position = game_object().position
 	_bun.set_meta("burger_stack", self)
+	# Rats (Unity layer 13, NPC) can be put on a burger too; the collision
+	# matrix keeps that layer out of the Food trigger, so let it in here.
+	_area.collision_mask |= 1 << 13
 
 
 static func of(body: Node) -> BurgerStacking:

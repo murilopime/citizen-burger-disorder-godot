@@ -59,6 +59,23 @@ func _init() -> void:
 	check(rat.drowned, "a rat in the sink drowns")
 	check(FloorTrigger.current_rats == before, "a drowned rat no longer counts (%d -> %d)" % [before, FloorTrigger.current_rats])
 
+	# A rat let go over a bun lands on it and becomes part of the burger.
+	var bun: RigidBody3D = level.get_node("bun-bottom")
+	var stack := BurgerStacking.of(bun)
+	var rats_before := FloorTrigger.current_rats
+	var burger_rat := ft.spawn_rat(floor_spot)
+	await physics_frame
+	burger_rat.body.set_meta("held_by", true)
+	burger_rat.body.set_meta("last_held_by", true)
+	await physics_frame
+	burger_rat.body.global_position = bun.global_position + Vector3.UP * 1.0
+	burger_rat.body.linear_velocity = Vector3.ZERO
+	burger_rat.body.remove_meta("held_by")
+	await wait(2.0)
+	check(stack.food_on_burger.has(Food.of(burger_rat.body)), "a rat dropped on a bun is stacked on the burger")
+	check(not burger_rat.is_physics_processing(), "the stacked rat stops moving")
+	check(FloorTrigger.current_rats == rats_before, "a stacked rat no longer counts (%d -> %d)" % [rats_before, FloorTrigger.current_rats])
+
 	# Rats with loot leave the level and take it with them.
 	var patty2: RigidBody3D = level.get_node("Patty_2")
 	patty2.global_position = floor_spot + Vector3(1, 0, 1)
