@@ -76,6 +76,19 @@ func _init() -> void:
 	check(not burger_rat.is_physics_processing(), "the stacked rat stops moving")
 	check(FloorTrigger.current_rats == rats_before, "a stacked rat no longer counts (%d -> %d)" % [rats_before, FloorTrigger.current_rats])
 
+	# Floor food later put up on a counter: a rat sent there must not stay
+	# pushing against the counter.
+	var high: RigidBody3D = level.get_node("Patty_3")
+	var counter_obj: Node3D = level.get_node("FireExtinguisher")
+	high.freeze = true
+	high.global_position = counter_obj.global_position + Vector3(0.8, 0.5, 0)
+	Food.of(high).food_been_on_floor = true
+	var below := Vector3(high.global_position.x, floor_spot.y, high.global_position.z)
+	var climber := ft.spawn_rat(below)
+	var moved_on := await wait_until(func(): return not is_instance_valid(climber) \
+			or (climber.target_location == null and climber._target_food == null), 90.0)
+	check(moved_on, "a rat gives up on food it cannot reach (on a counter)")
+
 	# Rats with loot leave the level and take it with them.
 	var patty2: RigidBody3D = level.get_node("Patty_2")
 	patty2.global_position = floor_spot + Vector3(1, 0, 1)

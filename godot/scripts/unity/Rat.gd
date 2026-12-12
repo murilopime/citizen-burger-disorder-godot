@@ -18,6 +18,8 @@ const SPEED_MAX := 13.0
 const STEER_GAIN := 8.0
 const TURN_SPEED := 10.0
 const STUNNED_AFTER_DROP := 1.5
+const MAX_FOOD_HEIGHT := 1.5  ## food higher above the rat than this is out of reach
+const IGNORE_FOOD_FOR := 15.0  ## seconds, after failing to reach a piece of food
 ## Rat.pathfindLayerMask: not Player, InvisibleWall, NPC, Node.
 const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
 
@@ -42,6 +44,9 @@ var _now := 0.0
 var _stunned_until := -1.0
 var _stuck_count := 0
 var _in_play := true
+var _food_best := INF
+var _food_best_time := 0.0
+var _ignored := {}  ## Food -> time until which it is ignored
 
 
 func _ready() -> void:
@@ -101,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var food_in_sight := _can_see_food()
-	if target_location != null and body.global_position.distance_to(target_location) < TARGET_REACHED and food_in_sight == null:
+	if target_location != null and flat_distance(body.global_position, target_location) < TARGET_REACHED and food_in_sight == null:
 		target_location = null
 	if path_to_follow.is_empty():
 		_create_path(target_location if target_location != null else exit_node.global_position)
@@ -112,7 +117,20 @@ func _physics_process(delta: float) -> void:
 
 	if stolen_food == null and _target_food == null and food_in_sight and not defeated:
 		_target_food = food_in_sight
+		_food_best = INF
+		_food_best_time = _now
 	if is_instance_valid(_target_food) and stolen_food == null and not defeated:
+		# Cannot get any closer (behind a counter corner): ignore that food
+		# for a while and carry on along the path.
+		var fd := flat_distance(_target_food.body.global_position, body.global_position)
+		if fd < _food_best - 0.3:
+			_food_best = fd
+			_food_best_time = _now
+		elif _now - _food_best_time > STUCK_AFTER:
+			_ignored[_target_food] = _now + IGNORE_FOOD_FOR
+			_target_food = null
+			_create_path(target_location if target_location != null else exit_node.global_position)
+			return
 		_steer(_target_food.body.global_position)
 		if body.global_position.distance_to(_target_food.body.global_position) < GRAB_DISTANCE:
 			var other: Rat = _target_food.held_by_rat
@@ -237,7 +255,12 @@ func _can_see_food() -> Food:
 		if not food.food_been_on_floor or food.in_food or BurgerStacking.of(food.body):
 			continue
 		var fpos: Vector3 = (c as Node3D).global_position
-		if absf(body.global_position.y - fpos.y) >= 10.0:
+		# Only food down at the rat's level: food picked up from the floor and
+		# put on a counter stays "floor food", and the original rats then ran
+		# into the counter trying to reach it (it allowed 10 units).
+		if fpos.y - body.global_position.y > MAX_FOOD_HEIGHT:
+			continue
+		if _ignored.get(food, -1.0) > _now:
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(body.global_position, fpos, mask, me)
 		var seen := space.intersect_ray(ray)
