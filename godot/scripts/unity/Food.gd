@@ -24,7 +24,8 @@ var cook_speed_modifier := 1.0
 var in_food := false
 var snaps_to_centre_in_burger := true
 var ignore_trigger_delay := 0.0
-var food_been_on_floor := false
+var food_been_on_floor := false  ## set by FloorTrigger; rats only go for floor food
+var held_by_rat: Rat  ## Food.beingHeldByRat
 var grill_cooked := false
 var oven_cooked := false
 

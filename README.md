@@ -23,9 +23,9 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] First-person player with stretchy arms: grab, carry and drop objects
   - [x] Food cooking (raw → cooked → burnt) on the grill and in the oven
   - [x] Burger stacking, serving on plates, washing plates in the sink, tips on the register
-- [ ] Phase 3 — AI
+- [x] Phase 3 — AI
   - [x] Customers: walk the waypoint graph, group up, sit, order (speech bubble), eat, tip, leave; passers-by
-  - [ ] Rats: food left on the floor draws rats that steal it (`Rat`, `FloorTrigger`, `!RatGraph`); the sink scares them off
+  - [x] Rats: food left on the floor draws rats that steal it (`Rat`, `FloorTrigger`, `!RatGraph`); the sink scares them off
   - [x] Time of day: 8:00-22:00 day (1 game hour = 60 s), customer rate by hour, ambient light dims at night (`TimeOfDay`)
 - [ ] Phase 4 — fire & physics polish
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
@@ -38,7 +38,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
-`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister`, `NPC`, `SpawnNPC`, `GraphScript`, `TableGraph`, `TableNodes`, `Table`, `RotateToLookAtCamera`, `TimeOfDay` (see "Porting Unity scripts" below); the rest are still data only.
+`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister`, `NPC`, `SpawnNPC`, `GraphScript`, `TableGraph`, `TableNodes`, `Table`, `RotateToLookAtCamera`, `TimeOfDay`, `Rat`, `FloorTrigger` (see "Porting Unity scripts" below); the rest are still data only.
 
 ## Playing
 
@@ -75,7 +75,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`.
 
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 

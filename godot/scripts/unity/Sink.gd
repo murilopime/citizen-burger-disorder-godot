@@ -33,4 +33,8 @@ func _on_body_entered(b: Node3D) -> void:
 		spawn_in_world(fx)
 		fx.global_transform = b.global_transform
 		get_tree().create_timer(BUBBLE_LIFETIME).timeout.connect(fx.queue_free)
-	# TODO(phase 3/4): rats give up and burning objects are put out (Rat, Flamable).
+	# A rat dropped in the water lets go of its loot and drowns (stops moving).
+	var rat := Rat.of(b)
+	if rat:
+		rat.drown()
+	# TODO(phase 4): burning objects are put out (Flamable).

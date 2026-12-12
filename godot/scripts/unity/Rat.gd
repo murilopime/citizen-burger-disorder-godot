@@ -1,0 +1,283 @@
+class_name Rat
+extends UnityComponent
+## Port of Rat.cs. A rat comes in from the RATSPAWN along the "!RatGraph"
+## waypoints towards food that was left on the kitchen floor (FloorTrigger),
+## grabs any floor food it can see within 10 units and runs off to an exit,
+## where it disappears with it. Grabbing the rat, or the food it carries, makes
+## it give up; a rat dropped in the sink drowns (Sink).
+
+const SIGHT_RADIUS := 10.0
+const GRAB_DISTANCE := 4.0
+const TARGET_REACHED := 3.0
+const NODE_REACHED := 4.0
+const EXIT_REACHED := 15.0
+const AVOID_DISTANCE := 3.0
+const STUCK_AFTER := 2.0
+const SPEED_MIN := 9.0  ## units/s (the original rolled 300-500 "force")
+const SPEED_MAX := 13.0
+const STEER_GAIN := 8.0
+const TURN_SPEED := 10.0
+## Rat.pathfindLayerMask: not Player, InvisibleWall, NPC, Node.
+const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
+
+var body: RigidBody3D
+var path_to_follow: Array[Node3D] = []
+var exit_node: Node3D
+var target_location = null  ## Vector3 or null: where the food was dropped
+var stolen_food: Food
+var defeated := false
+var drowned := false
+
+var _graph: GraphScript
+var _avoid_nodes: Array[Node3D] = []
+var _target_food: Food
+var _speed := SPEED_MIN
+var _was_held := false
+var _stolen_layer := 0
+var _stolen_mask := 0
+var _best_distance := INF
+var _best_time := 0.0
+var _now := 0.0
+
+
+func _ready() -> void:
+	body = owner_body()
+	if body == null:
+		set_physics_process(false)
+		return
+	body.set_meta("rat", self)
+	body.can_sleep = false
+	body.axis_lock_angular_x = true
+	body.axis_lock_angular_z = true
+	_speed = randf_range(SPEED_MIN, SPEED_MAX)
+	_graph = GraphScript.named("!RatGraph")
+	var root := get_tree().current_scene if get_tree().current_scene else get_tree().root
+	var avoid := root.find_child("!AvoidNodes", true, false)
+	if avoid:
+		for c in avoid.get_children():
+			if c is Node3D:
+				_avoid_nodes.append(c)
+	find_exit()
+
+
+static func of(node: Node) -> Rat:
+	if node and node.has_meta("rat"):
+		return node.get_meta("rat") as Rat
+	return null
+
+
+## FloorTrigger: go and look where this food was dropped.
+func set_target_food(pos: Vector3) -> void:
+	target_location = pos
+
+
+func _physics_process(delta: float) -> void:
+	_now += delta
+	if _graph == null or exit_node == null:
+		return
+	# Picked up by a player: let go of everything; once dropped, run away.
+	if body.has_meta("held_by"):
+		_was_held = true
+		target_location = null
+		return
+	elif _was_held:
+		_was_held = false
+		give_up()
+		_create_path(exit_node.global_position)
+
+	var food_in_sight := _can_see_food()
+	if target_location != null and body.global_position.distance_to(target_location) < TARGET_REACHED and food_in_sight == null:
+		target_location = null
+	if path_to_follow.is_empty():
+		_create_path(target_location if target_location != null else exit_node.global_position)
+
+	if flat_distance(exit_node.global_position, body.global_position) < EXIT_REACHED:
+		_escape()
+		return
+
+	if stolen_food == null and _target_food == null and food_in_sight and not defeated:
+		_target_food = food_in_sight
+	if is_instance_valid(_target_food) and stolen_food == null and not defeated:
+		_steer(_target_food.body.global_position)
+		if body.global_position.distance_to(_target_food.body.global_position) < GRAB_DISTANCE:
+			var other: Rat = _target_food.held_by_rat
+			if is_instance_valid(other) and other != self:
+				if randf() > 0.5:
+					other.give_up()  # snatch it from another rat
+				else:
+					return
+			_grab(_target_food)
+			target_location = null
+			_create_path(exit_node.global_position)
+			_target_food = null
+		return
+	_target_food = null
+
+	if not path_to_follow.is_empty():
+		if flat_distance(path_to_follow[0].global_position, body.global_position) < NODE_REACHED:
+			path_to_follow.remove_at(0)
+			_best_distance = INF
+		if not path_to_follow.is_empty():
+			_steer(path_to_follow[0].global_position)
+		elif target_location != null:
+			_steer(target_location)
+		_check_stuck()
+
+
+func _process(_delta: float) -> void:
+	# The stolen food dangles in front of the rat (FixedUpdate in the original).
+	if stolen_food == null:
+		return
+	if not is_instance_valid(stolen_food) or not is_instance_valid(stolen_food.body):
+		stolen_food = null
+		return
+	if stolen_food.body.has_meta("held_by"):
+		give_up()  # a player took it back
+		return
+	stolen_food.body.global_position = body.global_position - body.global_basis.z
+
+
+## Dropped in the sink: lets go and stops for good. Unlike the original, a
+## drowned rat no longer counts towards the 5-rat limit, so new ones can come.
+func drown() -> void:
+	if drowned:
+		return
+	drowned = true
+	give_up()
+	set_physics_process(false)
+	set_process(false)
+	FloorTrigger.current_rats -= 1
+
+
+## Rat.GiveUp: drop the food and stop chasing anything.
+func give_up() -> void:
+	if stolen_food:
+		_release()
+	_target_food = null
+	target_location = null
+	defeated = true
+
+
+func _grab(food: Food) -> void:
+	stolen_food = food
+	food.held_by_rat = self
+	FloorTrigger.forget_food(food.body)
+	var b := food.body as RigidBody3D
+	if b:
+		_stolen_layer = b.collision_layer
+		_stolen_mask = b.collision_mask
+		b.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		b.freeze = true
+		b.collision_layer = 0
+		b.collision_mask = 0
+
+
+func _release() -> void:
+	var food := stolen_food
+	stolen_food = null
+	if not is_instance_valid(food):
+		return
+	food.held_by_rat = null
+	var b := food.body as RigidBody3D
+	if b and not b.has_meta("held_by"):
+		b.collision_layer = _stolen_layer
+		b.collision_mask = _stolen_mask
+		b.freeze = false
+
+
+## Out of the level with the loot.
+func _escape() -> void:
+	if is_instance_valid(stolen_food):
+		UnityComponent.destroy_attached(stolen_food.body)
+	stolen_food = null
+	FloorTrigger.current_rats -= 1
+	set_physics_process(false)
+	body.queue_free()
+
+
+## Rat.CanSeeFood: floor food (not a bun, not part of a burger) in plain
+## sight within 10 units.
+func _can_see_food() -> Food:
+	var space := body.get_world_3d().direct_space_state
+	var sphere := SphereShape3D.new()
+	sphere.radius = SIGHT_RADIUS
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = sphere
+	q.transform = Transform3D(Basis(), body.global_position)
+	var me: Array[RID] = [body.get_rid()]
+	q.exclude = me
+	var mask := mask_without(SIGHT_LAYERS_IGNORED)
+	for hit in space.intersect_shape(q, 32):
+		var c: Object = hit.collider
+		var food := Food.of(c as Node)
+		if food == null or food.type == Food.Type.RAT or food.type == Food.Type.BUN:
+			continue
+		if not food.food_been_on_floor or food.in_food or BurgerStacking.of(food.body):
+			continue
+		var fpos: Vector3 = (c as Node3D).global_position
+		if absf(body.global_position.y - fpos.y) >= 10.0:
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(body.global_position, fpos, mask, me)
+		var seen := space.intersect_ray(ray)
+		if not seen.is_empty() and seen.collider == c:
+			return food
+	return null
+
+
+func find_exit() -> void:
+	var exits := get_tree().get_nodes_in_group("Despawner")
+	if not exits.is_empty():
+		exit_node = exits.pick_random()
+
+
+func _create_path(target: Vector3) -> void:
+	var here := body.global_position
+	var start := _graph.closest_visible_node(here, here)
+	if start == -1:
+		start = _graph.closest_node(here)
+	path_to_follow = _graph.find_path(start, _graph.closest_node(target))
+	_best_distance = INF
+	_best_time = _now
+
+
+## Rat.LateUpdate: not getting closer to the next waypoint for 2 s, plan again.
+func _check_stuck() -> void:
+	if path_to_follow.is_empty():
+		return
+	var d := flat_distance(path_to_follow[0].global_position, body.global_position)
+	if d < _best_distance - 0.3:
+		_best_distance = d
+		_best_time = _now
+	elif _now - _best_time > STUCK_AFTER:
+		_create_path(target_location if target_location != null else exit_node.global_position)
+
+
+func _steer(target: Vector3) -> void:
+	var pos := body.global_position
+	var seek := target - pos
+	seek.y = 0.0
+	if seek.length_squared() < 1e-4:
+		return
+	seek = seek.normalized()
+	var dir := seek + _avoid(pos)
+	dir.y = 0.0
+	if dir.length_squared() < 1e-6:
+		return
+	var v := body.linear_velocity
+	var dv := dir.normalized() * _speed - Vector3(v.x, 0.0, v.z)
+	body.apply_central_force(dv * STEER_GAIN * body.mass)
+	var fwd := -body.global_basis.z
+	var err := Vector2(fwd.x, fwd.z).angle_to(Vector2(seek.x, seek.z))
+	body.angular_velocity = Vector3(0.0, -err * TURN_SPEED, 0.0)
+
+
+## Rat.Avoid: pushed away from posts and corners closer than 3 units.
+func _avoid(pos: Vector3) -> Vector3:
+	var push := Vector3.ZERO
+	for n in _avoid_nodes:
+		var away := pos - n.global_position
+		away.y = 0.0
+		var d := away.length()
+		if d < AVOID_DISTANCE and d > 1e-3:
+			push += away / d * 0.5 * (AVOID_DISTANCE - d) / AVOID_DISTANCE
+	return push

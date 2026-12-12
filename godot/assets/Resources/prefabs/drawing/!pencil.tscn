@@ -1,10 +1,35 @@
 [gd_scene format=3]
 
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/brown.tres" id="2_r"]
+[ext_resource type="Material" path="res://assets/Material/greyDark.tres" id="3_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 1, 1)
+
 [node name="!pencil" type="Node3D" groups=["Physics"]]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.5, 5.43783, 3.58747, 32.7711)
 
-[node name="!pencilBody" type="Node3D" parent="."]
+[node name="!pencilBody" type="StaticBody3D" parent="."]
 transform = Transform3D(-0.1, 0, 0, 0, 0.1, 0, 0, 0, -1, 0.00387351, -1.58946e-06, 0.525887)
+collision_mask = 4294934527
 
-[node name="!pencilBody_2" type="Node3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="!pencilBody"]
+shape = SubResource("BoxShape3D_1")
+disabled = true
+
+[node name="Mesh" type="MeshInstance3D" parent="!pencilBody"]
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
+
+[node name="!pencilBody_2" type="StaticBody3D" parent="."]
 transform = Transform3D(-0.08, 0, 0, 0, 0.08, 0, 0, 0, -0.08, 0, 0, 0)
+collision_mask = 4294934527
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="!pencilBody_2"]
+shape = SubResource("BoxShape3D_1")
+disabled = true
+
+[node name="Mesh" type="MeshInstance3D" parent="!pencilBody_2"]
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("3_r")

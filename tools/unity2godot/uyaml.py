@@ -94,6 +94,12 @@ def num(v, default=0.0) -> float:
 
 
 def inum(v, default=0) -> int:
+    # Try an exact integer first: newer Unity fileIDs have up to 19 digits,
+    # more than a float holds, and rounding them broke component lookups.
+    try:
+        return int(str(v).strip())
+    except (TypeError, ValueError):
+        pass
     try:
         return int(float(v))
     except (TypeError, ValueError):

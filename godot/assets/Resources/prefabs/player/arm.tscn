@@ -1,7 +1,56 @@
 [gd_scene format=3]
 
-[node name="arm" type="Node3D" groups=["Arm"]]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 3, -18.0248, 3.42068, -0.030624)
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
+[ext_resource type="Material" path="res://assets/Material/orange.tres" id="2_r"]
 
-[node name="hand" type="Node3D" parent="."]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 0.2, 0, 0, -0.60024)
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.5, 0.5, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(1.2, 1.2, 0.2)
+
+[node name="arm" type="RigidBody3D" groups=["Arm"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0248, 3.42068, -0.030624)
+mass = 1
+gravity_scale = 0.0
+angular_damp = 0.05
+continuous_cd = true
+collision_mask = 4294934527
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="_Scaled" type="Node3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="_Scaled"]
+mesh = ExtResource("1_r")
+surface_material_override/0 = ExtResource("2_r")
+
+[node name="Flamable" type="Node" parent="_Scaled"]
+metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 1, "burnHealth": 20, "burnoutAtHealth": -500, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
+
+[node name="hand" type="RigidBody3D" parent="_Scaled"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.60024)
+mass = 1
+gravity_scale = 0.0
+angular_damp = 0.05
+freeze = true
+freeze_mode = 1
+continuous_cd = true
+collision_mask = 4294934527
+metadata/unity_components = PackedStringArray("NetworkView")
+
+[node name="_Scaled" type="Node3D" parent="_Scaled/hand"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 0.2, 0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="_Scaled/hand/_Scaled"]
+mesh = ExtResource("1_r")
+
+[node name="Flamable" type="Node" parent="_Scaled/hand/_Scaled"]
+metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 1, "burnHealth": 20, "burnoutAtHealth": -60, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="_Scaled/hand"]
+shape = SubResource("BoxShape3D_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_1")
+disabled = true
