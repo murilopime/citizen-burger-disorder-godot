@@ -3,10 +3,11 @@
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Sphere.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/bun-bottom.tres" id="2_r"]
 [ext_resource type="Script" path="res://scripts/unity/Food.gd" id="3_r"]
-[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="4_r"]
-[ext_resource type="Material" path="res://assets/Material/darkred.tres" id="5_r"]
-[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="6_r"]
-[ext_resource type="Script" path="res://scripts/unity/BurgerStacking.gd" id="7_r"]
+[ext_resource type="Script" path="res://scripts/unity/Flamable.gd" id="4_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="5_r"]
+[ext_resource type="Material" path="res://assets/Material/darkred.tres" id="6_r"]
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="7_r"]
+[ext_resource type="Script" path="res://scripts/unity/BurgerStacking.gd" id="8_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.89, 0.205592, 0.89)
@@ -42,22 +43,23 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0, 1), "heldRotateXOffset": -30}
 
 [node name="Flamable" type="Node" parent="."]
+script = ExtResource("4_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 40, "burnoutAtHealth": -300, "currentBurnHealth": 0, "tempUntilIgniteFire": 60, "startTemp": 20, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="burger-bottom" type="MeshInstance3D" parent="."]
 metadata/unity_layer = 20
-mesh = ExtResource("4_r")
+mesh = ExtResource("5_r")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("5_r")
+surface_material_override/0 = ExtResource("6_r")
 
 [node name="triggerBunStack" type="MeshInstance3D" parent="burger-bottom"]
 transform = Transform3D(1, 0, 0, 0, 0.0753417, 0, 0, 0, 1, 0, 0.15, 0)
 metadata/unity_layer = 20
-mesh = ExtResource("4_r")
+mesh = ExtResource("5_r")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("6_r")
+surface_material_override/0 = ExtResource("7_r")
 
 [node name="Trigger" type="Area3D" parent="burger-bottom/triggerBunStack"]
 collision_layer = 1048576
@@ -67,5 +69,5 @@ collision_mask = 4294955007
 shape = SubResource("BoxShape3D_2")
 
 [node name="BurgerStacking" type="Node" parent="burger-bottom/triggerBunStack"]
-script = ExtResource("7_r")
+script = ExtResource("8_r")
 metadata/unity_fields = {"foodOnBurger": []}

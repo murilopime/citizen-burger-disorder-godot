@@ -2,9 +2,10 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_4.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/plate.tres" id="2_r"]
-[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="3_r"]
-[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="4_r"]
-[ext_resource type="Script" path="res://scripts/unity/Plate.gd" id="5_r"]
+[ext_resource type="Script" path="res://scripts/unity/Flamable.gd" id="3_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="4_r"]
+[ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="5_r"]
+[ext_resource type="Script" path="res://scripts/unity/Plate.gd" id="6_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2, 0.194586, 2)
@@ -41,15 +42,16 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0, 1), "heldRotateXOffset": -30}
 
 [node name="Flamable" type="Node" parent="."]
+script = ExtResource("3_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 200, "burnoutAtHealth": -20, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 20, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="triggerPlate" type="MeshInstance3D" parent="."]
 transform = Transform3D(1.8, 0, 0, 0, 0.1, 0, 0, 0, 1.8, 0, 0.0964031, 0)
 metadata/unity_layer = 10
-mesh = ExtResource("3_r")
+mesh = ExtResource("4_r")
 layers = 0
 cast_shadow = 0
-surface_material_override/0 = ExtResource("4_r")
+surface_material_override/0 = ExtResource("5_r")
 
 [node name="Trigger" type="Area3D" parent="triggerPlate"]
 collision_layer = 1024
@@ -59,5 +61,5 @@ collision_mask = 4294934015
 shape = SubResource("BoxShape3D_3")
 
 [node name="Plate" type="Node" parent="triggerPlate"]
-script = ExtResource("5_r")
+script = ExtResource("6_r")
 metadata/unity_fields = {"foodOnPlate": []}

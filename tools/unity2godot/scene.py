@@ -254,7 +254,12 @@ class SceneConverter:
             parent.add(node)
         content = node
         body_is_dynamic = ntype in ("RigidBody3D", "CharacterBody3D")
-        if body_is_dynamic and not uniform_one:
+        # Jolt cannot scale spheres and capsules non-uniformly, so a static
+        # body with one is split like a moving body and the scale is baked
+        # into its shapes.
+        round_shapes = any(c.type in ("SphereCollider", "CapsuleCollider") for c in solid)
+        non_uniform = not np.allclose(scl, scl[0], rtol=1e-3)
+        if (body_is_dynamic and not uniform_one) or (ntype == "StaticBody3D" and round_shapes and non_uniform):
             node.props["transform"] = t3d(trs(pos, rot, np.ones(3)))
             content = GNode("_Scaled", "Node3D", node)
             content.props["transform"] = t3d(trs(np.zeros(3), np.eye(3), scl))
@@ -288,7 +293,7 @@ class SceneConverter:
             child_rb = (node, my_rb_world) if rb is not None or cc is not None else None
         elif ntype == "StaticBody3D":
             for c in solid:
-                self.add_shape(node, c, np.eye(3), np.zeros(3))
+                self.add_shape(node, c, bake, np.zeros(3))
             child_rb = None
         elif ntype == "Area3D":
             for c in triggers:

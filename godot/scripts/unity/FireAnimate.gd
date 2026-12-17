@@ -1,0 +1,157 @@
+class_name FireAnimate
+extends UnityComponent
+## Port of FireAnimate.cs (+ the fire spawning of FireWatch.cs): one flame.
+##
+## A small flame follows the Flamable that is burning (FollowGameObject).
+## A big fire stands on its own where many fires burn together; it gives
+## smoke and stays until it is put out with water.
+## The flame flips its picture every 0.1 to 0.3 s, flickers its light, and
+## hurts any flamable that comes into it (4 burn health).
+
+const BIG_FIRE_SCALE := Vector3(3.5, 2.5, 2.5)
+const TOUCH_DAMAGE := 4.0
+const LIGHT_COLOR := Color(1.0, 0.55, 0.2)
+
+## FireWatch.AllFireAnimates for the big fires (Flamable.CheckNearBigFire).
+static var all_big_fires: Array[Node3D] = []
+
+var fire_base: Flamable
+var is_large_fire := false
+var _go: Area3D
+var _mesh: MeshInstance3D
+var _light: OmniLight3D
+var _smoke: CPUParticles3D
+var _swap_timer := 0.0
+var _render_timer := 0.0
+var _put_out := false
+
+
+## FireWatch.CreateBigFireAnimate.
+static func create_big_fire(scene: PackedScene, spawner: Node, at: Vector3) -> FireAnimate:
+	var fire: Node3D = scene.instantiate()
+	var anim := fire.get_node("FireAnimate") as FireAnimate
+	anim.is_large_fire = true
+	fire.scale *= BIG_FIRE_SCALE
+	var follow := fire.get_node_or_null("FollowGameObject")
+	if follow:
+		follow.queue_free()
+	var tree := spawner.get_tree()
+	(tree.current_scene if tree.current_scene else tree.root).add_child(fire, true)
+	fire.global_position = at
+	return anim
+
+
+func _ready() -> void:
+	is_large_fire = is_large_fire or bool(field("isLargeFire", 0))
+	_go = game_object() as Area3D
+	_mesh = _go.get_node_or_null("Mesh") as MeshInstance3D
+	if _mesh:
+		var mat := _mesh.get_surface_override_material(0)
+		if mat is StandardMaterial3D:
+			mat = mat.duplicate()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			_mesh.set_surface_override_material(0, mat)
+		_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# FireAnimate.Start flips the flame upside down; RotateToLookAtCamera
+		# (XFlip 180) turns it back up.
+		_mesh.scale.y = -_mesh.scale.y
+	_light = OmniLight3D.new()
+	_light.light_color = LIGHT_COLOR
+	_light.omni_range = 8.0 if is_large_fire else 4.0
+	_light.light_energy = 2.0
+	_go.add_child.call_deferred(_light)
+	if is_large_fire:
+		all_big_fires.append(_go)
+		_smoke = _make_smoke()
+		_go.add_child.call_deferred(_smoke)
+	_go.body_entered.connect(_on_body_entered)
+
+
+func _exit_tree() -> void:
+	all_big_fires.erase(_go)
+
+
+func _process(delta: float) -> void:
+	# Flip the picture now and then so the flame seems to move.
+	_swap_timer -= delta
+	if _swap_timer <= 0.0 and _mesh:
+		_swap_timer = randf_range(0.1, 0.3)
+		_mesh.scale.x = -_mesh.scale.x
+	if _light:
+		_light.light_energy = (3.0 if is_large_fire else 1.5) + randf_range(-0.4, 0.4)
+	# FireAnimate.RenderFires: a small flame inside a big fire is hidden,
+	# unless somebody is holding what burns.
+	_render_timer -= delta
+	if _render_timer <= 0.0 and _mesh and not is_large_fire:
+		_render_timer = 0.5
+		var hide := false
+		if fire_base and is_instance_valid(fire_base.body) and not fire_base.body.has_meta("held_by"):
+			for f in all_big_fires:
+				if is_instance_valid(f) and f.global_position.distance_to(_go.global_position) <= 1.0 * f.scale.x:
+					hide = true
+					break
+		_mesh.visible = not hide
+
+
+func _on_body_entered(b: Node3D) -> void:
+	var f := Flamable.of(b)
+	if f and not f.is_on_fire:
+		f.current_burn_health -= TOUCH_DAMAGE
+
+
+## Water hit the flame (FireAnimate.OnParticleCollision with WaterEmitter).
+func hit_by_water() -> void:
+	put_out()
+
+
+func put_out(sent_from_flamable := false) -> void:
+	if _put_out:
+		return
+	_put_out = true
+	all_big_fires.erase(_go)
+	if not is_large_fire and not sent_from_flamable and is_instance_valid(fire_base):
+		fire_base.fire_burn_out()
+	if _smoke:
+		# Let the smoke drift away instead of vanishing with the fire.
+		var xf := _smoke.global_transform
+		_smoke.emitting = false
+		_smoke.reparent(_go.get_parent())
+		_smoke.global_transform = xf
+		_smoke.get_tree().create_timer(_smoke.lifetime + 0.5).timeout.connect(_smoke.queue_free)
+	_go.queue_free()
+
+
+func _make_smoke() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 24
+	p.lifetime = 3.0
+	p.position = Vector3(0, 0.4, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.2
+	p.direction = Vector3.UP
+	p.spread = 15.0
+	p.gravity = Vector3(0, 0.6, 0)
+	p.initial_velocity_min = 0.5
+	p.initial_velocity_max = 1.0
+	p.scale_amount_min = 0.8
+	p.scale_amount_max = 1.6
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.4))
+	curve.add_point(Vector2(1, 1.5))
+	p.scale_amount_curve = curve
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.15, 0.15, 0.15, 0.6))
+	grad.set_color(1, Color(0.3, 0.3, 0.3, 0.0))
+	p.color_ramp = grad
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.5, 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	quad.material = mat
+	p.mesh = quad
+	return p

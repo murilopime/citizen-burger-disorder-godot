@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_1.obj" id="1_r"]
-[ext_resource type="Material" path="res://assets/Material/box.tres" id="2_r"]
+[ext_resource type="Script" path="res://scripts/unity/Flamable.gd" id="1_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_1.obj" id="2_r"]
+[ext_resource type="Material" path="res://assets/Material/box.tres" id="3_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2, 2, 2)
@@ -33,6 +34,7 @@ metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObje
 metadata/unity_fields = {"contents": 0, "pattyPre": "unity:17b7eb0deecc2b94da26492ff126a573", "baconPre": "unity:02018a6ed59e2544f9e08c9f74987c02", "bunBotPre": "unity:7586508422493db4cb616982f95b57c4", "bunTopPre": "unity:60211ba4d04e4524f8f15f484da9caf2", "cheesePre": "unity:ee322ed7d0d1c3a478d60dcc8c7938f9", "lettucePre": "unity:ee168f99006fe114db428a7b84b134f3", "TomatoPre": "unity:52a0f287fdb43364c91a23e4198f1fd5"}
 
 [node name="Flamable" type="Node" parent="."]
+script = ExtResource("1_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 20, "burnoutAtHealth": -300, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="Box_2" type="Node3D" parent="."]
@@ -70,8 +72,8 @@ transform = Transform3D(0.00515335, 0.0208297, 0.99977, 0.000108636, -0.999783, 
 
 [node name="Cube" type="MeshInstance3D" parent="Box_2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.979108, -0.00044981, -0.98193)
-mesh = ExtResource("1_r")
-surface_material_override/0 = ExtResource("2_r")
+mesh = ExtResource("2_r")
+surface_material_override/0 = ExtResource("3_r")
 
 [node name="Shape_1" type="CollisionShape3D" parent="."]
 transform = Transform3D(-0.00507593, 0.999974, -0.00507175, -0.999987, -0.00507587, 2.58767e-05, 1.32524e-07, 0.00507182, 0.999987, -0.974032, 0.0180572, 0.000449635)

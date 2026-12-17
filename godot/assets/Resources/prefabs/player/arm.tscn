@@ -2,6 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/orange.tres" id="2_r"]
+[ext_resource type="Script" path="res://scripts/unity/Flamable.gd" id="3_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.5, 0.5, 3)
@@ -26,6 +27,7 @@ mesh = ExtResource("1_r")
 surface_material_override/0 = ExtResource("2_r")
 
 [node name="Flamable" type="Node" parent="_Scaled"]
+script = ExtResource("3_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 1, "burnHealth": 20, "burnoutAtHealth": -500, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="hand" type="RigidBody3D" parent="_Scaled"]
@@ -46,6 +48,7 @@ transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 0.2, 0, 0, 0)
 mesh = ExtResource("1_r")
 
 [node name="Flamable" type="Node" parent="_Scaled/hand/_Scaled"]
+script = ExtResource("3_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 1, "burnHealth": 20, "burnoutAtHealth": -60, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="_Scaled/hand"]

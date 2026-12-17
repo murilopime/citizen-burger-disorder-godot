@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://assets/Material/bad-fire.tres" id="1_r"]
-[ext_resource type="Script" path="res://scripts/unity/RotateToLookAtCamera.gd" id="2_r"]
+[ext_resource type="Script" path="res://scripts/unity/FollowGameObject.gd" id="2_r"]
+[ext_resource type="Script" path="res://scripts/unity/FireAnimate.gd" id="3_r"]
+[ext_resource type="Script" path="res://scripts/unity/RotateToLookAtCamera.gd" id="4_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1, 1, 0)
@@ -24,13 +26,15 @@ mesh = SubResource("QuadMesh_2")
 surface_material_override/0 = ExtResource("1_r")
 
 [node name="FollowGameObject" type="Node" parent="."]
+script = ExtResource("2_r")
 metadata/unity_fields = {"follow": null, "distance": Vector3(0, 0.5, 0)}
 
 [node name="FireAnimate" type="Node" parent="."]
+script = ExtResource("3_r")
 metadata/unity_fields = {"fireBase": null, "isLargeFire": 0}
 
 [node name="RotateToLookAtCamera" type="Node" parent="."]
-script = ExtResource("2_r")
+script = ExtResource("4_r")
 metadata/unity_fields = {"YFlip": 0, "XFlip": 180}
 
 [node name="Smoke" type="Node3D" parent="."]

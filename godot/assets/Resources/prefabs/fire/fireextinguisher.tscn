@@ -2,6 +2,8 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_1.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/fire-extinguisher-tex.tres" id="2_r"]
+[ext_resource type="Script" path="res://scripts/unity/Flamable.gd" id="3_r"]
+[ext_resource type="Script" path="res://scripts/unity/FireInputController.gd" id="4_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.601722, 2.53924, 0.674189)
@@ -27,9 +29,11 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, -0.5, 1), "heldRotateXOffset": -30}
 
 [node name="Flamable" type="Node" parent="_Scaled"]
+script = ExtResource("3_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 1, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 1, "burnHealth": 45, "burnoutAtHealth": -300, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="FireInputController" type="Node" parent="_Scaled"]
+script = ExtResource("4_r")
 metadata/unity_fields = {"WaterOn": 0}
 
 [node name="SprayWater" type="Node" parent="_Scaled"]

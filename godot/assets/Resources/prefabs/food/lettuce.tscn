@@ -3,6 +3,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/lettuce 1.tres" id="2_r"]
 [ext_resource type="Script" path="res://scripts/unity/Food.gd" id="3_r"]
+[ext_resource type="Script" path="res://scripts/unity/Flamable.gd" id="4_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.92, 0.104, 0.84)
@@ -40,6 +41,7 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 metadata/unity_fields = {"createdInScene": 1, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0, 1), "heldRotateXOffset": -30}
 
 [node name="Flamable" type="Node" parent="_Scaled"]
+script = ExtResource("4_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 40, "burnoutAtHealth": -200, "currentBurnHealth": 0, "tempUntilIgniteFire": 40, "startTemp": 20, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

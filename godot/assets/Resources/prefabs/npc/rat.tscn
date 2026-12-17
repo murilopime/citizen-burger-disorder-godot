@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://assets/Material/rat-Tex.tres" id="2_r"]
 [ext_resource type="Script" path="res://scripts/unity/Food.gd" id="3_r"]
 [ext_resource type="Script" path="res://scripts/unity/Rat.gd" id="4_r"]
+[ext_resource type="Script" path="res://scripts/unity/Flamable.gd" id="5_r"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_1"]
 radius = 0.49615
@@ -47,4 +48,5 @@ metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "
 metadata/unity_fields = {"createdInScene": 0, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0.5, 1), "heldRotateXOffset": -30}
 
 [node name="Flamable" type="Node" parent="."]
+script = ExtResource("5_r")
 metadata/unity_fields = {"NearFlamables": [], "isOnFire": 0, "fireOffsetLocaiton": Vector3(0, 0, 0), "wasOnFire": 0, "isFlamableAgain": 1, "reflamable": 0, "burnHealth": 20, "burnoutAtHealth": -300, "currentBurnHealth": 0, "tempUntilIgniteFire": 100, "startTemp": 10, "currentTemp": 0, "pickup": null, "fireAnimate": null, "nearBigFire": 0, "currentFireCheckRate": 0, "minFireCheckRate": 0.9, "maxFireCheckRate": 2}

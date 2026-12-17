@@ -37,4 +37,7 @@ func _on_body_entered(b: Node3D) -> void:
 	var rat := Rat.of(b)
 	if rat:
 		rat.drown()
-	# TODO(phase 4): burning objects are put out (Flamable).
+	# Burning objects are put out.
+	var flamable := Flamable.of(b)
+	if flamable and flamable.is_on_fire:
+		flamable.fire_burn_out()

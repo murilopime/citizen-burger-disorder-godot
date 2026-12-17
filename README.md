@@ -27,7 +27,10 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Customers: walk the waypoint graph, group up, sit, order (speech bubble), eat, tip, leave; passers-by
   - [x] Rats: food left on the floor draws rats that steal it (`Rat`, `FloorTrigger`, `!RatGraph`); the sink scares them off
   - [x] Time of day: 8:00-22:00 day (1 game hour = 60 s), customer rate by hour, ambient light dims at night (`TimeOfDay`)
-- [ ] Phase 4 — fire & physics polish
+- [x] Phase 4 — fire
+  - [x] Things catch fire: food left too long on the grill or in the oven, and anything next to a fire (`Flamable`)
+  - [x] Flames follow what burns; many fires together start a big fire with smoke (`FireAnimate`, `FollowGameObject`)
+  - [x] Fire extinguisher: hold it in one hand, press the other hand's grab button to spray (`FireInputController`); the sink also puts fires out
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
   - [ ] Main menu and in-game UI
   - [ ] Kitchen monitor: open orders per table, ingredient ordering (`Computer`)
@@ -38,7 +41,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
-`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister`, `NPC`, `SpawnNPC`, `GraphScript`, `TableGraph`, `TableNodes`, `Table`, `RotateToLookAtCamera`, `TimeOfDay`, `Rat`, `FloorTrigger` (see "Porting Unity scripts" below); the rest are still data only.
+`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister`, `NPC`, `SpawnNPC`, `GraphScript`, `TableGraph`, `TableNodes`, `Table`, `RotateToLookAtCamera`, `TimeOfDay`, `Rat`, `FloorTrigger`, `Flamable`, `FireAnimate`, `FollowGameObject`, `FireInputController` (see "Porting Unity scripts" below); the rest are still data only.
 
 ## Playing
 
@@ -51,6 +54,7 @@ Run the project (F5); the main scene is `godot/scenes/game.tscn`.
 | Shift / Ctrl | Run / walk slowly |
 | Hold Q / E | Stretch out the left / right arm |
 | Left mouse (with Q) / Right mouse or Alt (with E) | Grab with that hand; release to drop |
+| Other hand's grab button, while holding the fire extinguisher | Spray |
 | Esc | Free the mouse (click to capture again) |
 
 Tip: the arm points 30° above where you look (as in the original), so look
@@ -75,9 +79,11 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`.
 
 Watch rats round the fire-extinguisher counter with a fixed camera (windowed): `godot --path godot --script res://tools/watch_rats.gd -- <screenshot dir> [seconds]`.
+
+Watch things burn on the grill and the extinguisher put them out (windowed): `godot --path godot --script res://tools/watch_fire.gd -- <screenshot dir>`.
 
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 
