@@ -10,6 +10,11 @@ const SIGHT_RADIUS := 10.0
 const GRAB_DISTANCE := 4.0
 const TARGET_REACHED := 3.0
 const NODE_REACHED := 4.0
+const NODE_REACHED_CLOSE := 1.2  ## always reached this close
+const BODY_RADIUS := 0.45
+## Layers that do not stop a running rat: players, invisible walls, NPCs,
+## nodes, and food (it runs over crumbs).
+const RUN_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14, 20]
 const EXIT_REACHED := 15.0
 const AVOID_DISTANCE := 3.0
 const STUCK_AFTER := 2.0
@@ -150,14 +155,48 @@ func _physics_process(delta: float) -> void:
 		return
 	_target_food = null
 
-	if not path_to_follow.is_empty() \
-			and flat_distance(path_to_follow[0].global_position, body.global_position) < NODE_REACHED:
+	if not path_to_follow.is_empty() and _waypoint_done():
 		path_to_follow.remove_at(0)
 		_best_distance = INF
 	# No route (or the last leg): head straight for the target, or the exit.
 	_steer(_goal())
 	_check_stuck()
 
+
+## A waypoint counts as reached within NODE_REACHED (as in the original) only
+## if the rat can run straight on from here to the next one; otherwise it
+## keeps going until it is right at the waypoint. Cutting the corner early is
+## what pinned rats against the fire-extinguisher counter.
+func _waypoint_done() -> bool:
+	var d := flat_distance(path_to_follow[0].global_position, body.global_position)
+	if d < NODE_REACHED_CLOSE:
+		return true
+	if d >= NODE_REACHED:
+		return false
+	var next: Vector3
+	if path_to_follow.size() > 1:
+		next = path_to_follow[1].global_position
+	elif target_location != null:
+		next = target_location
+	else:
+		next = exit_node.global_position
+	return _can_run_to(next)
+
+
+## Whether the rat's body fits all the way to `to` in a straight line.
+func _can_run_to(to: Vector3) -> bool:
+	var here := body.global_position
+	var there := Vector3(to.x, here.y, to.z)
+	var shape := SphereShape3D.new()
+	shape.radius = BODY_RADIUS
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = mask_without(RUN_LAYERS_IGNORED)
+	var me: Array[RID] = [body.get_rid()]
+	q.exclude = me
+	q.transform = Transform3D(Basis(), here + Vector3.UP * 0.1)
+	q.motion = there - here
+	return body.get_world_3d().direct_space_state.cast_motion(q)[0] >= 0.99
 
 func _goal() -> Vector3:
 	if not path_to_follow.is_empty():

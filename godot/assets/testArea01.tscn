@@ -13,7 +13,7 @@
 [ext_resource type="Script" uid="uid://dkf763wij523f" path="res://scripts/unity/Plate.gd" id="11_r"]
 [ext_resource type="ArrayMesh" uid="uid://b5d74yxy8qdjs" path="res://assets/builtin/UnityPlane.obj" id="12_r"]
 [ext_resource type="Material" path="res://assets/Material/5gDMYkH.tres" id="13_r"]
-[ext_resource type="Material" path="res://assets/Material/green.tres" id="14_r"]
+[ext_resource type="Material" uid="uid://cxgs5q65jws16" path="res://assets/Material/green.tres" id="14_r"]
 [ext_resource type="Script" uid="uid://doe8jv21qtpik" path="res://scripts/unity/Table.gd" id="15_r"]
 [ext_resource type="Material" path="res://assets/Material/cream.tres" id="16_r"]
 [ext_resource type="FontFile" uid="uid://bp1p1rqdh2pgw" path="res://assets/Resources/text/Sofia-Regular.otf" id="17_r"]
