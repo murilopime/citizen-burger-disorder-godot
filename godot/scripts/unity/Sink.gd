@@ -4,7 +4,9 @@ extends UnityComponent
 
 const BUBBLES := "res://assets/Resources/prefabs/dishwashing/bubbles.tscn"
 const WASH_SPEED := 0.1  ## dirt removed per second
-const BUBBLE_LIFETIME := 3.0
+const BUBBLE_MATERIAL := "res://assets/Material/SoapBubble.tres"
+## Bubbles prefab: the emitter runs for DestroyAfterTime.existForDuration.
+const BUBBLES_EMIT_FOR := 4.0
 
 var _area: Area3D
 var _bubbles: PackedScene
@@ -31,8 +33,16 @@ func _on_body_entered(b: Node3D) -> void:
 	if _bubbles:
 		var fx: Node3D = _bubbles.instantiate()
 		spawn_in_world(fx)
-		fx.global_transform = b.global_transform
-		get_tree().create_timer(BUBBLE_LIFETIME).timeout.connect(fx.queue_free)
+		fx.global_transform = Transform3D(Basis(), b.global_position)
+		var p := make_bubbles()
+		fx.add_child(p)
+		p.emitting = true
+		# Stop making bubbles after 4 s, and let the last ones rise and fade.
+		var tree := get_tree()
+		tree.create_timer(BUBBLES_EMIT_FOR).timeout.connect(func():
+			if is_instance_valid(p):
+				p.emitting = false)
+		tree.create_timer(BUBBLES_EMIT_FOR + p.lifetime).timeout.connect(fx.queue_free)
 	# A rat dropped in the water lets go of its loot and drowns (stops moving).
 	var rat := Rat.of(b)
 	if rat:
@@ -41,3 +51,43 @@ func _on_body_entered(b: Node3D) -> void:
 	var flamable := Flamable.of(b)
 	if flamable and flamable.is_on_fire:
 		flamable.fire_burn_out()
+
+
+## The bubbles prefab's legacy particle emitter, which the converter cannot
+## translate (EllipsoidParticleEmitter + ParticleAnimator + ParticleRenderer):
+## 2-5 bubbles a second, 0.01-0.3 wide, living 1-2 s, rising at 0.2 with a
+## random drift, from a flat 1 x 0.1 x 1 ellipsoid, SoapBubble material.
+static func make_bubbles() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.name = "Bubbles"
+	p.amount = 8
+	p.lifetime = 2.0
+	p.lifetime_randomness = 0.5
+	p.local_coords = true
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(1.0, 0.1, 1.0)
+	p.direction = Vector3.UP
+	p.spread = 35.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.05
+	p.initial_velocity_max = 0.4
+	# ParticleAnimator.rndForce: bubbles wobble as they rise.
+	p.tangential_accel_min = -0.3
+	p.tangential_accel_max = 0.3
+	p.scale_amount_min = 0.01
+	p.scale_amount_max = 0.3
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 0.3))
+	curve.add_point(Vector2(0.15, 1.0))
+	curve.add_point(Vector2(0.85, 1.0))
+	curve.add_point(Vector2(1.0, 0.0))
+	p.scale_amount_curve = curve
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	var mat := (load(BUBBLE_MATERIAL) as StandardMaterial3D).duplicate()
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	quad.material = mat
+	p.mesh = quad
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p

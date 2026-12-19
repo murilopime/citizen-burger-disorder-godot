@@ -22,7 +22,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [ ] Phase 2 — single-player core
   - [x] First-person player with stretchy arms: grab, carry and drop objects
   - [x] Food cooking (raw → cooked → burnt) on the grill and in the oven
-  - [x] Burger stacking, serving on plates, washing plates in the sink, tips on the register
+  - [x] Burger stacking, serving on plates, washing plates in the sink (with soap bubbles), tips on the register
 - [x] Phase 3 — AI
   - [x] Customers: walk the waypoint graph, group up, sit, order (speech bubble), eat, tip, leave; passers-by
   - [x] Rats: food left on the floor draws rats that steal it (`Rat`, `FloorTrigger`, `!RatGraph`); the sink scares them off
@@ -86,6 +86,8 @@ Watch rats round the fire-extinguisher counter with a fixed camera (windowed): `
 Watch things burn on the grill and the extinguisher put them out (windowed): `godot --path godot --script res://tools/watch_fire.gd -- <screenshot dir>`.
 
 Watch the player spray the fire extinguisher, drop it and let go (windowed): `godot --path godot --script res://tools/watch_spray.gd -- <screenshot dir>`.
+
+Watch soap bubbles rise when things drop into the sink (windowed): `godot --path godot --script res://tools/watch_sink.gd -- <screenshot dir>`.
 
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 
