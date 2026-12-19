@@ -86,6 +86,7 @@ static func make_bubbles() -> CPUParticles3D:
 	quad.size = Vector2.ONE
 	var mat := (load(BUBBLE_MATERIAL) as StandardMaterial3D).duplicate()
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true  # otherwise every bubble is 1 unit wide
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	quad.material = mat
 	p.mesh = quad
