@@ -85,6 +85,8 @@ Watch rats round the fire-extinguisher counter with a fixed camera (windowed): `
 
 Watch things burn on the grill and the extinguisher put them out (windowed): `godot --path godot --script res://tools/watch_fire.gd -- <screenshot dir>`.
 
+Watch the player spray the fire extinguisher, drop it and let go (windowed): `godot --path godot --script res://tools/watch_spray.gd -- <screenshot dir>`.
+
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 
 Physics layers follow Unity: Unity layer N is Godot physics layer N + 1, and each

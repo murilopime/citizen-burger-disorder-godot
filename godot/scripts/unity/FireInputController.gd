@@ -18,6 +18,7 @@ var body: RigidBody3D
 var _nozzle: Node3D
 var _water: CPUParticles3D
 var _foam: CPUParticles3D
+var _off_time := 0.0  ## seconds since the spray stopped
 
 
 func _ready() -> void:
@@ -41,7 +42,7 @@ func _physics_process(_delta: float) -> void:
 		water_on = Input.is_action_pressed(other_grab)
 	if water_on:
 		spray()
-	_update_particles()
+	_update_particles(_delta)
 
 
 ## The direction the water flies: where the holder looks, else the way the
@@ -88,13 +89,23 @@ func spray(dir := Vector3.ZERO) -> int:
 	return put_out
 
 
-func _update_particles() -> void:
+## When the spray stops, the drops already in the air fall and shrink away;
+## once the last one should be gone, anything left is cleared.
+func _update_particles(delta: float) -> void:
+	_off_time = 0.0 if water_on else _off_time + delta
 	for p in [_water, _foam]:
 		if p == null or not p.is_inside_tree():
 			continue
-		p.emitting = water_on
 		if water_on:
+			p.visible = true
+			p.emitting = true
 			p.global_transform = Transform3D(Basis.looking_at(spray_direction(), Vector3.UP), spray_origin())
+		else:
+			p.emitting = false
+			if p.visible and _off_time > p.lifetime:
+				p.visible = false
+				p.restart()
+				p.emitting = false
 
 
 func _make_spray(color: Color, size: float, speed: float, amount: int, spread: float) -> CPUParticles3D:
@@ -103,6 +114,7 @@ func _make_spray(color: Color, size: float, speed: float, amount: int, spread: f
 	p.emitting = false
 	p.amount = amount
 	p.lifetime = 0.7
+	p.lifetime_randomness = 0.5  # drops die one by one, not all at once
 	p.direction = Vector3(0, 0, -1)
 	p.spread = spread
 	p.initial_velocity_min = speed * 0.7
