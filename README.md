@@ -32,9 +32,9 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Flames follow what burns; many fires together start a big fire with smoke (`FireAnimate`, `FollowGameObject`)
   - [x] Fire extinguisher: hold it in one hand, press the other hand's grab button to spray (`FireInputController`); the sink also puts fires out
 - [x] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
-  - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music; pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20 and look inversion, saved in `user://settings.cfg`
+  - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music, with its camera fly-through (`MovementAnimation`); pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20 and look inversion, saved in `user://settings.cfg`
   - [x] Kitchen monitor: open orders per table, ingredient ordering for $20 (`Computer`); point a stretched-out hand at a button and click that hand's grab button
-  - [x] Delivery truck: drives in after an order and drops boxes of ingredients; touch a box with the hand to open it (`TruckDriving`, `TruckContents`, `Box`)
+  - [x] Delivery truck: drives in after an order and drops boxes of ingredients; touch a box with the hand to open it: its walls fall open (`TruckDriving`, `TruckContents`, `Box`)
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
 - [ ] Phase 7 — improvements and bug fixes
   - [ ] "Follow me": lead a customer by hand (the original had the RPC but never moved the NPC)
@@ -95,6 +95,8 @@ Watch soap bubbles rise when things drop into the sink (windowed): `godot --path
 Watch the kitchen monitor and a delivery truck arriving (windowed): `godot --path godot --script res://tools/watch_monitor.gd -- <screenshot dir>`.
 
 Look at the main menu, its options and the pause menu (windowed): `godot --path godot --script res://tools/watch_menus.gd -- <screenshot dir>`.
+
+Watch the main menu camera fly-through at 4x speed (windowed): `godot --path godot --script res://tools/watch_menu_camera.gd -- <screenshot dir> [seconds]`.
 
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 

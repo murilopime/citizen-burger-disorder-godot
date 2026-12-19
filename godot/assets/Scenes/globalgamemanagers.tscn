@@ -28,9 +28,10 @@
 [ext_resource type="Material" path="res://assets/Material/blueTrans.tres" id="26_r"]
 [ext_resource type="Script" path="res://scripts/unity/BurgerStacking.gd" id="27_r"]
 [ext_resource type="AudioStream" path="res://assets/AudioClip/Building_Vistas_Together.ogg" id="28_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/3staff.tres" id="29_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/5.tres" id="30_r"]
-[ext_resource type="Material" path="res://assets/Resources/skins/materials/2.tres" id="31_r"]
+[ext_resource type="Script" path="res://scripts/unity/MovementAnimation.gd" id="29_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/3staff.tres" id="30_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/5.tres" id="31_r"]
+[ext_resource type="Material" path="res://assets/Resources/skins/materials/2.tres" id="32_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(1, 1, 1)
@@ -673,6 +674,7 @@ metadata/unity_loop = false
 metadata/unity_fields = {"ConnectPort": 25000, "ListenPort": 25001, "port": "", "ballPos": Vector3(0, 0, 0), "ballInitialSpawn": Vector3(-31, 12, -54), "ballSpawned": 0, "target": null, "username": "", "gotUsernameFromWebsite": 0, "Players": [], "PlayerIPs": [], "BannedPlayers": [], "currentMenu": 0, "guiSkin": "unity:MainSkin.asset", "fontEras": null}
 
 [node name="MovementAnimation" type="Node" parent="Main Camera"]
+script = ExtResource("29_r")
 metadata/unity_fields = {"startPositions": [Vector3(0.0988712, 8.58379, -27.4249), Vector3(4.90939, 5.26212, -9.19203), Vector3(-15.6751, 7.25355, -5.55598), Vector3(-36.3202, 7.70541, 6.97579)], "startRotation": [Quaternion(0, 0, 0, 1), Quaternion(0, -0.707106, 0, 0.707108), Quaternion(0, -0.678921, 0, 0.734211), Quaternion(0, -0.867994, 0, -0.496575)], "endPositions": [Vector3(0.0988712, 5.26212, -10.8442), Vector3(4.90939, 5.26212, -5.69948), Vector3(-6.23202, 7.25355, -5.55598), Vector3(5.407, 5.49952, -11.9008)], "endRotation": [Quaternion(-0.0466357, 0, 0, 0.998912), Quaternion(0, -0.707106, 0, 0.707108), Quaternion(0, -0.678921, 0, 0.734211), Quaternion(0, 0.583067, 0, -0.812424)], "speed": [0.15, 0.2, 0.1, 0.5], "lerp": 0100010001, "currentIndex": 0}
 
 [node name="Player_4" type="RigidBody3D" parent="." groups=["Player"]]
@@ -693,7 +695,7 @@ transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player_4/_Scaled"]
 mesh = ExtResource("4_r")
-surface_material_override/0 = ExtResource("29_r")
+surface_material_override/0 = ExtResource("30_r")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="Player_4/_Scaled"]
 volume_db = 0
@@ -727,7 +729,7 @@ transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_4/_Scaled"]
 mesh = ExtResource("4_r")
-surface_material_override/0 = ExtResource("30_r")
+surface_material_override/0 = ExtResource("31_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_4/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
@@ -827,7 +829,7 @@ transform = Transform3D(2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="NPC_5/_Scaled"]
 mesh = ExtResource("4_r")
-surface_material_override/0 = ExtResource("31_r")
+surface_material_override/0 = ExtResource("32_r")
 
 [node name="NetworkObject" type="Node" parent="NPC_5/_Scaled"]
 metadata/unity_fields = {"positionOnly": 0, "tracking": 0, "disableIfMine": 0, "interpolationMS": 0.2}
