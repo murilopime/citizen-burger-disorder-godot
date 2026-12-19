@@ -37,7 +37,6 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Delivery truck: drives in about 10 s after an order (6 s in the original) and drops boxes of ingredients; touch a box with the hand to open it: its loose walls fall open on hinges (`TruckDriving`, `TruckContents`, `Box`)
 - [ ] Phase 6 — improvements and bug fixes
   - [x] The player's arms can catch fire near flames; the flame sits on the hand, keeps burning when the arm is pulled in, and goes out in the sink or with the extinguisher (as the original arm prefab's `Flamable`)
-  - [ ] Drawing: notepad, whiteboard, paper and pencil; tear off pages, the sink washes them blank (`DrawTexture`, `ObjectUsable`). The original had the code and prefabs but never put them in the game
   - [ ] Optional: the order speech bubble shrinks when you are close (`ShrinkWhenClose`, switched off in the original)
 - [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
 
