@@ -45,12 +45,19 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(deg_to_rad(-event.relative.x * mouse_sensitivity))
-		pitch = clampf(pitch - event.relative.y * mouse_sensitivity, -max_pitch, max_pitch)
+		var sens := GameSettings.degrees_per_pixel()
+		var dy: float = -event.relative.y if GameSettings.invert_look else event.relative.y
+		rotate_y(deg_to_rad(-event.relative.x * sens))
+		pitch = clampf(pitch - dy * sens, -max_pitch, max_pitch)
 		head.rotation.x = deg_to_rad(pitch)
 	elif event.is_action_pressed("pause"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		get_viewport().set_input_as_handled()
+		if get_tree().get_nodes_in_group("pause_menu").is_empty():
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			get_tree().call_group("pause_menu", "open")
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED \
+			and not PauseMenu.is_open:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 

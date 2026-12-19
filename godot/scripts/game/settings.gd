@@ -1,0 +1,40 @@
+class_name GameSettings
+extends RefCounted
+## The player's options, kept between runs in user://settings.cfg (Unity
+## kept them in PlayerPrefs). Static, so every script can read them, also
+## when a tool runs with --script before autoloads exist.
+
+const PATH := "user://settings.cfg"
+const VERSION := "00-05-06"  ## menu.cs versionName "Kritz-CBD-00-05-06"
+
+static var username := ""
+## MouseLook sensitivity, 1-20 like the original slider (10 = default).
+static var sensitivity := 10.0
+static var invert_look := false
+static var _loaded := false
+
+
+static func ensure_loaded() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) != OK:
+		return
+	username = str(cfg.get_value("player", "username", username))
+	sensitivity = clampf(float(cfg.get_value("controls", "sensitivity", sensitivity)), 1.0, 20.0)
+	invert_look = bool(cfg.get_value("controls", "invert_look", invert_look))
+
+
+static func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("player", "username", username)
+	cfg.set_value("controls", "sensitivity", sensitivity)
+	cfg.set_value("controls", "invert_look", invert_look)
+	cfg.save(PATH)
+
+
+## Degrees of turn per pixel of mouse movement for the current sensitivity.
+static func degrees_per_pixel() -> float:
+	ensure_loaded()
+	return sensitivity * 0.015

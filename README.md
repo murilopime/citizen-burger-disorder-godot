@@ -31,8 +31,8 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Things catch fire: food left too long on the grill or in the oven, and anything next to a fire (`Flamable`)
   - [x] Flames follow what burns; many fires together start a big fire with smoke (`FireAnimate`, `FollowGameObject`)
   - [x] Fire extinguisher: hold it in one hand, press the other hand's grab button to spray (`FireInputController`); the sink also puts fires out
-- [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
-  - [ ] Main menu and in-game UI
+- [x] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
+  - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music; pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20 and look inversion, saved in `user://settings.cfg`
   - [x] Kitchen monitor: open orders per table, ingredient ordering for $20 (`Computer`); point a stretched-out hand at a button and click that hand's grab button
   - [x] Delivery truck: drives in after an order and drops boxes of ingredients; touch a box with the hand to open it (`TruckDriving`, `TruckContents`, `Box`)
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
@@ -48,7 +48,7 @@ serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`
 
 ## Playing
 
-Run the project (F5); the main scene is `godot/scenes/game.tscn`.
+Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Play loads the restaurant (`godot/scenes/game.tscn`).
 
 | Input | Action |
 |---|---|
@@ -58,7 +58,7 @@ Run the project (F5); the main scene is `godot/scenes/game.tscn`.
 | Hold Q / E | Stretch out the left / right arm |
 | Left mouse (with Q) / Right mouse or Alt (with E) | Grab with that hand; release to drop |
 | Other hand's grab button, while holding the fire extinguisher | Spray |
-| Esc | Free the mouse (click to capture again) |
+| Esc | Pause menu (the game keeps running, as in the original) |
 
 Tip: the arm points 30° above where you look (as in the original), so look
 down at the counter to reach food lying on it.
@@ -93,6 +93,8 @@ Watch the player spray the fire extinguisher, drop it and let go (windowed): `go
 Watch soap bubbles rise when things drop into the sink (windowed): `godot --path godot --script res://tools/watch_sink.gd -- <screenshot dir>`.
 
 Watch the kitchen monitor and a delivery truck arriving (windowed): `godot --path godot --script res://tools/watch_monitor.gd -- <screenshot dir>`.
+
+Look at the main menu, its options and the pause menu (windowed): `godot --path godot --script res://tools/watch_menus.gd -- <screenshot dir>`.
 
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 

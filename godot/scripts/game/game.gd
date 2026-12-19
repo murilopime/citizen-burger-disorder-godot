@@ -20,6 +20,7 @@ func _ready() -> void:
 	else:
 		push_warning("Level has no 'Spawn' node; spawning player at the origin")
 	start_npc_spawners(level)
+	add_child(PauseMenu.new())
 
 
 ## SpawnPlayer enabled every "Spawner" on the server; this game is the server.
