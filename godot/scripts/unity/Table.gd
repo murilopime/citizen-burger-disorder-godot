@@ -24,6 +24,7 @@ var _bubble: Node3D
 
 func _ready() -> void:
 	table_number = int(field("tableNumber", 0))
+	add_to_group("table_seat")  # the kitchen monitor lists the orders
 	_area = trigger_area()
 
 

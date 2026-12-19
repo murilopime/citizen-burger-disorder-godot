@@ -1,15 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_7.obj" id="1_r"]
-[ext_resource type="Material" path="res://assets/Material/truck.tres" id="2_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_2.obj" id="3_r"]
-[ext_resource type="Material" path="res://assets/Material/No Name.tres" id="4_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_001.obj" id="5_r"]
-[ext_resource type="Material" path="res://assets/Material/greyDark.tres" id="6_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_002.obj" id="7_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_003.obj" id="8_r"]
-[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_005.obj" id="9_r"]
-[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="10_r"]
+[ext_resource type="Script" path="res://scripts/unity/TruckDriving.gd" id="1_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cube_7.obj" id="2_r"]
+[ext_resource type="Material" path="res://assets/Material/truck.tres" id="3_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_2.obj" id="4_r"]
+[ext_resource type="Material" path="res://assets/Material/No Name.tres" id="5_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_001.obj" id="6_r"]
+[ext_resource type="Material" path="res://assets/Material/greyDark.tres" id="7_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_002.obj" id="8_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_003.obj" id="9_r"]
+[ext_resource type="ArrayMesh" path="res://assets/Mesh/Cylinder_005.obj" id="10_r"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="11_r"]
+[ext_resource type="Script" path="res://scripts/unity/TruckContents.gd" id="12_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(9.29161, 24.7097, 3.85587)
@@ -38,6 +40,7 @@ metadata/unity_layer = 13
 metadata/unity_components = PackedStringArray("NetworkView")
 
 [node name="TruckDriving" type="Node" parent="."]
+script = ExtResource("1_r")
 metadata/unity_fields = {"truckGoals": [], "reachedSTOP": 0, "boxPrefab": "unity:140512720038ac24693e1e9e86d7eb3a", "contents": 0}
 
 [node name="NetworkObject" type="Node" parent="."]
@@ -75,33 +78,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.90242, -17.2954, -6.38631)
 shape = SubResource("BoxShape3D_5")
 
 [node name="Mesh" type="MeshInstance3D" parent="Truck"]
-mesh = ExtResource("1_r")
-surface_material_override/0 = ExtResource("2_r")
+mesh = ExtResource("2_r")
+surface_material_override/0 = ExtResource("3_r")
 
 [node name="Cylinder" type="MeshInstance3D" parent="Truck"]
 transform = Transform3D(0, 0, -0.118594, 0, 0.426596, 0, -0.413634, 0, 0, 3.92248, -15.278, -4.52057)
-mesh = ExtResource("3_r")
-surface_material_override/0 = ExtResource("4_r")
+mesh = ExtResource("4_r")
+surface_material_override/0 = ExtResource("5_r")
 
 [node name="Cylinder_001" type="MeshInstance3D" parent="Truck"]
 transform = Transform3D(0, 0, -0.118594, 0, 0.426596, 0, -0.413634, 0, 0, -3.6285, -15.278, -4.52057)
-mesh = ExtResource("5_r")
-surface_material_override/0 = ExtResource("6_r")
+mesh = ExtResource("6_r")
+surface_material_override/0 = ExtResource("7_r")
 
 [node name="Cylinder_002" type="MeshInstance3D" parent="Truck"]
 transform = Transform3D(0, 0, -0.118594, 0, 0.426596, 0, -0.413634, 0, 0, -3.6285, -2.25164, -4.52057)
-mesh = ExtResource("7_r")
-surface_material_override/0 = ExtResource("6_r")
+mesh = ExtResource("8_r")
+surface_material_override/0 = ExtResource("7_r")
 
 [node name="Cylinder_003" type="MeshInstance3D" parent="Truck"]
 transform = Transform3D(0, 0, -0.118594, 0, 0.426596, 0, -0.413634, 0, 0, 3.92248, -2.25164, -4.52057)
-mesh = ExtResource("8_r")
-surface_material_override/0 = ExtResource("6_r")
+mesh = ExtResource("9_r")
+surface_material_override/0 = ExtResource("7_r")
 
 [node name="Cylinder_005" type="MeshInstance3D" parent="Truck"]
 transform = Transform3D(0, 0, -0.118594, 0, 0.426596, 0, -0.413634, 0, 0, -2.44754, -2.25164, -4.52057)
-mesh = ExtResource("9_r")
-surface_material_override/0 = ExtResource("6_r")
+mesh = ExtResource("10_r")
+surface_material_override/0 = ExtResource("7_r")
 
 [node name="TruckRamp" type="RigidBody3D" parent="Truck"]
 transform = Transform3D(-1, 0, 0, 0, 0.418751, -0.908101, 0, -0.908101, -0.418751, 0.100003, 8.22929, -4.31013)
@@ -117,7 +120,7 @@ metadata/unity_components = PackedStringArray("FixedJoint")
 transform = Transform3D(9.2, 0, 0, 0, 1, 0, 0, 0, 10.3636, 0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Truck/TruckRamp/_Scaled"]
-mesh = ExtResource("10_r")
+mesh = ExtResource("11_r")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Truck/TruckRamp"]
 shape = SubResource("BoxShape3D_6")
@@ -142,9 +145,10 @@ collision_mask = 4294934527
 shape = SubResource("BoxShape3D_7")
 
 [node name="Mesh" type="MeshInstance3D" parent="TruckContentsTrigger/_Scaled"]
-mesh = ExtResource("10_r")
+mesh = ExtResource("11_r")
 layers = 0
 cast_shadow = 0
 
 [node name="TruckContents" type="Node" parent="TruckContentsTrigger/_Scaled"]
+script = ExtResource("12_r")
 metadata/unity_fields = {}

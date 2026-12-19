@@ -1,3 +1,4 @@
+class_name CashRegister
 extends UnityComponent
 ## Port of CashRegister.cs: tips dropped on the register add $2 to the
 ## display; the tip object is removed.

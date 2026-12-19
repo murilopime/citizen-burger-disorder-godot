@@ -33,8 +33,8 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Fire extinguisher: hold it in one hand, press the other hand's grab button to spray (`FireInputController`); the sink also puts fires out
 - [ ] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
   - [ ] Main menu and in-game UI
-  - [ ] Kitchen monitor: open orders per table, ingredient ordering (`Computer`)
-  - [ ] Delivery truck: drives in after an order and drops boxes of ingredients (`TruckDriving`, `TruckContents`, `Box`)
+  - [x] Kitchen monitor: open orders per table, ingredient ordering for $20 (`Computer`); point a stretched-out hand at a button and click that hand's grab button
+  - [x] Delivery truck: drives in after an order and drops boxes of ingredients; touch a box with the hand to open it (`TruckDriving`, `TruckContents`, `Box`)
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
 - [ ] Phase 7 — improvements and bug fixes
   - [ ] "Follow me": lead a customer by hand (the original had the RPC but never moved the NPC)
@@ -44,7 +44,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
-`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister`, `NPC`, `SpawnNPC`, `GraphScript`, `TableGraph`, `TableNodes`, `Table`, `RotateToLookAtCamera`, `TimeOfDay`, `Rat`, `FloorTrigger`, `Flamable`, `FireAnimate`, `FollowGameObject`, `FireInputController` (see "Porting Unity scripts" below); the rest are still data only.
+`Grill`, `Oven`, `BurgerStacking`, `Plate`, `Sink`, `CashRegister`, `NPC`, `SpawnNPC`, `GraphScript`, `TableGraph`, `TableNodes`, `Table`, `RotateToLookAtCamera`, `TimeOfDay`, `Rat`, `FloorTrigger`, `Flamable`, `FireAnimate`, `FollowGameObject`, `FireInputController`, `Computer`, `TruckDriving`, `TruckContents`, `Box` (see "Porting Unity scripts" below); the rest are still data only.
 
 ## Playing
 
@@ -82,7 +82,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`.
 
 Watch rats round the fire-extinguisher counter with a fixed camera (windowed): `godot --path godot --script res://tools/watch_rats.gd -- <screenshot dir> [seconds]`.
 
@@ -91,6 +91,8 @@ Watch things burn on the grill and the extinguisher put them out (windowed): `go
 Watch the player spray the fire extinguisher, drop it and let go (windowed): `godot --path godot --script res://tools/watch_spray.gd -- <screenshot dir>`.
 
 Watch soap bubbles rise when things drop into the sink (windowed): `godot --path godot --script res://tools/watch_sink.gd -- <screenshot dir>`.
+
+Watch the kitchen monitor and a delivery truck arriving (windowed): `godot --path godot --script res://tools/watch_monitor.gd -- <screenshot dir>`.
 
 Watch a whole game day at 8x speed (windowed): `godot --path godot --script res://tools/fast_day.gd -- <screenshot dir>`.
 
