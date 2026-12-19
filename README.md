@@ -37,6 +37,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Delivery truck: drives in about 10 s after an order (6 s in the original) and drops boxes of ingredients; touch a box with the hand to open it: its loose walls fall open on hinges (`TruckDriving`, `TruckContents`, `Box`)
 - [ ] Phase 6 — improvements and bug fixes
   - [x] The player's arms can catch fire near flames; the flame sits on the hand, keeps burning when the arm is pulled in, and goes out in the sink or with the extinguisher (as the original arm prefab's `Flamable`)
+  - [x] NPCs and rats find their way on navigation meshes (one baked for NPC size, one for rat size) instead of the original hand-placed waypoints: shorter routes, no more cutting corners into walls; the original graphs are still used until the meshes are ready
 - [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
@@ -80,6 +81,8 @@ port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
 and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`.
+
+Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 
 Watch rats round the fire-extinguisher counter with a fixed camera (windowed): `godot --path godot --script res://tools/watch_rats.gd -- <screenshot dir> [seconds]`.
 

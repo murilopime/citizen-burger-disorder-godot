@@ -50,7 +50,7 @@ func _init() -> void:
 				continue
 			var nxt := "-"
 			if not r.path_to_follow.is_empty():
-				nxt = "%s%s" % [r.path_to_follow[0].name, r.path_to_follow[0].global_position.snapped(Vector3.ONE * 0.1)]
+				nxt = str(r.path_to_follow[0].snapped(Vector3.ONE * 0.1))
 			print("t=%3.0f %s pos=%s next=%s stuck=%d food=%s stolen=%s" % [t, r.body.name,
 				r.body.global_position.snapped(Vector3.ONE * 0.1), nxt, r._stuck_count,
 				r._target_food != null, r.stolen_food != null])

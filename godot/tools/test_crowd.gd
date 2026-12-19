@@ -45,7 +45,7 @@ func _init() -> void:
 				still[n] = still.get(n, 0) + 1
 				worst = maxi(worst, still[n])
 				if still[n] == STUCK_SAMPLES:
-					print("  stuck: %s at %s wants=%s path=%d ghost=%s next=%s" % [n.body.name, p.snapped(Vector3.ONE * 0.1), NPC.Wants.keys()[w], n.path_to_follow.size(), n._ghost_until >= 0.0, n.path_to_follow[0].global_position.snapped(Vector3.ONE * 0.1) if not n.path_to_follow.is_empty() else null])
+					print("  stuck: %s at %s wants=%s path=%d ghost=%s next=%s" % [n.body.name, p.snapped(Vector3.ONE * 0.1), NPC.Wants.keys()[w], n.path_to_follow.size(), n._ghost_until >= 0.0, n.path_to_follow[0].snapped(Vector3.ONE * 0.1) if not n.path_to_follow.is_empty() else null])
 			else:
 				still.erase(n)
 			last[n] = p

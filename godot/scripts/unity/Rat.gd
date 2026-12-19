@@ -1,7 +1,7 @@
 class_name Rat
 extends UnityComponent
-## Port of Rat.cs. A rat comes in from the RATSPAWN along the "!RatGraph"
-## waypoints towards food that was left on the kitchen floor (FloorTrigger),
+## Port of Rat.cs. A rat comes in from the RATSPAWN (routed on the rat
+## navigation mesh, see Nav, or the original "!RatGraph" waypoints) towards food that was left on the kitchen floor (FloorTrigger),
 ## grabs any floor food it can see within 10 units and runs off to an exit,
 ## where it disappears with it. Grabbing the rat, or the food it carries, makes
 ## it give up; a rat dropped in the sink drowns (Sink).
@@ -31,7 +31,8 @@ const IGNORE_FOOD_FOR := 15.0  ## seconds, after failing to reach a piece of foo
 const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
 
 var body: RigidBody3D
-var path_to_follow: Array[Node3D] = []
+var path_to_follow: Array[Vector3] = []  ## corners still to run through
+var _on_mesh := false  ## path_to_follow comes from the navigation mesh
 var exit_node: Node3D
 var target_location = null  ## Vector3 or null: where the food was dropped
 var stolen_food: Food
@@ -69,6 +70,7 @@ func _ready() -> void:
 	body.axis_lock_angular_z = true
 	_speed = randf_range(SPEED_MIN, SPEED_MAX)
 	_graph = GraphScript.named("!RatGraph")
+	Nav.map(Nav.Kind.RAT)  # made now, so it has synced by the first route
 	var root := get_tree().current_scene if get_tree().current_scene else get_tree().root
 	var avoid := root.find_child("!AvoidNodes", true, false)
 	if avoid:
@@ -117,6 +119,9 @@ func _physics_process(delta: float) -> void:
 	var food_in_sight := _can_see_food()
 	if target_location != null and flat_distance(body.global_position, target_location) < TARGET_REACHED and food_in_sight == null:
 		target_location = null
+	if not _on_mesh and not path_to_follow.is_empty() and Nav.available(Nav.Kind.RAT):
+		path_to_follow.clear()  # planned before the mesh was ready: plan again
+		_next_plan_time = _now
 	if path_to_follow.is_empty() and _now >= _next_plan_time:
 		_create_path(target_location if target_location != null else exit_node.global_position)
 
@@ -168,14 +173,14 @@ func _physics_process(delta: float) -> void:
 ## keeps going until it is right at the waypoint. Cutting the corner early is
 ## what pinned rats against the fire-extinguisher counter.
 func _waypoint_done() -> bool:
-	var d := flat_distance(path_to_follow[0].global_position, body.global_position)
+	var d := flat_distance(path_to_follow[0], body.global_position)
 	if d < NODE_REACHED_CLOSE:
 		return true
 	if d >= NODE_REACHED:
 		return false
 	var next: Vector3
 	if path_to_follow.size() > 1:
-		next = path_to_follow[1].global_position
+		next = path_to_follow[1]
 	elif target_location != null:
 		next = target_location
 	else:
@@ -200,7 +205,7 @@ func _can_run_to(to: Vector3) -> bool:
 
 func _goal() -> Vector3:
 	if not path_to_follow.is_empty():
-		return path_to_follow[0].global_position
+		return path_to_follow[0]
 	if target_location != null:
 		return target_location
 	return exit_node.global_position
@@ -326,10 +331,16 @@ func find_exit() -> void:
 
 func _create_path(target: Vector3) -> void:
 	var here := body.global_position
-	var start := _graph.closest_visible_node(here, here)
-	if start == -1:
-		start = _graph.closest_node(here)
-	path_to_follow = _graph.find_path(start, _graph.closest_node(target))
+	_on_mesh = Nav.available(Nav.Kind.RAT)
+	if _on_mesh:
+		path_to_follow = Nav.path(Nav.Kind.RAT, here, target)
+	else:
+		var start := _graph.closest_visible_node(here, here)
+		if start == -1:
+			start = _graph.closest_node(here)
+		path_to_follow.clear()
+		for n in _graph.find_path(start, _graph.closest_node(target)):
+			path_to_follow.append(n.global_position)
 	_next_plan_time = _now + REPLAN_EVERY
 	# Re-measure against the new waypoint, but keep the clock: planning again
 	# is not progress (resetting it here let rats re-plan for ever).
@@ -373,7 +384,9 @@ func _steer(target: Vector3) -> void:
 	if seek.length_squared() < 1e-4:
 		return
 	seek = seek.normalized()
-	var dir := seek + _avoid(pos)
+	# On a mesh route the posts are already kept clear of; their push would
+	# only shove the rat off the corner it has to go round.
+	var dir := seek if _on_mesh and not path_to_follow.is_empty() else seek + _avoid(pos)
 	dir.y = 0.0
 	if dir.length_squared() < 1e-6:
 		return

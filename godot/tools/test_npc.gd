@@ -113,7 +113,7 @@ func wait_until(cond: Callable, game_seconds: float, npc: NPC) -> bool:
 		report += dt
 		if report > 10.0 and is_instance_valid(npc):
 			report = 0.0
-			print("  t=%.0f wants=%s pos=%s path=%d" % [t, NPC.Wants.keys()[npc.currently_wants], npc.body.global_position.snapped(Vector3.ONE * 0.1), npc.path_to_follow.size()])
+			print("  t=%.0f wants=%s pos=%s path=%d next=%s vel=%s freeze=%s layer=%d" % [t, NPC.Wants.keys()[npc.currently_wants], npc.body.global_position.snapped(Vector3.ONE * 0.1), npc.path_to_follow.size(), npc.path_to_follow[0].snapped(Vector3.ONE * 0.1) if not npc.path_to_follow.is_empty() else null, npc.body.linear_velocity.snapped(Vector3.ONE * 0.1), npc.body.freeze, npc.body.collision_layer])
 	return cond.call()
 
 

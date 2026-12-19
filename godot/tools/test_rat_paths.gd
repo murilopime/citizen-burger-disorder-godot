@@ -36,7 +36,7 @@ func _init():
 				still[r] = still.get(r, 0) + 1
 				if still[r] == 3 and not reported.has(r):
 					reported[r] = true
-					var nxt = r.path_to_follow[0].name + str(r.path_to_follow[0].global_position.snapped(Vector3.ONE*0.1)) if not r.path_to_follow.is_empty() else "-"
+					var nxt = str(r.path_to_follow[0].snapped(Vector3.ONE*0.1)) if not r.path_to_follow.is_empty() else "-"
 					print("STUCK %s at %s target=%s path=%d next=%s stuckcount=%d def=%s" % [r.body.name, p.snapped(Vector3.ONE*0.1), str(targets[i].snapped(Vector3.ONE*0.1)), r.path_to_follow.size(), nxt, r._stuck_count, r.defeated])
 			else:
 				still[r] = 0

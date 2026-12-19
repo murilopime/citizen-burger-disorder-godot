@@ -34,6 +34,7 @@ static func forget_food(b: Node3D) -> void:
 
 
 func _ready() -> void:
+	Nav.map(Nav.Kind.RAT)  # made with the level, so it has synced by the first route
 	_area = trigger_area()
 	if _area == null:
 		set_physics_process(false)

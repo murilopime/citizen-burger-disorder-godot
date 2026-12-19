@@ -1,7 +1,8 @@
 class_name NPC
 extends UnityComponent
-## Port of NPC.cs: a customer (or a passer-by). It walks the waypoint graph
-## to the restaurant entrance, gathers a group, finds a free table, sits at
+## Port of NPC.cs: a customer (or a passer-by). It walks to the restaurant
+## entrance (routes come from the navigation mesh, see Nav; the original
+## waypoint graph is the fallback), gathers a group, finds a free table, sits at
 ## its seat and orders; once served (or after waiting too long) the group
 ## leaves through one of the exits and despawns.
 
@@ -9,6 +10,8 @@ enum Wants { TO_EXIT_SCENE, TO_ENTER, TO_FIND_SEAT, TO_GET_TO_SEAT, TO_GET_MENU,
 
 const NODE_REACHED := 10.0  ## waypoint reached (outside)
 const SEAT_NODE_REACHED := 3.0  ## waypoint reached on the way to the seat
+const CORNER_REACHED := 3.0  ## navigation mesh corner reached, if the way on is clear
+const CORNER_CLOSE := 0.75  ## navigation mesh corner reached, whatever
 const SEAT_REACHED := 1.0
 const MAX_WAITING := 6  ## customers queueing at the entrance at most
 const UNSAFE_DISTANCE := 7.0  ## keep this far from "!AvoidNodes"
@@ -64,7 +67,7 @@ var my_npc_group_leader: NPC
 var target_seat: TableNodes
 var inside := false
 var exit_node: Node3D
-var path_to_follow: Array[Node3D] = []
+var path_to_follow: Array[Vector3] = []  ## corners still to walk through
 var idle_time_min := 2.0
 var idle_time_rand := 0.0
 var idle_start_time := 0.0
@@ -76,6 +79,7 @@ var body: RigidBody3D
 var _graph: GraphScript
 var _avoid_nodes: Array[Node3D] = []
 var _bias := Vector3.ZERO  ## random offset from waypoints, so crowds spread out
+var _on_mesh := false  ## path_to_follow comes from the navigation mesh
 var walk_speed := BASE_SPEED  ## units/s; groups share one pace
 var _now := 0.0
 var _last_stuck_check := 0.0
@@ -110,6 +114,7 @@ func _ready() -> void:
 	body.axis_lock_angular_z = true
 	body.can_sleep = false  # forces alone do not wake a sleeping body
 	_graph = GraphScript.named("!NavigationGraph")
+	Nav.map(Nav.Kind.NPC)  # made now, so it has synced by the first route
 	var avoid := _world_root().find_child("!AvoidNodes", true, false)
 	if avoid:
 		for c in avoid.get_children():
@@ -190,13 +195,17 @@ func _physics_process(delta: float) -> void:
 func _walk_path(goal: Node3D, exiting: bool) -> void:
 	if goal == null:
 		return
+	# Planned on the waypoint graph while the mesh was still loading: plan
+	# again on the mesh.
+	if not _on_mesh and not path_to_follow.is_empty() and Nav.available(Nav.Kind.NPC):
+		path_to_follow.clear()
 	if path_to_follow.is_empty():
 		_create_path(goal.global_position)
 		if path_to_follow.is_empty():
 			_arrived(exiting)  # no route at all: give up on this leg
 		return
 	var pos := body.global_position
-	if flat_distance(path_to_follow[0].global_position + _bias, pos) < NODE_REACHED:
+	if _waypoint_reached(pos):
 		if exiting or npcs_waiting < MAX_WAITING:
 			path_to_follow.remove_at(0)
 		else:
@@ -215,13 +224,13 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 	if _now > _last_stuck_check + STUCK_CHECK_DELAY:
 		_last_stuck_check = _now
 		var mask := mask_without(SIGHT_LAYERS_IGNORED if exiting else PATHFIND_LAYERS_IGNORED)
-		var hit := linecast(body.get_world_3d(), pos, path_to_follow[0].global_position, mask)
+		var hit := linecast(body.get_world_3d(), pos, path_to_follow[0], mask)
 		if not hit.is_empty() and pos.distance_to(hit.position) < 3.0:
 			_new_bias(0.2)
 			_create_path(goal.global_position)
 			_times_stuck += 1
 			return
-	var to_go := flat_distance(path_to_follow[0].global_position + _bias, pos)
+	var to_go := flat_distance(_waypoint(), pos)
 	if to_go < _closest_to_waypoint - 0.5:
 		_closest_to_waypoint = to_go
 		_closest_to_waypoint_time = _now
@@ -241,7 +250,9 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 			else:
 				_create_path(goal.global_position)
 			return
-	_steer(path_to_follow[0].global_position + _bias, AVOID_NODES_WEIGHT)
+	# The mesh already keeps the route off posts and corners; the "!AvoidNodes"
+	# push would only shove the body off the corner it has to go round.
+	_steer(_waypoint(), 0.0 if _on_mesh else AVOID_NODES_WEIGHT)
 
 
 func _arrived(exiting: bool) -> void:
@@ -309,9 +320,7 @@ func _take_free_seat(seats: Array) -> bool:
 			_last_seat_progress = _now
 			_seat_stuck_count = 0
 			set_wants(Wants.TO_GET_TO_SEAT)
-			var start := _graph.closest_node(body.global_position)
-			var goal := _graph.closest_visible_node(_seat_at_body_height(seat), body.global_position, BODY_CLEARANCE)
-			path_to_follow = _graph.find_path(start, goal)
+			_create_seat_path()
 			npcs_waiting -= 1
 			return true
 	push_warning("%s: no free seat found" % body.name)
@@ -332,7 +341,9 @@ func _get_to_seat() -> void:
 		return
 	var pos := body.global_position
 	var seat := target_seat.seat_position()
-	if not path_to_follow.is_empty() and flat_distance(path_to_follow[0].global_position, pos) < SEAT_NODE_REACHED:
+	if not _on_mesh and not path_to_follow.is_empty() and Nav.available(Nav.Kind.NPC):
+		_create_seat_path()  # (planned before the mesh was ready)
+	if not path_to_follow.is_empty() and flat_distance(path_to_follow[0], pos) < SEAT_NODE_REACHED:
 		path_to_follow.remove_at(0)
 	var dist := flat_distance(seat, pos)
 	if dist < _closest_to_seat - 0.3:
@@ -365,15 +376,13 @@ func _get_to_seat() -> void:
 			return
 		else:
 			_seat_stuck_count = 0
-			var start := _graph.closest_visible_node(pos, pos)
-			var goal := _graph.closest_visible_node(_seat_at_body_height(target_seat), pos, BODY_CLEARANCE)
-			path_to_follow = _graph.find_path(start, goal)
+			_create_seat_path()
 	# Walk straight to the seat only if the whole body fits the way there (a
 	# thin ray slips past table corners the body then gets caught on).
 	var blocked := not GraphScript.body_clear(body.get_world_3d(), pos, Vector3(seat.x, pos.y, seat.z),
 			BODY_CLEARANCE, mask_without(SIGHT_LAYERS_IGNORED), GraphScript.SEAT_MARGIN)
 	if blocked and not path_to_follow.is_empty():
-		_steer(path_to_follow[0].global_position, AVOID_NODES_WEIGHT, 0.8)
+		_steer(path_to_follow[0], 0.0 if _on_mesh else AVOID_NODES_WEIGHT, 0.8)
 		return
 	var avoid := AVOID_NODES_WEIGHT * (0.2 if dist < 6.0 else 1.0)
 	# Slow down on the last few units so they do not overshoot the chair.
@@ -469,12 +478,67 @@ func find_exit(exclude_nearest: bool) -> void:
 	exit_node = exits[randi() % exits.size()]
 
 
+## Plans the route to `target` on the navigation mesh, or on the original
+## waypoint graph when there is no mesh.
 func _create_path(target: Vector3) -> void:
+	_on_mesh = Nav.available(Nav.Kind.NPC)
+	if _on_mesh:
+		path_to_follow = Nav.path(Nav.Kind.NPC, body.global_position, target)
+		return
 	var start := _graph.closest_visible_node(body.global_position, body.global_position)
 	var goal := _graph.closest_node(target, start)
 	if start == -1:
 		start = _graph.closest_node(body.global_position)
-	path_to_follow = _graph.find_path(start, goal)
+	path_to_follow = _graph_positions(_graph.find_path(start, goal))
+
+
+## Route to the target seat: up to the floor next to it (the last bit, round
+## the table, is walked straight in _get_to_seat).
+func _create_seat_path() -> void:
+	var seat := _seat_at_body_height(target_seat)
+	_on_mesh = Nav.available(Nav.Kind.NPC)
+	if _on_mesh:
+		path_to_follow = Nav.path(Nav.Kind.NPC, body.global_position, seat)
+		return
+	var pos := body.global_position
+	var start := _graph.closest_visible_node(pos, pos)
+	if start == -1:
+		start = _graph.closest_node(pos)
+	var goal := _graph.closest_visible_node(seat, pos, BODY_CLEARANCE)
+	path_to_follow = _graph_positions(_graph.find_path(start, goal))
+
+
+static func _graph_positions(nodes: Array[Node3D]) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for n in nodes:
+		result.append(n.global_position)
+	return result
+
+
+## The point to walk to now. Graph waypoints (and the end of a mesh route)
+## get the random offset, so crowds spread out; mesh corners do not, as they
+## hug walls and an offset would push the body into the wall.
+func _waypoint() -> Vector3:
+	if _on_mesh and path_to_follow.size() > 1:
+		return path_to_follow[0]
+	return path_to_follow[0] + _bias
+
+
+## Graph waypoints count as reached from far (as in the original). A mesh
+## corner only once the body is right at it, or close to it with a clear way
+## (for the whole body) straight on to the next point: turning early is what
+## drove bodies into the wall round the corner.
+func _waypoint_reached(pos: Vector3) -> bool:
+	var d := flat_distance(_waypoint(), pos)
+	if not _on_mesh or path_to_follow.size() == 1:
+		return d < NODE_REACHED
+	if d < CORNER_CLOSE:
+		return true
+	if d >= CORNER_REACHED:
+		return false
+	var next := path_to_follow[1] + (_bias if path_to_follow.size() == 2 else Vector3.ZERO)
+	return GraphScript.body_clear(body.get_world_3d(), pos, Vector3(next.x, pos.y, next.z),
+			BODY_CLEARANCE, mask_without(SIGHT_LAYERS_IGNORED))
 
 
 func _new_bias(radius: float) -> void:

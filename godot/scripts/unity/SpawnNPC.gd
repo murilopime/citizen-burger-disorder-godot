@@ -34,6 +34,7 @@ static func reset() -> void:
 
 func _ready() -> void:
 	_scene = load(NPC_SCENE)
+	Nav.map(Nav.Kind.NPC)  # made with the level, so it has synced by the first route
 
 
 func _physics_process(delta: float) -> void:
