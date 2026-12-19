@@ -152,6 +152,7 @@ func _make_smoke() -> CPUParticles3D:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo = true
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true  # otherwise the scale settings are lost
 	quad.material = mat
 	p.mesh = quad
 	return p

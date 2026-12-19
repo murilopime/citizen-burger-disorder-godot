@@ -120,8 +120,8 @@ func _make_spray(color: Color, size: float, speed: float, amount: int, spread: f
 	p.initial_velocity_min = speed * 0.7
 	p.initial_velocity_max = speed
 	p.gravity = Vector3(0, -6, 0)
-	p.scale_amount_min = 0.5
-	p.scale_amount_max = 1.3
+	p.scale_amount_min = 0.8
+	p.scale_amount_max = 1.4
 	# Grow a little as the spray spreads, then shrink away at the end.
 	var curve := Curve.new()
 	curve.add_point(Vector2(0.0, 0.5))
@@ -136,6 +136,7 @@ func _make_spray(color: Color, size: float, speed: float, amount: int, spread: f
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true  # the colours above are picked in sRGB
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true  # otherwise the scale settings are lost
 	quad.material = mat
 	p.mesh = quad
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
