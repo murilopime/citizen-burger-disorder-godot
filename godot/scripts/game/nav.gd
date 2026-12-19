@@ -24,9 +24,6 @@ const MAX_CLIMB := {Kind.NPC: 0.75, Kind.RAT: 0.5}
 ## restaurant front walls and windows (17, 18), which NPC and rat bodies do
 ## not collide with in the original: only the waypoints kept them out.
 const BLOCKING_MASK := 0xFFFFFFFF & ~((1 << 8) | (1 << 12) | (1 << 13))
-## The front walls and windows (see BLOCKING_MASK): walking NPCs and rats
-## collide with them here, so a push from the crowd cannot squeeze one through.
-const WALL_LAYERS := (1 << 17) | (1 << 18)
 ## The part of the city NPCs and rats use (the waypoint graphs span about
 ## x -185..192, z -192..42); the rest of the scenery is left out of the bake.
 const PLAY_AREA := AABB(Vector3(-200.0, -20.0, -205.0), Vector3(400.0, 60.0, 260.0))

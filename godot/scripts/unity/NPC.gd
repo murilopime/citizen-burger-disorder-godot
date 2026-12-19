@@ -113,7 +113,9 @@ func _ready() -> void:
 	body.axis_lock_angular_x = true
 	body.axis_lock_angular_z = true
 	body.can_sleep = false  # forces alone do not wake a sleeping body
-	body.collision_mask |= Nav.WALL_LAYERS  # not through the front walls and windows
+	# Contacts are read to slide along walls (_slide_along_walls).
+	body.contact_monitor = true
+	body.max_contacts_reported = 6
 	_graph = GraphScript.named("!NavigationGraph")
 	Nav.map(Nav.Kind.NPC)  # made now, so it has synced by the first route
 	var avoid := _world_root().find_child("!AvoidNodes", true, false)
@@ -613,10 +615,33 @@ func _set_ghost(on: bool) -> void:
 		_ghost_until = -1.0
 
 
+## Pushes the body towards the velocity `wanted`. Against a wall (or a
+## table) the part of `wanted` going into it is dropped, so the body slides
+## along instead of pressing into a corner and sticking there by friction.
 func _drive(wanted: Vector3) -> void:
+	wanted = _slide_along_walls(wanted)
 	var v := body.linear_velocity
 	var dv := wanted - Vector3(v.x, 0.0, v.z)
 	body.apply_central_force(dv * STEER_GAIN * body.mass)
+
+
+func _slide_along_walls(wanted: Vector3) -> Vector3:
+	var state := PhysicsServer3D.body_get_direct_state(body.get_rid())
+	if state == null:
+		return wanted
+	var speed := wanted.length()
+	for i in state.get_contact_count():
+		var n := state.get_contact_local_normal(i)  # points away from what is touched
+		n.y = 0.0
+		if n.length_squared() < 0.25:
+			continue  # the floor
+		n = n.normalized()
+		var into := wanted.dot(n)
+		if into < 0.0:
+			wanted -= n * into
+	if wanted.length_squared() > 1e-6:
+		wanted = wanted.normalized() * speed
+	return wanted
 
 
 func _brake() -> void:

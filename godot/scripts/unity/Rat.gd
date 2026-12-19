@@ -66,7 +66,6 @@ func _ready() -> void:
 		return
 	body.set_meta("rat", self)
 	body.can_sleep = false
-	body.collision_mask |= Nav.WALL_LAYERS  # not through the front walls and windows
 	body.axis_lock_angular_x = true
 	body.axis_lock_angular_z = true
 	_speed = randf_range(SPEED_MIN, SPEED_MAX)
