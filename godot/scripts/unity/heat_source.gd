@@ -5,6 +5,11 @@ extends UnityComponent
 
 var speed_modifier := 1.0
 var sound_field := ""
+## The original played the whole clip even after the food was taken off.
+## Here the sound fades out slowly once the food that started it leaves.
+var fade_on_exit := true
+var fade_time := 2.5
+var _playing := {}  ## food body -> its AudioStreamPlayer3D
 var _area: Area3D
 var _sound: AudioStream
 
@@ -19,6 +24,7 @@ func _ready() -> void:
 	if path.begins_with("res://"):
 		_sound = load(path)
 	_area.body_entered.connect(_on_body_entered)
+	_area.body_exited.connect(_on_body_exited)
 
 
 func _physics_process(delta: float) -> void:
@@ -30,13 +36,39 @@ func _physics_process(delta: float) -> void:
 
 func _on_body_entered(b: Node3D) -> void:
 	if _sound and Food.of(b):
-		_play_at(b.global_position)
+		var p := _play_at(b.global_position)
+		if fade_on_exit:
+			if _playing.has(b):
+				_fade_out(_playing[b])
+			_playing[b] = p
+			p.finished.connect(_forget_sound.bind(b, p))
 
 
-func _play_at(pos: Vector3) -> void:
+func _forget_sound(b: Node3D, p: AudioStreamPlayer3D) -> void:
+	if _playing.get(b) == p:
+		_playing.erase(b)
+
+
+func _on_body_exited(b: Node3D) -> void:
+	if _playing.has(b):
+		_fade_out(_playing[b])
+		_playing.erase(b)
+
+
+func _play_at(pos: Vector3) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = _sound
 	spawn_in_world(p)
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
 	p.play()
+	return p
+
+
+## Lowers the volume little by little, then stops the sound.
+func _fade_out(p: AudioStreamPlayer3D) -> void:
+	if not is_instance_valid(p) or not p.playing:
+		return
+	var tw := p.create_tween()
+	tw.tween_property(p, "volume_db", -60.0, fade_time)  # even steps in dB sound even to the ear
+	tw.tween_callback(p.queue_free)

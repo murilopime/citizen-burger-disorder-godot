@@ -26,6 +26,14 @@ var pitch := 0.0  ## degrees, positive = looking up
 
 
 func _ready() -> void:
+	# FirstPersonControl.Start mirrors the skin (texture scale -1, offset 1).
+	var body_mesh := $Body as MeshInstance3D
+	var skin := body_mesh.get_surface_override_material(0)
+	if skin is StandardMaterial3D:
+		skin = skin.duplicate()
+		skin.uv1_scale = Vector3(-1, 1, 1)
+		skin.uv1_offset = Vector3(1, 0, 0)
+		body_mesh.set_surface_override_material(0, skin)
 	camera.current = true
 	camera.fov = base_fov
 	for arm in [left_arm, right_arm]:
