@@ -34,7 +34,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [x] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
   - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music, with its camera fly-through (`MovementAnimation`); pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20 and look inversion, saved in `user://settings.cfg`
   - [x] Kitchen monitor: open orders per table, ingredient ordering for $20 (`Computer`); point a stretched-out hand at a button and click that hand's grab button
-  - [x] Delivery truck: drives in after an order and drops boxes of ingredients; touch a box with the hand to open it: its walls fall open (`TruckDriving`, `TruckContents`, `Box`)
+  - [x] Delivery truck: drives in about 10 s after an order (6 s in the original) and drops boxes of ingredients; touch a box with the hand to open it: its loose walls fall open on hinges (`TruckDriving`, `TruckContents`, `Box`)
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
 - [ ] Phase 7 — improvements and bug fixes
   - [ ] "Follow me": lead a customer by hand (the original had the RPC but never moved the NPC)

@@ -3,13 +3,16 @@ extends UnityComponent
 ## Port of TruckDriving.cs: the delivery truck ordered on the kitchen monitor.
 ##
 ## It drives along the "TruckGoal" markers (sorted by distance from where it
-## starts), 1.75 s per leg. At "!TruckGoalSTOP" it bounces to a halt, drops
-## 4-8 boxes of the ordered supplier into its bed and waits 30 s; then it
-## clears the boxes nobody took and drives on, 4 s per leg, until
-## "!TruckGoalEND", where it disappears.
+## starts). The original took 1.75 s per leg and arrived in about 6 s; here
+## the legs up to the stop are stretched so it arrives in ARRIVE_TIME.
+## At "!TruckGoalSTOP" it bounces to a halt, drops 4-8 boxes of the ordered
+## supplier into its bed and waits 30 s; then it clears the boxes nobody
+## took and drives on, 4 s per leg, until "!TruckGoalEND", where it
+## disappears.
 
 const BOX := "res://assets/Resources/prefabs/misc/box.tscn"
 const WAIT_TIME := 30.0
+const ARRIVE_TIME := 10.0  ## seconds from the order to the stop
 
 static var trucks: Array[TruckDriving] = []
 
@@ -55,6 +58,12 @@ func _start() -> void:
 		set_physics_process(false)
 		return
 	_current_goal = truck_goals[_current_index]
+	var legs := 0
+	for g in truck_goals:
+		legs += 1
+		if g.name.contains("STOP"):
+			break
+	travel_time_between_nodes = ARRIVE_TIME / maxi(legs, 1)
 
 
 func _physics_process(delta: float) -> void:

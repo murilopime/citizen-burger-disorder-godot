@@ -9,7 +9,6 @@ extends UnityComponent
 enum Contents { PATT_MC_RAT, SEEDY_CEDRIC, GREEN_GRACE }
 
 const BOX_MATERIAL := "res://assets/Material/box.tres"
-const OPEN_TIME := 0.45  ## seconds for the walls to fall open
 const WALL := 2.0  ## the box is 2 x 2 x 2
 const THICK := 0.08
 const FOOD := "res://assets/Resources/prefabs/food/%s.tscn"
@@ -93,68 +92,77 @@ func open_box() -> void:
 
 
 ## The opened box. The original "BoxOpened" was a skinned cardboard box whose
-## walls hung on hinge joints and flopped open; neither skinning nor joints
-## came through the converter, so this builds an open box whose four walls
-## fall outward and lie flat around the bottom. It can be picked up.
+## walls hung on hinge joints and flopped about; neither skinning nor joints
+## came through the converter, so it is rebuilt here the same way: a bottom
+## you can pick up, and four loose walls on hinges along its edges that fall
+## open and swing when the box is moved.
 static func make_opened_box(like: RigidBody3D) -> RigidBody3D:
-	var mat := load(BOX_MATERIAL) as Material
 	var box := RigidBody3D.new()
 	box.name = "boxopened"
 	box.add_to_group("Physics")
 	box.mass = 1.0
 	box.collision_layer = like.collision_layer
 	box.collision_mask = like.collision_mask
-	_add_panel(box, mat, Transform3D(Basis(), Vector3(0, -WALL / 2 + THICK / 2, 0)), Vector3(WALL, THICK, WALL))
-	var walls: Array = []
-	# Each wall hinges on a bottom edge; it starts upright and turns outward.
-	for side in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
-		var edge: Vector3 = side * (WALL / 2) + Vector3(0, -WALL / 2, 0)
-		var axis: Vector3 = Vector3.UP.cross(side).normalized()
-		var parts := _add_panel(box, mat, Transform3D(), Vector3(WALL, WALL, THICK) if side.z != 0 else Vector3(THICK, WALL, WALL))
-		walls.append({"edge": edge, "axis": axis, "side": side, "parts": parts})
-	box.set_meta("walls", walls)
-	_place_walls(box, 0.0)
+	_add_panel(box, load(BOX_MATERIAL), Transform3D(Basis(), Vector3(0, -WALL / 2 + THICK / 2, 0)),
+		Vector3(WALL, THICK, WALL))
 	return box
 
 
-## Lets the walls fall open, with a little bounce; call once the box is in
-## the scene.
+## Adds the walls, upright, and lets them fall open; call once the bottom is
+## in the scene where it belongs.
 static func start_opening(box: RigidBody3D) -> void:
-	var tw := box.create_tween()
-	tw.tween_method(func(a: float): _place_walls(box, a), 0.0, 1.0, OPEN_TIME) \
-		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	var mat := load(BOX_MATERIAL) as Material
+	var walls: Array[RigidBody3D] = []
+	var width := WALL - 2.0 * THICK  # walls fit between each other's ends
+	for side in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var wall := RigidBody3D.new()
+		wall.name = "Wall"
+		wall.mass = 0.15
+		wall.top_level = true  # moves on its own, held only by its hinge
+		wall.collision_layer = box.collision_layer
+		wall.collision_mask = box.collision_mask
+		var size := Vector3(width, WALL, THICK) if side.z != 0 else Vector3(THICK, WALL, width)
+		_add_panel(wall, mat, Transform3D(), size)
+		box.add_child(wall)
+		var local_centre: Vector3 = side * (WALL / 2 - THICK / 2)
+		wall.global_transform = box.global_transform * Transform3D(Basis(), local_centre)
+		# The hinge runs along the bottom edge; its Z axis is the hinge axis,
+		# and turning the wall outward is a positive angle about it.
+		var axis: Vector3 = Vector3.UP.cross(side).normalized()
+		var hinge := HingeJoint3D.new()
+		var edge: Vector3 = side * (WALL / 2) + Vector3(0, -WALL / 2, 0)
+		var z := axis
+		var y := Vector3.UP
+		hinge.transform = Transform3D(Basis(z.cross(y), y, z), edge)
+		box.add_child(hinge)
+		hinge.node_a = hinge.get_path_to(box)
+		hinge.node_b = hinge.get_path_to(wall)
+		hinge.set_flag(HingeJoint3D.FLAG_USE_LIMIT, true)
+		hinge.set_param(HingeJoint3D.PARAM_LIMIT_LOWER, deg_to_rad(-5.0))
+		hinge.set_param(HingeJoint3D.PARAM_LIMIT_UPPER, deg_to_rad(100.0))
+		walls.append(wall)
+		# A little push outward so it falls open instead of standing.
+		wall.apply_impulse(box.global_basis * side * 0.25, box.global_basis * Vector3(0, WALL / 2, 0))
+	for a in walls:
+		for b in walls:
+			if a != b:
+				a.add_collision_exception_with(b)
 
 
-static func _add_panel(box: RigidBody3D, mat: Material, xf: Transform3D, size: Vector3) -> Array:
+static func _add_panel(body: RigidBody3D, mat: Material, xf: Transform3D, size: Vector3) -> void:
 	var mesh := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
 	mesh.mesh = bm
 	mesh.material_override = mat
 	mesh.transform = xf
-	box.add_child(mesh)
+	body.add_child(mesh)
 	var shape := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = size
 	shape.shape = bs
 	shape.transform = xf
-	box.add_child(shape)
-	return [mesh, shape]
-
-
-## amount 0 = walls upright (closed sides), 1 = lying flat outward.
-static func _place_walls(box: RigidBody3D, amount: float) -> void:
-	if not is_instance_valid(box):
-		return
-	for w in box.get_meta("walls", []):
-		var edge: Vector3 = w["edge"]
-		var side: Vector3 = w["side"]
-		var rot := Basis(w["axis"], deg_to_rad(90.0) * amount)
-		# Upright, the wall's centre sits half a wall above its edge, just inside.
-		var centre_from_edge := Vector3(0, WALL / 2, 0) - side * (THICK / 2)
-		var xf := Transform3D(rot, edge + rot * centre_from_edge)
-		for part in w["parts"]:
-			part.transform = xf
+	body.add_child(shape)
 
 
 func _spawn(food: String, count: int) -> void:
