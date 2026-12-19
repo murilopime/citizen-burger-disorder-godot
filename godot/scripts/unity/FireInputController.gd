@@ -26,8 +26,9 @@ func _ready() -> void:
 	_nozzle = (scaled.get_node_or_null("WaterEmitter") if scaled else null) as Node3D
 	if _nozzle == null:
 		_nozzle = body
-	_water = _make_spray(Color(0.85, 0.92, 1.0, 0.7), 0.25, 14.0, 60)
-	_foam = _make_spray(Color(1, 1, 1, 0.9), 0.4, 9.0, 30)
+	# Solid squares: big blue water blobs with smaller white foam bits.
+	_water = _make_spray(Color(0.0, 0.57, 0.88), 0.7, 11.0, 24, 14.0)
+	_foam = _make_spray(Color(0.92, 0.93, 0.95), 0.3, 9.0, 20, 22.0)
 	body.add_child.call_deferred(_water)
 	body.add_child.call_deferred(_foam)
 
@@ -96,30 +97,34 @@ func _update_particles() -> void:
 			p.global_transform = Transform3D(Basis.looking_at(spray_direction(), Vector3.UP), spray_origin())
 
 
-func _make_spray(color: Color, size: float, speed: float, amount: int) -> CPUParticles3D:
+func _make_spray(color: Color, size: float, speed: float, amount: int, spread: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.top_level = true
 	p.emitting = false
 	p.amount = amount
-	p.lifetime = 0.6
+	p.lifetime = 0.7
 	p.direction = Vector3(0, 0, -1)
-	p.spread = 8.0
-	p.initial_velocity_min = speed * 0.8
+	p.spread = spread
+	p.initial_velocity_min = speed * 0.7
 	p.initial_velocity_max = speed
 	p.gravity = Vector3(0, -6, 0)
-	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.2
-	var grad := Gradient.new()
-	grad.set_color(0, color)
-	grad.set_color(1, Color(color, 0.0))
-	p.color_ramp = grad
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.3
+	# Grow a little as the spray spreads, then shrink away at the end.
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 0.5))
+	curve.add_point(Vector2(0.6, 1.0))
+	curve.add_point(Vector2(1.0, 0.0))
+	p.scale_amount_curve = curve
+	p.color = color
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size, size)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true  # the colours above are picked in sRGB
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	quad.material = mat
 	p.mesh = quad
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
