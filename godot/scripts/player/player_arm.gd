@@ -37,6 +37,9 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 		visible = false
 
 	if not visible:
+		# The arm stays with the player while pulled in (Unity only hid it),
+		# so a burning arm keeps burning at the player's side.
+		global_transform = Transform3D(player.aim_basis(), _rest_position(1.0))
 		return
 	if Input.is_action_pressed(grab_action):
 		if held:

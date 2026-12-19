@@ -67,6 +67,7 @@ func _ready() -> void:
 		_smoke = _make_smoke()
 		_go.add_child.call_deferred(_smoke)
 	_go.body_entered.connect(_on_body_entered)
+	_go.area_entered.connect(_on_area_entered)
 
 
 func _exit_tree() -> void:
@@ -99,6 +100,11 @@ func _on_body_entered(b: Node3D) -> void:
 	var f := Flamable.of(b)
 	if f and not f.is_on_fire:
 		f.current_burn_health -= TOUCH_DAMAGE
+
+
+## The player's arms have no physics body, only a "FireCatcher" area.
+func _on_area_entered(a: Area3D) -> void:
+	_on_body_entered(a.get_parent() as Node3D)
 
 
 ## Water hit the flame (FireAnimate.OnParticleCollision with WaterEmitter).

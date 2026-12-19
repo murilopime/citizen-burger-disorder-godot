@@ -35,12 +35,11 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music, with its camera fly-through (`MovementAnimation`); pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20 and look inversion, saved in `user://settings.cfg`
   - [x] Kitchen monitor: open orders per table, ingredient ordering for $20 (`Computer`); point a stretched-out hand at a button and click that hand's grab button
   - [x] Delivery truck: drives in about 10 s after an order (6 s in the original) and drops boxes of ingredients; touch a box with the hand to open it: its loose walls fall open on hinges (`TruckDriving`, `TruckContents`, `Box`)
-- [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
-- [ ] Phase 7 — improvements and bug fixes
-  - [ ] "Follow me": lead a customer by hand (the original had the RPC but never moved the NPC)
-  - [ ] The player's arms can catch fire (the original arm prefab is `Flamable`; the port uses its own arms)
+- [ ] Phase 6 — improvements and bug fixes
+  - [x] The player's arms can catch fire near flames; the flame sits on the hand, keeps burning when the arm is pulled in, and goes out in the sink or with the extinguisher (as the original arm prefab's `Flamable`)
   - [ ] Drawing: notepad, whiteboard, paper and pencil; tear off pages, the sink washes them blank (`DrawTexture`, `ObjectUsable`). The original had the code and prefabs but never put them in the game
   - [ ] Optional: the order speech bubble shrinks when you are close (`ShrinkWhenClose`, switched off in the original)
+- [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
@@ -82,7 +81,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`.
 
 Watch rats round the fire-extinguisher counter with a fixed camera (windowed): `godot --path godot --script res://tools/watch_rats.gd -- <screenshot dir> [seconds]`.
 

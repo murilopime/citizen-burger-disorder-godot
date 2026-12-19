@@ -20,6 +20,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(BUBBLES):
 		_bubbles = load(BUBBLES)
 	_area.body_entered.connect(_on_body_entered)
+	_area.area_entered.connect(_on_area_entered)
 
 
 func _physics_process(delta: float) -> void:
@@ -49,6 +50,14 @@ func _on_body_entered(b: Node3D) -> void:
 		rat.drown()
 	# Burning objects are put out.
 	var flamable := Flamable.of(b)
+	if flamable and flamable.is_on_fire:
+		flamable.fire_burn_out()
+
+
+
+## A burning arm dipped in the water ("FireCatcher" area of a player arm).
+func _on_area_entered(a: Area3D) -> void:
+	var flamable := Flamable.of(a.get_parent())
 	if flamable and flamable.is_on_fire:
 		flamable.fire_burn_out()
 
