@@ -38,6 +38,9 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [ ] Phase 6 — multiplayer (Unity legacy networking → Godot high-level multiplayer, direct IP)
 - [ ] Phase 7 — improvements and bug fixes
   - [ ] "Follow me": lead a customer by hand (the original had the RPC but never moved the NPC)
+  - [ ] The player's arms can catch fire (the original arm prefab is `Flamable`; the port uses its own arms)
+  - [ ] Drawing: notepad, whiteboard, paper and pencil; tear off pages, the sink washes them blank (`DrawTexture`, `ObjectUsable`). The original had the code and prefabs but never put them in the game
+  - [ ] Optional: the order speech bubble shrinks when you are close (`ShrinkWhenClose`, switched off in the original)
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
