@@ -113,6 +113,7 @@ func _ready() -> void:
 	body.axis_lock_angular_x = true
 	body.axis_lock_angular_z = true
 	body.can_sleep = false  # forces alone do not wake a sleeping body
+	body.collision_mask |= Nav.WALL_LAYERS  # not through the front walls and windows
 	_graph = GraphScript.named("!NavigationGraph")
 	Nav.map(Nav.Kind.NPC)  # made now, so it has synced by the first route
 	var avoid := _world_root().find_child("!AvoidNodes", true, false)
