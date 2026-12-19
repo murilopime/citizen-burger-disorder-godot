@@ -8,7 +8,7 @@ var sound_field := ""
 ## The original played the whole clip even after the food was taken off.
 ## Here the sound fades out slowly once the food that started it leaves.
 var fade_on_exit := true
-var fade_time := 2.5
+var fade_time := 4.0
 var _playing := {}  ## food body -> its AudioStreamPlayer3D
 var _area: Area3D
 var _sound: AudioStream
@@ -70,5 +70,7 @@ func _fade_out(p: AudioStreamPlayer3D) -> void:
 	if not is_instance_valid(p) or not p.playing:
 		return
 	var tw := p.create_tween()
-	tw.tween_property(p, "volume_db", -60.0, fade_time)  # even steps in dB sound even to the ear
+	# Lowering the loudness (not the dB) evenly: it drops slowly at first and
+	# only goes quiet near the end.
+	tw.tween_property(p, "volume_linear", 0.0, fade_time).from(p.volume_linear)
 	tw.tween_callback(p.queue_free)
