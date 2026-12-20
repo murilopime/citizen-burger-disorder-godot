@@ -146,3 +146,13 @@ static func closest_point(kind: Kind, p: Vector3) -> Vector3:
 		return p
 	var lift: Vector3 = Vector3.UP * float(FEET[kind])
 	return NavigationServer3D.map_get_closest_point(m, p - lift) + lift
+
+
+## Length of the route path() would give from `from` to `to`.
+static func path_length(kind: Kind, from: Vector3, to: Vector3) -> float:
+	var length := 0.0
+	var last := closest_point(kind, from)
+	for p in path(kind, from, to):
+		length += last.distance_to(p)
+		last = p
+	return length

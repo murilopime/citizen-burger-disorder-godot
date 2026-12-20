@@ -12,6 +12,14 @@ const NODE_REACHED := 10.0  ## waypoint reached (outside)
 const SEAT_NODE_REACHED := 3.0  ## waypoint reached on the way to the seat
 const CORNER_REACHED := 3.0  ## navigation mesh corner reached, if the way on is clear
 const CORNER_CLOSE := 0.75  ## navigation mesh corner reached, whatever
+## Passers-by go down the street in front of the restaurant (as the original
+## waypoints led them), through a random point of it, unless that makes the
+## walk more than STREET_DETOUR times longer. The street, from the original
+## "!NavigationGraph" nodes there: x -60..60, z -80..-70.
+const STREET_MIN := Vector2(-60.0, -80.0)
+const STREET_MAX := Vector2(60.0, -70.0)
+const STREET_DETOUR := 1.5
+const STREET_REACHED := 6.0
 const SEAT_REACHED := 1.0
 const MAX_WAITING := 6  ## customers queueing at the entrance at most
 const UNSAFE_DISTANCE := 7.0  ## keep this far from "!AvoidNodes"
@@ -80,6 +88,8 @@ var _graph: GraphScript
 var _avoid_nodes: Array[Node3D] = []
 var _bias := Vector3.ZERO  ## random offset from waypoints, so crowds spread out
 var _on_mesh := false  ## path_to_follow comes from the navigation mesh
+var _street_via = null  ## Vector3: the point of the front street still to pass
+var _street_planned := false
 var walk_speed := BASE_SPEED  ## units/s; groups share one pace
 var _now := 0.0
 var _last_stuck_check := 0.0
@@ -208,6 +218,8 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 			_arrived(exiting)  # no route at all: give up on this leg
 		return
 	var pos := body.global_position
+	if _street_via != null and flat_distance(_street_via, pos) < STREET_REACHED:
+		_street_via = null  # passed the restaurant: plans from here go straight on
 	if _waypoint_reached(pos):
 		if exiting or npcs_waiting < MAX_WAITING:
 			path_to_follow.remove_at(0)
@@ -486,7 +498,15 @@ func find_exit(exclude_nearest: bool) -> void:
 func _create_path(target: Vector3) -> void:
 	_on_mesh = Nav.available(Nav.Kind.NPC)
 	if _on_mesh:
-		path_to_follow = Nav.path(Nav.Kind.NPC, body.global_position, target)
+		var pos := body.global_position
+		if currently_wants == Wants.TO_EXIT_SCENE and not inside and not _street_planned:
+			_street_planned = true
+			_street_via = _pick_street_point(target)
+		if _street_via != null:
+			path_to_follow = Nav.path(Nav.Kind.NPC, pos, _street_via)
+			path_to_follow.append_array(Nav.path(Nav.Kind.NPC, _street_via, target))
+			return
+		path_to_follow = Nav.path(Nav.Kind.NPC, pos, target)
 		return
 	var start := _graph.closest_visible_node(body.global_position, body.global_position)
 	var goal := _graph.closest_node(target, start)
@@ -661,3 +681,17 @@ func _face(dir: Vector3) -> void:
 func _seat_at_body_height(seat: TableNodes) -> Vector3:
 	var p := seat.seat_position()
 	return Vector3(p.x, body.global_position.y, p.z)
+
+
+## A random point of the street in front of the restaurant to walk through on
+## the way to `target`, or null when every one tried is too long a detour.
+func _pick_street_point(target: Vector3) -> Variant:
+	var pos := body.global_position
+	var direct := Nav.path_length(Nav.Kind.NPC, pos, target)
+	for i in 4:
+		var p := Vector3(randf_range(STREET_MIN.x, STREET_MAX.x), pos.y, randf_range(STREET_MIN.y, STREET_MAX.y))
+		p = Nav.closest_point(Nav.Kind.NPC, p)
+		var via := Nav.path_length(Nav.Kind.NPC, pos, p) + Nav.path_length(Nav.Kind.NPC, p, target)
+		if via <= direct * STREET_DETOUR:
+			return p
+	return null
