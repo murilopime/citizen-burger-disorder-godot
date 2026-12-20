@@ -3,6 +3,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="1_r"]
 [ext_resource type="Material" path="res://assets/Material/greyDark.tres" id="2_r"]
 [ext_resource type="Script" path="res://scripts/unity/Computer.gd" id="3_r"]
+[ext_resource type="Script" path="res://scripts/unity/ObjectUsable.gd" id="4_r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2.66667, 1.5, 0.2)
@@ -31,6 +32,7 @@ script = ExtResource("3_r")
 metadata/unity_fields = {"portable": 0, "mPat": null, "mCedric": null, "mGrace": null, "truckPrefab": null, "cashRegister": null}
 
 [node name="ObjectUsable" type="Node" parent="_Scaled"]
+script = ExtResource("4_r")
 metadata/unity_fields = {"createdInScene": 0, "netObject": null, "armHoldingObject": null, "playerHolding": null, "lastPlayerHolding": null, "beingHeld": 0, "beingUsed": 0, "heldPositionOffset": Vector3(0, 0.5, 0.5), "heldRotateXOffset": -5, "control": null, "pencilPrefab": "unity:!pencil.prefab", "usingRightHandObject": 0, "usingLeftHandObject": 0, "holdingRightHandObject": 0, "holdingLeftHandObject": 0}
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

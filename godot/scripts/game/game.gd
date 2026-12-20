@@ -20,7 +20,21 @@ func _ready() -> void:
 	else:
 		push_warning("Level has no 'Spawn' node; spawning player at the origin")
 	start_npc_spawners(level)
+	place_notepad(level)
 	add_child(PauseMenu.new())
+
+
+## The original had the notepad but never put it in the level: it lies on
+## the long kitchen counter, page up, between the grill and the plates.
+const NOTEPAD_SCENE := "res://assets/Resources/prefabs/drawing/notepad.tscn"
+const NOTEPAD_SPOT := Vector3(-9.0, 3.5, 11.0)
+
+static func place_notepad(world: Node) -> RigidBody3D:
+	var pad := (load(NOTEPAD_SCENE) as PackedScene).instantiate() as RigidBody3D
+	world.add_child(pad)
+	# The page is the body's +Z face: turn it to face up.
+	pad.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), NOTEPAD_SPOT)
+	return pad
 
 
 ## SpawnPlayer enabled every "Spawner" on the server; this game is the server.

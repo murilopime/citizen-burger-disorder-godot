@@ -52,6 +52,11 @@ func _on_body_entered(b: Node3D) -> void:
 	var flamable := Flamable.of(b)
 	if flamable and flamable.is_on_fire:
 		flamable.fire_burn_out()
+	# Water washes the pencil off the notepad and its pages (the original
+	# only cleaned the staff menu, which is not in the level).
+	var drawing := DrawTexture.of(b)
+	if drawing:
+		drawing.new_tex()
 
 
 

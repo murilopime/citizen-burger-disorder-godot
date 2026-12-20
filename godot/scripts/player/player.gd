@@ -57,6 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			get_tree().call_group("pause_menu", "open")
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED \
+			and ObjectUsable.in_use == null \
 			and not PauseMenu.is_open:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()

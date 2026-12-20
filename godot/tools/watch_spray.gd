@@ -25,7 +25,7 @@ func _init() -> void:
 	await create_timer(0.5).timeout
 	Input.action_press("left_hand")
 	await physics_frame
-	player.left_arm._grab(ext)
+	player.left_arm.grab(ext)
 	Input.action_press("grab_left")
 	await create_timer(0.5).timeout
 	Input.action_press("grab_right")

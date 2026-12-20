@@ -83,16 +83,18 @@ func _try_grab() -> void:
 			best_d = d
 			best = body
 	if best:
-		_grab(best)
+		grab(best)
 
 
-func _grab(body: RigidBody3D) -> void:
+func grab(body: RigidBody3D) -> void:
 	held = body
 	body.set_meta("held_by", self)
 	body.set_meta("last_held_by", player)  # PickupObject.lastPlayerHolding
 	_held_offset = Vector3(0, 0, 1)
 	_held_pitch = 30.0
 	var pickup := body.find_child("PickupObject", true, false)
+	if pickup == null:
+		pickup = body.find_child("ObjectUsable", true, false)  # (a PickupObject in Unity)
 	if pickup and pickup.has_meta("unity_fields"):
 		var f: Dictionary = pickup.get_meta("unity_fields")
 		if f.get("heldPositionOffset") is Vector3:
@@ -109,6 +111,10 @@ func _grab(body: RigidBody3D) -> void:
 func _carry(delta: float) -> void:
 	if not is_instance_valid(held):
 		held = null
+		return
+	var usable := ObjectUsable.of(held)
+	if usable and usable.being_used:
+		held.global_transform = usable.use_transform()
 		return
 	var target := hand.global_position \
 		+ _hand_forward() * 2.0 * _held_offset.z \

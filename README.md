@@ -38,6 +38,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [ ] Phase 6 — improvements and bug fixes
   - [x] The player's arms can catch fire near flames; the flame sits on the hand, keeps burning when the arm is pulled in, and goes out in the sink or with the extinguisher (as the original arm prefab's `Flamable`)
   - [x] NPCs and rats find their way on navigation meshes (one baked for NPC size, one for rat size) instead of the original hand-placed waypoints: shorter routes, no more cutting corners into walls or walking through the restaurant front windows; the original graphs are still used until the meshes are ready
+  - [x] The notepad from the original (never placed there) lies on the kitchen counter: hold it, use it with the other hand to draw on it with the pencil, tear pages off into the other hand; first-time instructions on the page; the sink washes pencil off
 - [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
@@ -56,6 +57,8 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 | Hold Q / E | Stretch out the left / right arm |
 | Left mouse (with Q) / Right mouse or Alt (with E) | Grab with that hand; release to drop |
 | Other hand's grab button, while holding the fire extinguisher | Spray |
+| Other hand's grab button, while holding the notepad | Use it: the cursor shows and the page comes up close; hold the button and move the mouse to draw, click off the page to stop |
+| Other arm's key + its grab button, while using the notepad | Tear the page off into that hand |
 | Esc | Pause menu (the game keeps running, as in the original) |
 
 Tip: the arm points 30° above where you look (as in the original), so look
@@ -80,7 +83,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd` (`-- graph` to compare with the original waypoints).
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd` (`-- graph` to compare with the original waypoints), `res://tools/test_drawing.gd`.
 
 Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 
@@ -95,6 +98,8 @@ Watch soap bubbles rise when things drop into the sink (windowed): `godot --path
 Watch the kitchen monitor and a delivery truck arriving (windowed): `godot --path godot --script res://tools/watch_monitor.gd -- <screenshot dir>`.
 
 Look at the main menu, its options and the pause menu (windowed): `godot --path godot --script res://tools/watch_menus.gd -- <screenshot dir>`.
+
+Draw on the notepad and tear pages off (windowed): `godot --path godot --script res://tools/watch_drawing.gd -- <screenshot dir>`.
 
 Watch the main menu camera fly-through at 4x speed (windowed): `godot --path godot --script res://tools/watch_menu_camera.gd -- <screenshot dir> [seconds]`.
 
