@@ -140,9 +140,11 @@ static func _leave_smoke(smoke: CPUParticles3D, world: Node) -> void:
 	smoke.get_tree().create_timer(smoke.lifetime + 0.5).timeout.connect(smoke.queue_free)
 
 
+## The original "Smoke" emitter: dark see-through squares, each turned its
+## own way, that rise, spin slowly, grow and drift apart.
 func _make_smoke(large: bool) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
-	p.amount = 32 if large else 16
+	p.amount = 30 if large else 16
 	p.lifetime = 3.0 if large else 2.5
 	# The flame node is turned (it faces the camera, upside down), so the
 	# smoke does not take its parent's transform: _process keeps it above.
@@ -150,25 +152,30 @@ func _make_smoke(large: bool) -> CPUParticles3D:
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 0.2 if large else 0.1
 	p.direction = Vector3.UP
-	p.spread = 15.0
-	p.gravity = Vector3(0, 0.6, 0)
-	p.initial_velocity_min = 0.5
-	p.initial_velocity_max = 1.0
-	p.scale_amount_min = 0.8 if large else 0.5
-	p.scale_amount_max = 1.6 if large else 0.9
+	p.spread = 30.0
+	p.gravity = Vector3(0, 0.4, 0)
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.1
+	p.angle_min = 0.0
+	p.angle_max = 360.0
+	p.angular_velocity_min = -40.0
+	p.angular_velocity_max = 40.0
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.3
 	var curve := Curve.new()
-	curve.add_point(Vector2(0, 0.4))
-	curve.add_point(Vector2(1, 1.5))
+	curve.add_point(Vector2(0, 0.6))
+	curve.add_point(Vector2(1, 1.3))
 	p.scale_amount_curve = curve
 	var grad := Gradient.new()
-	grad.set_color(0, Color(0.15, 0.15, 0.15, 0.85 if large else 0.7))
-	grad.set_color(1, Color(0.3, 0.3, 0.3, 0.0))
+	grad.set_color(0, Color(0.03, 0.025, 0.02, 0.85))
+	grad.set_color(1, Color(0.03, 0.025, 0.02, 0.0))
+	grad.add_point(0.75, Color(0.03, 0.025, 0.02, 0.75))
 	p.color_ramp = grad
 	var quad := QuadMesh.new()
 	# top_level: the fire's own scale (1.3, or 3.5 times that for a big
 	# fire) has to be put in by hand.
 	var k := absf(_go.scale.y)
-	quad.size = Vector2.ONE * (1.0 if large else 1.4) * k
+	quad.size = Vector2.ONE * (0.6 if large else 0.7) * k
 	p.emission_sphere_radius *= k
 	p.initial_velocity_min *= k
 	p.initial_velocity_max *= k
@@ -177,30 +184,8 @@ func _make_smoke(large: bool) -> CPUParticles3D:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo = true
-	mat.albedo_texture = _puff_texture()
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.billboard_keep_scale = true  # otherwise the scale settings are lost
 	quad.material = mat
 	p.mesh = quad
 	return p
-
-
-## A soft round puff, so the smoke is not made of squares.
-static var _puff: Texture2D
-
-
-static func _puff_texture() -> Texture2D:
-	if _puff == null:
-		var g := Gradient.new()
-		g.set_color(0, Color(1, 1, 1, 1))
-		g.set_color(1, Color(1, 1, 1, 0))
-		g.add_point(0.5, Color(1, 1, 1, 0.6))
-		var t := GradientTexture2D.new()
-		t.gradient = g
-		t.fill = GradientTexture2D.FILL_RADIAL
-		t.fill_from = Vector2(0.5, 0.5)
-		t.fill_to = Vector2(1.0, 0.5)
-		t.width = 64
-		t.height = 64
-		_puff = t
-	return _puff
