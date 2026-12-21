@@ -6,9 +6,9 @@ extends StaticBody3D
 ##
 ## Look at it from nearby with both arms in and click the left button: the
 ## camera glides over to face it and the cursor shows. Then:
-##   - left mouse: draw; on a pen on the ledge: take that colour; on the
-##     eraser on the ledge: wipe the whole board; anywhere else: stop.
-##   - right mouse: rub out.
+##   - left mouse: draw, or rub out with the eraser in hand; on a pen or the
+##     eraser on the ledge: take it; anywhere else: stop.
+##   - right mouse: rub out, whatever is in hand.
 ##   - Esc, Q or E: stop.
 ##
 ## The node's -Z side is the front; its origin is the middle of the board.
@@ -27,10 +27,11 @@ const VIEW_CENTER_Y := -0.25
 const GLIDE_TIME := 0.35
 const LEDGE_MATERIAL := "res://assets/Material/brown.tres"
 const HINT_LOOK := "Left mouse: draw on the board"
-const HINT_USE := "Left mouse: draw, or take a pen    Right mouse: rub out    Eraser on the ledge: wipe all    Click outside: stop"
+const HINT_USE := "Left mouse: draw, or take a pen or the eraser    Right mouse: rub out    Click outside: stop"
 
 var being_used := false
 var color := 0  ## index in COLORS of the pen in use
+var has_eraser := false  ## the eraser is in hand instead of the pen
 var image: Image
 var test_cursor = null  ## Vector2: stands in for the mouse in the tools' checks
 
@@ -180,7 +181,7 @@ func _use() -> void:
 		else:
 			var px: Vector2 = hit["pixel"]
 			if px != _last_pixel:
-				paint(_last_pixel if _last_pixel != Vector2.INF else px, px, _stroke == &"grab_right")
+				paint(_last_pixel if _last_pixel != Vector2.INF else px, px, _rubbing())
 				_last_pixel = px
 	_show_tool(hit)
 	if _stroke != &"" and not Input.is_action_pressed(_stroke):
@@ -188,14 +189,15 @@ func _use() -> void:
 
 
 ## A left click along this ray: on the board it starts a stroke, on the ledge
-## it takes a pen or wipes the board. False if it hits none of them.
+## it takes a pen or the eraser. False if it hits none of them.
 func press(from: Vector3, dir: Vector3) -> bool:
 	for i in _pens.size():
 		if _hits(_pen_homes[i], Vector3(0.35, 0.35, 1.1), from, dir):
 			color = i
+			has_eraser = false
 			return true
 	if _hits(_eraser_home, Vector3(0.8, 0.45, 0.5), from, dir):
-		wipe()
+		has_eraser = true
 		return true
 	if _on_board(from, dir) == null:
 		return false
@@ -214,9 +216,8 @@ func paint(from: Vector2, to: Vector2, rub := false) -> void:
 	_changed = true
 
 
-func wipe() -> void:
-	image.fill(Color.WHITE)
-	_changed = true
+func _rubbing() -> bool:
+	return has_eraser or _stroke == &"grab_right"
 
 
 func _dot(at: Vector2i, radius: int, ink: Color) -> void:
@@ -249,18 +250,19 @@ func _hits(at: Transform3D, size: Vector3, from: Vector3, dir: Vector3) -> bool:
 	return AABB(size * -0.5, size).intersects_ray(inv * from, inv.basis * dir) != null
 
 
-## The pen in use (or the eraser, while rubbing) follows the cursor.
+## What is in hand (the eraser, while rubbing) follows the cursor.
 func _show_tool(hit: Variant) -> void:
 	_put_back()
 	if hit == null:
 		return
 	var inv := global_transform.affine_inverse()
 	var at: Vector3 = inv * (hit["point"] as Vector3)
-	if _stroke == &"grab_right":
+	if _rubbing():
 		_eraser.transform = Transform3D(Basis(), at + Vector3(0, 0, -0.14))
 	else:
-		# Its tip on the board, leaning out, down and to the right.
-		var out := Vector3(-0.45, -0.55, -0.7).normalized()
+		# Its tip on the board, leaning out, right and down; up near the bottom,
+		# so it does not go through the ledge.
+		var out := Vector3(-0.45, lerpf(0.55, -0.55, smoothstep(-1.8, -0.8, at.y)), -0.7).normalized()
 		_pens[color].transform = Transform3D(Basis.looking_at(-out), at + out * 0.5)
 
 

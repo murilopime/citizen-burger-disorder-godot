@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless check of the whiteboard: looking at it and clicking starts using
 ## it (not from far away, nor with an arm out); pens, drawing where the cursor
-## points, rubbing out and wiping; leaving it gives the player's view back.
+## points, taking the eraser and rubbing out; leaving it gives the player's view back.
 ## usage: godot --headless --path . --script res://tools/test_whiteboard.gd
 
 var failures := 0
@@ -59,7 +59,7 @@ func _init() -> void:
 	var hit = board._on_board(from, at(board, Vector3(2, 1.25, 0)) - from)
 	check(hit != null and (hit["pixel"] as Vector2).distance_to(Vector2(256, 160)) < 12.0, "up and left on screen is up and left in the picture (%s)" % (hit["pixel"] if hit else null))
 
-	# Pens, drawing, rubbing out, wiping.
+	# Pens, drawing, rubbing out.
 	check(board.press(from, board._pens[1].global_position - from) and board.color == 1, "a click on the red pen takes it")
 	board.paint(Vector2(200, 300), Vector2(600, 300))
 	check(board.image.get_pixel(400, 300).is_equal_approx(rgba8(Whiteboard.COLORS[1])), "it draws a red line without gaps")
@@ -68,7 +68,14 @@ func _init() -> void:
 	check(board.image.get_pixel(400, 300) == Color.WHITE and board.image.get_pixel(300, 300) != Color.WHITE, "the eraser rubs out where it goes")
 	board.paint(Vector2(-20, 10), Vector2(1100, 700))
 	check(true, "strokes over the edge are fine")
-	check(board.press(from, board._eraser.global_position - from) and dark(board) == 0, "a click on the eraser wipes the board")
+	var before := dark(board)
+	check(board.press(from, board._eraser.global_position - from) and board.has_eraser and dark(board) == before, "a click on the eraser takes it, and wipes nothing")
+	board.test_cursor = cam.unproject_position(at(board, Vector3(0, 0, -0.075)))
+	await click("grab_left")
+	check(dark(board) < before and dark(board) > 0, "with it, the left button rubs out just there (%d of %d left)" % [dark(board), before])
+	board.press(from, at(board, board._pen_homes[2].origin) - from)
+	check(board.color == 2 and not board.has_eraser, "a click on a pen puts the eraser back")
+	board.image.fill(Color.WHITE)
 	check(not board.press(from, at(board, Vector3(6, 0, 0)) - from), "a click beside it hits nothing")
 
 	# With the cursor: a quick dot, a stroke, and rubbing with the right button.

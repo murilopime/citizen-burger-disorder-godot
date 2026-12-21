@@ -62,7 +62,7 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 | Notepad or page in the hand | It stays there with nothing held down; click that hand's grab button to let go |
 | Other hand's grab button, while holding the notepad | Write on it: the cursor shows and the page comes up close |
 | While writing | Left mouse draws, right mouse tears the page off into the other hand; click off the page, Esc, Q or E to stop |
-| Left mouse, arms in, looking at the whiteboard | Draw on it: left mouse draws or takes a pen from the ledge, right mouse rubs out, the eraser on the ledge wipes it all; click outside, Esc, Q or E to stop |
+| Left mouse, arms in, looking at the whiteboard | Draw on it: left mouse draws, or takes a pen or the eraser from the ledge; right mouse always rubs out; click outside, Esc, Q or E to stop |
 | Esc | Pause menu (the game keeps running, as in the original) |
 
 Tip: the arm points 30° above where you look (as in the original), so look
