@@ -71,6 +71,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if _now < _floor_timer_start + TIME_UNTIL_RATS or _rat_spawn == null:
 		return
+	print("rats come for floor food: %s" % ", ".join(food_on_floor.map(
+		func(b): return "%s at %s" % [b.name, b.global_position.snapped(Vector3.ONE * 0.1)])))
 	for i in mini(food_on_floor.size(), RATS_PER_WAVE):
 		if current_rats >= MAX_RATS:
 			break

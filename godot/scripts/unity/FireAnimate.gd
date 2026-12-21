@@ -4,13 +4,15 @@ extends UnityComponent
 ##
 ## A small flame follows the Flamable that is burning (FollowGameObject).
 ## A big fire stands on its own where many fires burn together; it gives
-## smoke and stays until it is put out with water.
+## thick smoke and stays until it is put out with water. (In the original only
+## big fires smoked; here burning food gives a thin trail of smoke too.)
 ## The flame flips its picture every 0.1 to 0.3 s, flickers its light, and
 ## hurts any flamable that comes into it (4 burn health).
 
 const BIG_FIRE_SCALE := Vector3(3.5, 2.5, 2.5)
 const TOUCH_DAMAGE := 4.0
 const LIGHT_COLOR := Color(1.0, 0.55, 0.2)
+const SMOKE_RISE := Vector3(0, 0.4, 0)  ## smoke starts this far over the flame
 
 ## FireWatch.AllFireAnimates for the big fires (Flamable.CheckNearBigFire).
 static var all_big_fires: Array[Node3D] = []
@@ -64,8 +66,8 @@ func _ready() -> void:
 	_go.add_child.call_deferred(_light)
 	if is_large_fire:
 		all_big_fires.append(_go)
-		_smoke = _make_smoke()
-		_go.add_child.call_deferred(_smoke)
+	_smoke = _make_smoke(is_large_fire)
+	_go.add_child.call_deferred(_smoke)
 	_go.body_entered.connect(_on_body_entered)
 	_go.area_entered.connect(_on_area_entered)
 
@@ -75,6 +77,8 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _smoke and _smoke.is_inside_tree() and not _put_out:
+		_smoke.global_transform = Transform3D(Basis(), _go.global_position + SMOKE_RISE * _go.scale.y)
 	# Flip the picture now and then so the flame seems to move.
 	_swap_timer -= delta
 	if _swap_timer <= 0.0 and _mesh:
@@ -120,45 +124,83 @@ func put_out(sent_from_flamable := false) -> void:
 	if not is_large_fire and not sent_from_flamable and is_instance_valid(fire_base):
 		fire_base.fire_burn_out()
 	if _smoke:
-		# Let the smoke drift away instead of vanishing with the fire.
-		var xf := _smoke.global_transform
-		_smoke.emitting = false
-		_smoke.reparent(_go.get_parent())
-		_smoke.global_transform = xf
-		_smoke.get_tree().create_timer(_smoke.lifetime + 0.5).timeout.connect(_smoke.queue_free)
+		if _smoke.is_inside_tree() and _go.get_parent():
+			# Let the smoke drift away instead of vanishing with the fire.
+			_smoke.emitting = false
+			_leave_smoke.call_deferred(_smoke, _go.get_parent())
+		else:
+			_smoke.queue_free()
 	_go.queue_free()
 
 
-func _make_smoke() -> CPUParticles3D:
+static func _leave_smoke(smoke: CPUParticles3D, world: Node) -> void:
+	if not is_instance_valid(smoke) or not is_instance_valid(world) or not smoke.is_inside_tree():
+		return
+	smoke.reparent(world)
+	smoke.get_tree().create_timer(smoke.lifetime + 0.5).timeout.connect(smoke.queue_free)
+
+
+func _make_smoke(large: bool) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
-	p.amount = 24
-	p.lifetime = 3.0
-	p.position = Vector3(0, 0.4, 0)
+	p.amount = 32 if large else 16
+	p.lifetime = 3.0 if large else 2.5
+	# The flame node is turned (it faces the camera, upside down), so the
+	# smoke does not take its parent's transform: _process keeps it above.
+	p.top_level = true
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.2
+	p.emission_sphere_radius = 0.2 if large else 0.1
 	p.direction = Vector3.UP
 	p.spread = 15.0
 	p.gravity = Vector3(0, 0.6, 0)
 	p.initial_velocity_min = 0.5
 	p.initial_velocity_max = 1.0
-	p.scale_amount_min = 0.8
-	p.scale_amount_max = 1.6
+	p.scale_amount_min = 0.8 if large else 0.5
+	p.scale_amount_max = 1.6 if large else 0.9
 	var curve := Curve.new()
 	curve.add_point(Vector2(0, 0.4))
 	curve.add_point(Vector2(1, 1.5))
 	p.scale_amount_curve = curve
 	var grad := Gradient.new()
-	grad.set_color(0, Color(0.15, 0.15, 0.15, 0.6))
+	grad.set_color(0, Color(0.15, 0.15, 0.15, 0.85 if large else 0.7))
 	grad.set_color(1, Color(0.3, 0.3, 0.3, 0.0))
 	p.color_ramp = grad
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.5, 0.5)
+	# top_level: the fire's own scale (1.3, or 3.5 times that for a big
+	# fire) has to be put in by hand.
+	var k := absf(_go.scale.y)
+	quad.size = Vector2.ONE * (1.0 if large else 1.4) * k
+	p.emission_sphere_radius *= k
+	p.initial_velocity_min *= k
+	p.initial_velocity_max *= k
+	p.gravity *= k
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = _puff_texture()
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.billboard_keep_scale = true  # otherwise the scale settings are lost
 	quad.material = mat
 	p.mesh = quad
 	return p
+
+
+## A soft round puff, so the smoke is not made of squares.
+static var _puff: Texture2D
+
+
+static func _puff_texture() -> Texture2D:
+	if _puff == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.5, Color(1, 1, 1, 0.6))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 64
+		t.height = 64
+		_puff = t
+	return _puff
