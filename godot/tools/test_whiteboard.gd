@@ -40,6 +40,24 @@ func _init() -> void:
 	check(board.being_used and ObjectUsable.in_use == board, "a click with free hands starts it")
 	await wait(0.6)
 	check(board._camera.current, "the camera is at the board")
+	# The hint line and its switch in the options (put back as it was).
+	var options := OptionsPanel.new()
+	get_root().add_child(options)
+	options.open()
+	var were_on := GameSettings.show_hints
+	options._hints.button_pressed = false
+	await ticks(2)
+	check(not board._hint.visible, "the options turn the button hints off")
+	GameSettings._loaded = false
+	GameSettings.show_hints = true
+	GameSettings.ensure_loaded()
+	check(not GameSettings.show_hints, "and that is remembered")
+	options._hints.button_pressed = true
+	await ticks(2)
+	check(board._hint.visible and board._hint._label.text != "", "and on again")
+	GameSettings.show_hints = were_on
+	GameSettings.save_settings()
+	options.free()
 	check(dark(board) == 0, "that click drew nothing")
 	Input.action_press("move_forward")
 	Input.action_press("move_left")

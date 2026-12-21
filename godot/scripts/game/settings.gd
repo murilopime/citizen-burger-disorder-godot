@@ -11,6 +11,7 @@ static var username := ""
 ## MouseLook sensitivity, 1-20 like the original slider (10 = default).
 static var sensitivity := 10.0
 static var invert_look := false
+static var show_hints := true  ## the line at the bottom of the screen (HintLine)
 static var _loaded := false
 
 
@@ -24,6 +25,7 @@ static func ensure_loaded() -> void:
 	username = str(cfg.get_value("player", "username", username))
 	sensitivity = clampf(float(cfg.get_value("controls", "sensitivity", sensitivity)), 1.0, 20.0)
 	invert_look = bool(cfg.get_value("controls", "invert_look", invert_look))
+	show_hints = bool(cfg.get_value("interface", "show_hints", show_hints))
 
 
 static func save_settings() -> void:
@@ -31,6 +33,7 @@ static func save_settings() -> void:
 	cfg.set_value("player", "username", username)
 	cfg.set_value("controls", "sensitivity", sensitivity)
 	cfg.set_value("controls", "invert_look", invert_look)
+	cfg.set_value("interface", "show_hints", show_hints)
 	cfg.save(PATH)
 
 

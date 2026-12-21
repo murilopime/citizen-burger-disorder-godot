@@ -1,13 +1,14 @@
 class_name OptionsPanel
 extends VBoxContainer
 ## The Options page of menu.cs: mouse sensitivity (1-20) and look inversion,
-## saved right away. Used by the main menu and the pause menu.
+## and whether the button hints show; saved right away. Used by the main menu and the pause menu.
 
 signal closed
 
 var _sens_label: Label
 var _slider: HSlider
 var _invert: CheckBox
+var _hints: CheckBox
 
 
 func _init() -> void:
@@ -34,12 +35,17 @@ func _init() -> void:
 	_invert.text = "Look Inversion"
 	_invert.toggled.connect(_on_invert)
 	add_child(_invert)
+	_hints = CheckBox.new()
+	_hints.text = "Show Button Hints"
+	_hints.toggled.connect(_on_hints)
+	add_child(_hints)
 
 
 func open() -> void:
 	GameSettings.ensure_loaded()
 	_slider.set_value_no_signal(GameSettings.sensitivity)
 	_invert.set_pressed_no_signal(GameSettings.invert_look)
+	_hints.set_pressed_no_signal(GameSettings.show_hints)
 	_sens_label.text = "Sensitivity: %d" % int(GameSettings.sensitivity)
 	visible = true
 
@@ -52,4 +58,9 @@ func _on_sensitivity(v: float) -> void:
 
 func _on_invert(on: bool) -> void:
 	GameSettings.invert_look = on
+	GameSettings.save_settings()
+
+
+func _on_hints(on: bool) -> void:
+	GameSettings.show_hints = on
 	GameSettings.save_settings()
