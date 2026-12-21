@@ -24,9 +24,9 @@ const PAGE_CENTER := Vector3(0.0, 0.07, 0.09)
 const ARM_KEYS := {-1: &"left_hand", 1: &"right_hand"}
 const GRAB_KEYS := {-1: &"grab_left", 1: &"grab_right"}
 
-## The object in use, if any: the player does not grab the mouse back while
+## The object in use, if any (this, or the Whiteboard): the player does not grab the mouse back while
 ## one is (its clicks draw).
-static var in_use: ObjectUsable
+static var in_use: Node
 
 var being_used := false
 var holding_side := 0  ## the arm holding it: -1 left, 1 right, 0 none
@@ -37,7 +37,7 @@ var _pencil: Node3D
 var _arm: PlayerArm
 var _drawing_stroke := false
 var _other_was_empty := false  ## the other hand, last frame
-var _hint: Label
+var _hint: HintLine
 var _spent: Array[StringName] = []  ## buttons whose press already did something
 var _saved_layer := 0
 var _saved_mask := 0
@@ -121,19 +121,9 @@ func _update_hint() -> void:
 	if _hint == null:
 		if text == "":
 			return
-		var layer := CanvasLayer.new()
-		add_child(layer)
-		_hint = Label.new()
-		_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		_hint.offset_top = -44.0
-		_hint.offset_bottom = -14.0
-		_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_hint.add_theme_font_size_override("font_size", 18)
-		_hint.add_theme_color_override("font_outline_color", Color.BLACK)
-		_hint.add_theme_constant_override("outline_size", 6)
-		layer.add_child(_hint)
-	_hint.text = text
+		_hint = HintLine.new()
+		add_child(_hint)
+	_hint.show_text(text)
 
 
 ## The point and page coordinates under the mouse cursor, or null.

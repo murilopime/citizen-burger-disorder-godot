@@ -21,6 +21,7 @@ func _ready() -> void:
 		push_warning("Level has no 'Spawn' node; spawning player at the origin")
 	start_npc_spawners(level)
 	place_notepad(level)
+	place_whiteboard(level)
 	add_child(PauseMenu.new())
 
 
@@ -37,6 +38,17 @@ static func place_notepad(world: Node) -> RigidBody3D:
 	# it reads the right way from the kitchen.
 	pad.global_transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), NOTEPAD_SPOT)
 	return pad
+
+
+## On the empty stretch of wall over the long counter, across from the
+## serving hatch, facing the kitchen.
+const WHITEBOARD_SPOT := Vector3(2.0, 8.1, 13.6)
+
+static func place_whiteboard(world: Node) -> Whiteboard:
+	var board := Whiteboard.new()
+	world.add_child(board)
+	board.global_position = WHITEBOARD_SPOT
+	return board
 
 
 ## SpawnPlayer enabled every "Spawner" on the server; this game is the server.

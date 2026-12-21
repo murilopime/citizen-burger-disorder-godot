@@ -40,6 +40,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] NPCs and rats find their way on navigation meshes (one baked for NPC size, one for rat size) instead of the original hand-placed waypoints: shorter routes, no more cutting corners into walls or walking through the restaurant front windows; the original graphs are still used until the meshes are ready
   - [x] The notepad from the original (never placed there) lies on the kitchen counter, between the fire extinguishers and the plates: once picked up it stays in the hand; click to draw on it with the pencil and to tear pages off into the other hand (the original needed four keys held down); the buttons are shown on screen; the sink washes pencil off
   - [x] Rats come only for food they can get at, one per piece, and turn back if it is picked up on the way; they also take buns and burgers left on the floor; things let go with the hand inside a counter land on it instead of getting stuck inside
+  - [x] Whiteboard on the kitchen wall (the original had one, never placed or usable): four pens, an eraser, and the camera comes up to it while drawing (`Whiteboard`)
 - [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
@@ -61,6 +62,7 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 | Notepad or page in the hand | It stays there with nothing held down; click that hand's grab button to let go |
 | Other hand's grab button, while holding the notepad | Write on it: the cursor shows and the page comes up close |
 | While writing | Left mouse draws, right mouse tears the page off into the other hand; click off the page, Esc, Q or E to stop |
+| Left mouse, arms in, looking at the whiteboard | Draw on it: left mouse draws or takes a pen from the ledge, right mouse rubs out, the eraser on the ledge wipes it all; click outside, Esc, Q or E to stop |
 | Esc | Pause menu (the game keeps running, as in the original) |
 
 Tip: the arm points 30° above where you look (as in the original), so look
@@ -85,7 +87,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd` (`-- graph` to compare with the original waypoints), `res://tools/test_drawing.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd` (`-- graph` to compare with the original waypoints), `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`.
 
 Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 
@@ -102,6 +104,8 @@ Watch the kitchen monitor and a delivery truck arriving (windowed): `godot --pat
 Look at the main menu, its options and the pause menu (windowed): `godot --path godot --script res://tools/watch_menus.gd -- <screenshot dir>`.
 
 Draw on the notepad and tear pages off (windowed): `godot --path godot --script res://tools/watch_drawing.gd -- <screenshot dir>`.
+
+Draw on the whiteboard (windowed): `godot --path godot --script res://tools/watch_whiteboard.gd -- <screenshot dir>`.
 
 Watch the main menu camera fly-through at 4x speed (windowed): `godot --path godot --script res://tools/watch_menu_camera.gd -- <screenshot dir> [seconds]`.
 

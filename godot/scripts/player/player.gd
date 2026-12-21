@@ -65,6 +65,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if ObjectUsable.in_use is Whiteboard:
+		input = Vector2.ZERO  # the camera is over at the board
 	var dir := (transform.basis * Vector3(input.x, 0, input.y))
 	var speed := move_speed
 	if Input.is_action_pressed("run"):
