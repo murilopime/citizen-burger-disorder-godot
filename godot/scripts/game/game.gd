@@ -25,15 +25,17 @@ func _ready() -> void:
 
 
 ## The original had the notepad but never put it in the level: it lies on
-## the long kitchen counter, page up, between the grill and the plates.
+## the long kitchen counter, page up, between the fire extinguishers and the
+## plates.
 const NOTEPAD_SCENE := "res://assets/Resources/prefabs/drawing/notepad.tscn"
-const NOTEPAD_SPOT := Vector3(-9.0, 3.5, 11.0)
+const NOTEPAD_SPOT := Vector3(13.4, 3.5, 11.0)
 
 static func place_notepad(world: Node) -> RigidBody3D:
 	var pad := (load(NOTEPAD_SCENE) as PackedScene).instantiate() as RigidBody3D
 	world.add_child(pad)
-	# The page is the body's +Z face: turn it to face up.
-	pad.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), NOTEPAD_SPOT)
+	# The page is the body's +Z face: it faces up, its top towards the wall, so
+	# it reads the right way from the kitchen.
+	pad.global_transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), NOTEPAD_SPOT)
 	return pad
 
 

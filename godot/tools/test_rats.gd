@@ -41,6 +41,11 @@ func _init() -> void:
 	if thief:
 		# Picking the rat up (and letting it go) makes it drop the patty and
 		# give up, as in the original: it keeps the food while held.
+		# (The rest of the pack is sent away, or one of them may have the
+		# patty again before the check.)
+		for r in rats():
+			if r != thief:
+				r.give_up()
 		thief.body.set_meta("held_by", true)
 		await wait(0.5)
 		thief.body.remove_meta("held_by")

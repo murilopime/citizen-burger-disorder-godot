@@ -5,6 +5,7 @@ extends SceneTree
 ## usage: godot --headless --path . --script res://tools/test_seating.gd
 
 const LIMIT := 300.0  ## game seconds
+const MAX_SIT_DISTANCE := 3.0  ## sitting down from further off is a jump
 
 
 func _init() -> void:
@@ -54,6 +55,16 @@ func _init() -> void:
 			for o in npcs:
 				if o != n and o.body.global_position.distance_to(n.body.global_position) < 8.0:
 					print("    near: %s %s at %s frozen=%s layer=%d" % [o.body.name, NPC.Wants.keys()[o.currently_wants], o.body.global_position.snapped(Vector3.ONE * 0.1), o.body.freeze, o.body.collision_layer])
-	var ok := seated == npcs.size()
+	# Everybody walked up to the seat (no jump from across the room, as used to
+	# happen on the way to TableNode_6).
+	var jumps := 0
+	for n in npcs:
+		if n.currently_wants == NPC.Wants.TO_EAT:
+			var d := UnityComponent.flat_distance(n._stand_position, n.target_seat.seat_position())
+			if d > MAX_SIT_DISTANCE:
+				jumps += 1
+				print("  jumped %.1f units to %s" % [d, n.target_seat.game_object().name])
+	print("%d jumped to the seat" % jumps)
+	var ok := seated == npcs.size() and jumps == 0
 	print(("PASS" if ok else "FAIL") + " %d/%d seated after %.0f s" % [seated, npcs.size(), t])
 	quit(0 if ok else 1)

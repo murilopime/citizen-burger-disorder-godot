@@ -17,6 +17,7 @@ func _init() -> void:
 	await _frames(10)
 	player = game.find_children("*", "Player", true, false)[0]
 	var pad: RigidBody3D = game.find_child("notepad", true, false)
+	TimeOfDay.instance._elapsed = 4.0 * 60.0  # noon
 	await _wait(1.0)
 	# Stand by the counter, looking down at the notepad.
 	player.global_position = pad.global_position + Vector3(0, 1.5, -5)
@@ -30,23 +31,15 @@ func _init() -> void:
 	Input.action_press("grab_right")
 	player.pitch = 0.0
 	player.head.rotation.x = 0.0
-	await _wait(0.5)
+	await _wait(0.2)
+	Input.action_release("grab_right")
+	Input.action_release("right_hand")
+	await _wait(0.8)
 	await _shot("drawing_2_held")
 	Input.action_press("grab_left")
-	await _wait(0.5)
-	await _shot("drawing_3_using_tutorial")
-	# Tear the tutorial page off, use it again and scribble.
-	Input.action_release("grab_left")
-	Input.action_press("left_hand")
-	await _frames(3)
-	Input.action_press("grab_left")
-	await _wait(0.5)
-	await _shot("drawing_4_tutorial_page")
-	Input.action_release("grab_left")
-	Input.action_release("left_hand")
 	await _frames(5)
-	Input.action_press("grab_left")
-	await _wait(0.3)
+	Input.action_release("grab_left")
+	await _wait(0.8)
 	var drawing := DrawTexture.of(pad)
 	var cam := player.camera
 	var vp := get_root()
@@ -72,13 +65,17 @@ func _init() -> void:
 				usable_pencil(pad, hit["point"])
 			await process_frame
 		drawing.end_stroke()
-	await _shot("drawing_5_scribble")
-	Input.action_release("grab_left")
-	Input.action_press("left_hand")
-	await _frames(3)
-	Input.action_press("grab_left")
+	await _shot("drawing_3_scribble")
+	Input.action_press("grab_right")
+	await _wait(0.12)
+	await _shot("drawing_4_tearing")
+	Input.action_release("grab_right")
+	await _wait(0.8)
+	await _shot("drawing_5_torn_page")
+	player.pitch = -40.0
+	player.head.rotation.x = deg_to_rad(player.pitch)
 	await _wait(0.6)
-	await _shot("drawing_6_torn_page")
+	await _shot("drawing_6_looking_down")
 	quit(0)
 
 

@@ -6,10 +6,11 @@ extends UnityComponent
 ## material's detail texture in multiply mode, a 512 x 512 image (256 x 256
 ## on a torn page) that the pencil paints black.
 ##
-## While nobody has gone through the tutorial, the notepad shows instructions
-## (which hand, use, tear) instead of the drawing; the first page torn off
-## says "you can now draw". (In the original the tutorial images were in the
-## materials' background slot, so the notepad would have shown none.)
+## Until somebody writes on it, the notepad shows instructions (pick me up,
+## which button to zoom) instead of the drawing. (In the original the
+## tutorial images were in the materials' background slot, so the notepad
+## would have shown none; its later pages, about tearing a page off with four
+## keys, are not used: see ObjectUsable.)
 
 const SIZE := 512
 const BRUSH := 4  ## DrawOnTexture brushSize
@@ -67,12 +68,15 @@ func _process(_delta: float) -> void:
 	var usable := ObjectUsable.of(game_object())
 	var page := "generalTutorial"
 	if usable and usable.holding_side != 0:
-		var right := usable.holding_side > 0
-		if usable.being_used:
-			page = "usingRightHandTutorial" if right else "usingLeftHandTutorial"
-		else:
-			page = "rightHandTutorial" if right else "leftHandTutorial"
+		page = "rightHandTutorial" if usable.holding_side > 0 else "leftHandTutorial"
 	_show_tutorial(page)
+
+
+## Somebody is about to write: show the clean page.
+func finish_tutorial() -> void:
+	if not seen_tutorial:
+		seen_tutorial = true
+		new_tex()
 
 
 ## Paints the stroke under `uv` (the point the pencil touches), joining it
@@ -136,20 +140,14 @@ func _show_tutorial(page: String) -> void:
 
 
 ## MoveNotePageToPaper: tears the page off into a new paper (in the world,
-## at `xform`), and starts a clean page. Before the tutorial is done the
-## paper says "you can now draw" instead.
+## at `xform`), and starts a clean page.
 func tear_page(xform: Transform3D) -> RigidBody3D:
 	var paper := (load(PAPER_SCENE) as PackedScene).instantiate() as RigidBody3D
 	spawn_in_world(paper)
 	paper.global_transform = xform
 	var drawing := DrawTexture.of(paper)
 	if drawing:
-		if seen_tutorial:
-			drawing.set_image(image.get_region(PAGE))
-		else:
-			var tut := load(String(field("paperTutorial", ""))) as StandardMaterial3D
-			drawing.set_image(tut.albedo_texture.get_image() if tut else _blank(256))
-	seen_tutorial = true
+		drawing.set_image(image.get_region(PAGE))
 	new_tex()
 	return paper
 

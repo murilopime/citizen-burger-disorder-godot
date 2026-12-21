@@ -8,12 +8,21 @@ extends Node3D
 @export var grab_distance := 4.75
 @export var grab_radius := 0.25
 
+## Where the hand holds the notepad or a page (right, up, forward): by the
+## bottom edge, standing up on the hand. (The original offsets left it
+## floating beside the hand.)
+const PAGE_OFFSET := Vector3(0.0, 0.75, 0.15)
+const GLIDE_TIME := 0.45
+
 @onready var hand: Node3D = $Hand
 
 var player: Player
 var held: RigidBody3D
 var _held_offset := Vector3(0, 0, 1)  ## PickupObject.heldPositionOffset (x right, y up, z forward)
 var _held_pitch := 30.0  ## degrees up, from -PickupObject.heldRotateXOffset
+var _keeps := false  ## held without the buttons: the notepad and its pages
+var _wait_release := false  ## the grab button has to come up before it counts again
+var _glide := 0.0  ## seconds left of gliding slowly to the hand (or the face)
 var _held_prev_freeze := false
 var _held_prev_mode := RigidBody3D.FREEZE_MODE_STATIC
 
@@ -23,15 +32,18 @@ func hide_arm() -> void:
 
 
 func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -> void:
+	if _keeps and not is_instance_valid(held):
+		held = null
+		_keeps = false
+		visible = Input.is_action_pressed(arm_action)
+	if _keeps:
+		_update_keeping(delta, arm_action, grab_action)
+		return
 	if Input.is_action_just_pressed(arm_action):
 		visible = true
 		global_transform = Transform3D(player.aim_basis(), _rest_position(1.0))
 	elif Input.is_action_pressed(arm_action):
-		var reach := extra_reach * absf(player.pitch) / player.max_pitch
-		var target := _rest_position(1.5) + player.camera_forward() * reach
-		global_position = global_position.lerp(target, minf(25.0 * delta, 1.0))
-		var target_basis := player.aim_basis(30.0)
-		global_basis = global_basis.orthonormalized().slerp(target_basis, minf(20.0 * delta, 1.0))
+		_aim(delta)
 	elif Input.is_action_just_released(arm_action):
 		drop()
 		visible = false
@@ -44,10 +56,41 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 	if Input.is_action_pressed(grab_action):
 		if held:
 			_carry(delta)
-		else:
+		elif not _wait_release:
 			_try_grab()
-	elif Input.is_action_just_released(grab_action):
+	else:
+		_wait_release = false
+		if Input.is_action_just_released(grab_action):
+			drop()
+
+
+## Holding the notepad or a page: it stays in the hand, with the arm out,
+## without keeping any button down. The next click of this arm's grab button
+## lets go of it. While the notepad is being written on, the clicks are its.
+func _update_keeping(delta: float, arm_action: StringName, grab_action: StringName) -> void:
+	_aim(delta)
+	_carry(delta)
+	if not Input.is_action_pressed(grab_action):
+		_wait_release = false
+	elif not _wait_release and ObjectUsable.in_use == null:
 		drop()
+		_wait_release = true  # do not pick it up again with the same click
+		visible = Input.is_action_pressed(arm_action)
+
+
+func _aim(delta: float) -> void:
+	var reach := extra_reach * absf(player.pitch) / player.max_pitch
+	var target := _rest_position(1.5) + player.camera_forward() * reach
+	global_position = global_position.lerp(target, minf(25.0 * delta, 1.0))
+	var target_basis := player.aim_basis(30.0)
+	global_basis = global_basis.orthonormalized().slerp(target_basis, minf(20.0 * delta, 1.0))
+
+
+## Makes the held notepad or page glide to its new place (and the click that
+## is down now not count as letting go).
+func start_glide() -> void:
+	_glide = GLIDE_TIME
+	_wait_release = true
 
 
 func _rest_position(up: float) -> Vector3:
@@ -100,6 +143,10 @@ func grab(body: RigidBody3D) -> void:
 		if f.get("heldPositionOffset") is Vector3:
 			_held_offset = f["heldPositionOffset"]
 		_held_pitch = -float(f.get("heldRotateXOffset", -30.0))
+	_keeps = DrawTexture.of(body) != null
+	if _keeps:
+		visible = true
+		start_glide()
 	_held_prev_freeze = body.freeze
 	_held_prev_mode = body.freeze_mode
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -112,9 +159,8 @@ func _carry(delta: float) -> void:
 	if not is_instance_valid(held):
 		held = null
 		return
-	var usable := ObjectUsable.of(held)
-	if usable and usable.being_used:
-		held.global_transform = usable.use_transform()
+	if _keeps:
+		_carry_page(delta)
 		return
 	var target := hand.global_position \
 		+ _hand_forward() * 2.0 * _held_offset.z \
@@ -125,7 +171,24 @@ func _carry(delta: float) -> void:
 	held.global_transform = Transform3D(rot, held.global_position.lerp(target, t))
 
 
+## The notepad and its pages stand on the hand and face the player; the
+## notepad comes up to the face while it is written on.
+func _carry_page(delta: float) -> void:
+	_glide = maxf(_glide - delta, 0.0)
+	var t := minf(lerpf(30.0, 8.0, _glide / GLIDE_TIME) * delta, 1.0)
+	var usable := ObjectUsable.of(held)
+	var target: Transform3D
+	if usable and usable.being_used:
+		target = usable.use_transform()
+	else:
+		var at := hand.global_position + _hand_forward() * PAGE_OFFSET.z + player.camera.global_basis.y * PAGE_OFFSET.y
+		target = Transform3D(Basis.looking_at(at - player.camera.global_position, player.camera.global_basis.y), at)
+	var rot := held.global_basis.orthonormalized().slerp(target.basis.orthonormalized(), t)
+	held.global_transform = Transform3D(rot, held.global_position.lerp(target.origin, t))
+
+
 func drop() -> void:
+	_keeps = false
 	if held == null:
 		return
 	if is_instance_valid(held):

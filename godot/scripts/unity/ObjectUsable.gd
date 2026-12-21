@@ -1,20 +1,20 @@
 class_name ObjectUsable
 extends UnityComponent
-## Port of ObjectUsable.cs (with the input half of DrawTexture.cs): a held
-## object the other hand can use, the notepad. Hold it with one arm (E + right
-## mouse, or Q + left mouse), then:
-##   - the other mouse button: start using it. The view stops turning, the
+## Port of ObjectUsable.cs (with the input half of DrawTexture.cs): the
+## notepad. Pick it up like anything else; it then stays in the hand
+## (PlayerArm._keeps) until that hand's mouse button is clicked again.
+##   - the other mouse button: write on it. The view stops turning, the
 ##     cursor shows, the notepad comes up in front of the camera (the
 ##     tutorial's "zoom") and a pencil follows the cursor on it.
-##   - that button held while moving the mouse: draw (DrawTexture).
-##   - that button on something else: stop using it. Letting go of the
-##     notepad stops too.
-##   - the other arm's key held + that button: tear the page off into the
-##     other hand.
+## While writing, whichever hand holds it:
+##   - left mouse: draw (DrawTexture); on something else: stop writing.
+##   - right mouse: tear the page off; it goes to the other hand.
+##   - Esc, Q or E: stop writing.
+## (The original wanted the arm key and button held all along, and all four
+## of Q, E and both buttons down to tear a page off.)
 
 const PENCIL_SCENE := "res://assets/Resources/prefabs/drawing/!pencil.tscn"
 const DRAW_RANGE := 2.0  ## DrawTexture's raycast
-const PENCIL_RANGE := 5.0
 const PENCIL_LEAN_UP := 50.0  ## degrees
 const PENCIL_LEAN_SIDE := 30.0
 const ZOOM_DISTANCE := 1.15  ## how far in front of the camera the page sits while used
@@ -29,13 +29,16 @@ const GRAB_KEYS := {-1: &"grab_left", 1: &"grab_right"}
 static var in_use: ObjectUsable
 
 var being_used := false
-var holding_side := 0  ## the arm holding it with its grab button down: -1 left, 1 right, 0 none
+var holding_side := 0  ## the arm holding it: -1 left, 1 right, 0 none
 
 var _body: RigidBody3D
 var _drawing: DrawTexture
 var _pencil: Node3D
 var _arm: PlayerArm
-var _stop := false
+var _drawing_stroke := false
+var _other_was_empty := false  ## the other hand, last frame
+var _hint: Label
+var _spent: Array[StringName] = []  ## buttons whose press already did something
 var _saved_layer := 0
 var _saved_mask := 0
 var _last_mouse := Vector2.INF
@@ -66,27 +69,71 @@ func _process(_delta: float) -> void:
 		_drawing = DrawTexture.of(_body)
 		if _drawing == null:
 			return  # only drawing is ported (the portable monitor also had this)
+	_spent = _spent.filter(func(a): return Input.is_action_pressed(a))
 	_arm = _body.get_meta("held_by") as PlayerArm if _body.has_meta("held_by") else null
-	holding_side = 0
-	var using := false
-	if _arm and is_instance_valid(_arm) and _arm.visible and Input.is_action_pressed(GRAB_KEYS[_arm.side]):
-		var s := _arm.side
-		holding_side = s
-		var other_grab: StringName = GRAB_KEYS[-s]
-		var other_arm: StringName = ARM_KEYS[-s]
-		if being_used and Input.is_action_pressed(ARM_KEYS[s]):
-			using = true
-		if Input.is_action_just_pressed(other_grab) and not Input.is_action_pressed(other_arm):
-			using = true
-			if being_used and _under_cursor() == null:
-				_stop = true  # clicked off the notepad
-	if using and not being_used:
-		_start_using()
-	elif being_used and (_stop or holding_side == 0):
-		_stop_using()
-	_stop = false
-	if being_used:
+	if not is_instance_valid(_arm):
+		_arm = null
+	holding_side = _arm.side if _arm else 0
+	if _arm == null:
+		if being_used:
+			_stop_using()
+	elif being_used:
 		_use()
+	elif _other_was_empty and _clicked(GRAB_KEYS[-holding_side]) \
+			and not Input.is_action_pressed(ARM_KEYS[-holding_side]) and in_use == null and not PauseMenu.is_open:
+		_start_using()
+	_other_was_empty = _arm != null and _other_arm().held == null
+	_update_hint()
+
+
+## A new press of `action`: each press does one thing only (the click that
+## starts writing does not also draw, or stop it again).
+func _clicked(action: StringName) -> bool:
+	if not Input.is_action_just_pressed(action) or _spent.has(action):
+		return false
+	_spent.append(action)
+	return true
+
+
+func _input(event: InputEvent) -> void:
+	if being_used and event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		_stop_using()
+
+
+func _other_arm() -> PlayerArm:
+	return _arm.player.right_arm if _arm.side < 0 else _arm.player.left_arm
+
+
+## One line at the bottom of the screen: what the mouse buttons do now.
+func _update_hint() -> void:
+	var text := ""
+	if being_used:
+		text = "Left mouse: draw    Right mouse: tear page off    Click outside: stop"
+	elif _arm:
+		var mine := "Left mouse" if holding_side < 0 else "Right mouse"
+		var other := "Right mouse" if holding_side < 0 else "Left mouse"
+		var held := _other_arm().held
+		if held == null:
+			text = "%s: write    %s: let go" % [other, mine]
+		elif DrawTexture.of(held):
+			text = "%s: let go of the page    %s: let go of the notepad" % [other, mine]
+	if _hint == null:
+		if text == "":
+			return
+		var layer := CanvasLayer.new()
+		add_child(layer)
+		_hint = Label.new()
+		_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_hint.offset_top = -44.0
+		_hint.offset_bottom = -14.0
+		_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hint.add_theme_font_size_override("font_size", 18)
+		_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+		_hint.add_theme_constant_override("outline_size", 6)
+		layer.add_child(_hint)
+	_hint.text = text
 
 
 ## The point and page coordinates under the mouse cursor, or null.
@@ -101,6 +148,9 @@ func _under_cursor() -> Variant:
 func _start_using() -> void:
 	being_used = true
 	in_use = self
+	_drawing_stroke = false
+	_arm.start_glide()
+	_drawing.finish_tutorial()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if _pencil == null and ResourceLoader.exists(PENCIL_SCENE):
 		_pencil = (load(PENCIL_SCENE) as PackedScene).instantiate() as Node3D
@@ -118,6 +168,8 @@ func _start_using() -> void:
 
 func _stop_using() -> void:
 	being_used = false
+	if is_instance_valid(_arm):
+		_arm.start_glide()
 	if in_use == self:
 		in_use = null
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -143,35 +195,44 @@ func use_transform() -> Transform3D:
 
 
 func _use() -> void:
-	var s := holding_side
-	var other_grab: StringName = GRAB_KEYS[-s]
 	var hit = _under_cursor()
 	if is_instance_valid(_pencil) and hit != null:
 		_pencil.global_transform = Transform3D(_pencil_basis(), hit["point"])
-	# Tear the page off into the other hand.
-	if Input.is_action_pressed(ARM_KEYS[-s]) and Input.is_action_just_pressed(other_grab):
-		_tear_page(-s)
+	if _clicked(&"left_hand") or _clicked(&"right_hand"):
+		_stop_using()
 		return
-	if _drawing == null or not _drawing.seen_tutorial:
+	if _clicked(&"grab_right"):
+		_tear_page()
 		return
+	if _clicked(&"grab_left"):
+		if hit == null:
+			_stop_using()  # clicked off the notepad
+			return
+		_drawing_stroke = true
+		_last_mouse = Vector2.INF
+	elif not Input.is_action_pressed(&"grab_left"):
+		if _drawing_stroke:
+			_drawing.end_stroke()
+		_drawing_stroke = false
 	var mouse := get_viewport().get_mouse_position()
-	if Input.is_action_pressed(other_grab) and (mouse != _last_mouse or Input.is_action_just_pressed(other_grab)):
+	if _drawing_stroke and mouse != _last_mouse:
 		var cam := get_viewport().get_camera_3d()
-		if hit != null and cam and cam.global_position.distance_to(hit["point"]) <= DRAW_RANGE:
+		if hit != null and cam.global_position.distance_to(hit["point"]) <= DRAW_RANGE:
 			_drawing.draw_at(hit["uv"])
-	elif Input.is_action_just_released(other_grab):
-		_drawing.end_stroke()
+		else:
+			_drawing.end_stroke()  # ran off the edge: do not join it up on return
 	_last_mouse = mouse
 
 
-func _tear_page(side: int) -> void:
-	var player := _arm.player
-	var arm := player.left_arm if side < 0 else player.right_arm
-	var xform := Transform3D(arm.global_basis, arm.hand.global_position - arm.hand.global_basis.z * 0.5)
-	var paper := _drawing.tear_page(xform)
+## The page comes off where it is, in front of the camera, and glides to the
+## other hand, while the notepad goes back to its own.
+func _tear_page() -> void:
+	var arm := _other_arm()
+	var page := _body.global_transform
+	page.origin += page.basis.orthonormalized() * (PAGE_CENTER + Vector3(0, 0, 0.05))
+	var paper := _drawing.tear_page(page)
 	arm.drop()
 	arm.grab(paper)
-	_stop = true
 	_stop_using()
 
 

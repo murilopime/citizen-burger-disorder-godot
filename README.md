@@ -38,7 +38,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 - [ ] Phase 6 — improvements and bug fixes
   - [x] The player's arms can catch fire near flames; the flame sits on the hand, keeps burning when the arm is pulled in, and goes out in the sink or with the extinguisher (as the original arm prefab's `Flamable`)
   - [x] NPCs and rats find their way on navigation meshes (one baked for NPC size, one for rat size) instead of the original hand-placed waypoints: shorter routes, no more cutting corners into walls or walking through the restaurant front windows; the original graphs are still used until the meshes are ready
-  - [x] The notepad from the original (never placed there) lies on the kitchen counter: hold it, use it with the other hand to draw on it with the pencil, tear pages off into the other hand; first-time instructions on the page; the sink washes pencil off
+  - [x] The notepad from the original (never placed there) lies on the kitchen counter, between the fire extinguishers and the plates: once picked up it stays in the hand; click to draw on it with the pencil and to tear pages off into the other hand (the original needed four keys held down); the buttons are shown on screen; the sink washes pencil off
 - [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
@@ -57,8 +57,9 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 | Hold Q / E | Stretch out the left / right arm |
 | Left mouse (with Q) / Right mouse or Alt (with E) | Grab with that hand; release to drop |
 | Other hand's grab button, while holding the fire extinguisher | Spray |
-| Other hand's grab button, while holding the notepad | Use it: the cursor shows and the page comes up close; hold the button and move the mouse to draw, click off the page to stop |
-| Other arm's key + its grab button, while using the notepad | Tear the page off into that hand |
+| Notepad or page in the hand | It stays there with nothing held down; click that hand's grab button to let go |
+| Other hand's grab button, while holding the notepad | Write on it: the cursor shows and the page comes up close |
+| While writing | Left mouse draws, right mouse tears the page off into the other hand; click off the page, Esc, Q or E to stop |
 | Esc | Pause menu (the game keeps running, as in the original) |
 
 Tip: the arm points 30° above where you look (as in the original), so look
