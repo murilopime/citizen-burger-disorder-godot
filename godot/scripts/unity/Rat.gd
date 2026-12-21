@@ -30,11 +30,14 @@ const IGNORE_FOOD_FOR := 15.0  ## seconds, after failing to reach a piece of foo
 ## Rat.pathfindLayerMask: not Player, InvisibleWall, NPC, Node.
 const SIGHT_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14]
 
+static var _all: Array[Rat] = []
+
 var body: RigidBody3D
 var path_to_follow: Array[Vector3] = []  ## corners still to run through
 var _on_mesh := false  ## path_to_follow comes from the navigation mesh
 var exit_node: Node3D
 var target_location = null  ## Vector3 or null: where the food was dropped
+var sent_for: Node3D  ## the food body FloorTrigger sent it for
 var stolen_food: Food
 var defeated := false
 var drowned := false
@@ -65,6 +68,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	body.set_meta("rat", self)
+	_all.append(self)
 	body.can_sleep = false
 	body.axis_lock_angular_x = true
 	body.axis_lock_angular_z = true
@@ -87,8 +91,44 @@ static func of(node: Node) -> Rat:
 
 
 ## FloorTrigger: go and look where this food was dropped.
-func set_target_food(pos: Vector3) -> void:
+func set_target_food(pos: Vector3, food: Node3D = null) -> void:
 	target_location = pos
+	sent_for = food
+
+
+func _exit_tree() -> void:
+	_all.erase(self)
+
+
+## Whether a rat is on its way to this food.
+static func is_wanted(b: Node3D) -> bool:
+	return _all.any(func(r): return r._in_play and not r.defeated and r.stolen_food == null and is_instance_valid(r.sent_for) and r.sent_for == b)
+
+
+## The food it was sent for is gone (picked up, or taken by another rat): go
+## for another piece, or turn back if there is none. (The original rats came
+## all the way to the empty spot.)
+func _check_errand() -> void:
+	if target_location == null or typeof(sent_for) == TYPE_NIL:
+		return
+	if is_instance_valid(sent_for) and FloorTrigger.food_on_floor.has(sent_for) and not sent_for.has_meta("held_by"):
+		return
+	sent_for = null
+	var others := FloorTrigger.free_food()
+	if others.is_empty():
+		target_location = null
+		_create_path(exit_node.global_position)
+	else:
+		set_target_food(others[0].global_position, others[0])
+		_create_path(target_location)
+
+
+## Nothing to be had where it was sent: leave that food alone for a while.
+func _errand_failed() -> void:
+	if is_instance_valid(sent_for):
+		FloorTrigger.could_not_reach(sent_for)
+	sent_for = null
+	target_location = null
 
 
 func _physics_process(delta: float) -> void:
@@ -116,9 +156,10 @@ func _physics_process(delta: float) -> void:
 	if _now < _stunned_until:
 		return
 
+	_check_errand()
 	var food_in_sight := _can_see_food()
 	if target_location != null and flat_distance(body.global_position, target_location) < TARGET_REACHED and food_in_sight == null:
-		target_location = null
+		_errand_failed()
 	if not _on_mesh and not path_to_follow.is_empty() and Nav.available(Nav.Kind.RAT):
 		path_to_follow.clear()  # planned before the mesh was ready: plan again
 		_next_plan_time = _now
@@ -142,6 +183,8 @@ func _physics_process(delta: float) -> void:
 			_food_best_time = _now
 		elif _now - _food_best_time > STUCK_AFTER:
 			_ignored[_target_food] = _now + IGNORE_FOOD_FOR
+			if _target_food.body == sent_for:
+				_errand_failed()
 			_target_food = null
 			_create_path(target_location if target_location != null else exit_node.global_position)
 			return
@@ -155,6 +198,7 @@ func _physics_process(delta: float) -> void:
 					return
 			_grab(_target_food)
 			target_location = null
+			sent_for = null
 			_create_path(exit_node.global_position)
 			_target_food = null
 		return
@@ -289,8 +333,9 @@ func _escape() -> void:
 	body.queue_free()
 
 
-## Rat.CanSeeFood: floor food (not a bun, not part of a burger) in plain
-## sight within 10 units.
+## Rat.CanSeeFood: food lying on the floor in plain sight within 10 units.
+## (The original rats left bottom buns and burgers alone, but those still
+## called rats, so a bun on the floor brought them for ever. These take it.)
 func _can_see_food() -> Food:
 	var space := body.get_world_3d().direct_space_state
 	var sphere := SphereShape3D.new()
@@ -304,14 +349,12 @@ func _can_see_food() -> Food:
 	for hit in space.intersect_shape(q, 32):
 		var c: Object = hit.collider
 		var food := Food.of(c as Node)
-		if food == null or food.type == Food.Type.RAT or food.type == Food.Type.BUN:
+		if food == null or food.type == Food.Type.RAT:
 			continue
-		if not food.food_been_on_floor or food.in_food or BurgerStacking.of(food.body):
+		if not food.food_been_on_floor or food.in_food or not FloorTrigger.food_on_floor.has(food.body):
 			continue
 		var fpos: Vector3 = (c as Node3D).global_position
-		# Only food down at the rat's level: food picked up from the floor and
-		# put on a counter stays "floor food", and the original rats then ran
-		# into the counter trying to reach it (it allowed 10 units).
+		# Only food down at the rat's level (the original allowed 10 units).
 		if fpos.y - body.global_position.y > MAX_FOOD_HEIGHT:
 			continue
 		if _ignored.get(food, -1.0) > _now:
@@ -368,7 +411,7 @@ func _check_stuck() -> void:
 		elif _stuck_count == 2 and path_to_follow.size() > 1:
 			path_to_follow.remove_at(0)
 		elif target_location != null or _target_food != null:
-			target_location = null
+			_errand_failed()
 			_create_path(exit_node.global_position)
 		else:
 			var side := body.global_basis.x * (1.0 if randf() > 0.5 else -1.0)

@@ -192,7 +192,7 @@ func drop() -> void:
 	if held == null:
 		return
 	if is_instance_valid(held):
-		held.global_position = hand.global_position + _hand_forward() * 2.0
+		held.global_position = _drop_point(hand.global_position + _hand_forward() * 2.0)
 		held.freeze_mode = _held_prev_mode
 		held.freeze = _held_prev_freeze
 		held.linear_velocity = Vector3.ZERO
@@ -202,3 +202,17 @@ func drop() -> void:
 		player.remove_collision_exception_with(held)
 		print_debug("%s arm dropped %s" % ["left" if side < 0 else "right", held.name])
 	held = null
+
+
+## Things in the hand pass through counters. Let go in there, they would stay
+## inside, out of sight (and food in there kept calling rats): put them on the
+## side of the counter the player is looking at instead.
+func _drop_point(point: Vector3) -> Vector3:
+	var eye := player.camera.global_position
+	var mask := UnityComponent.mask_without([8, 12, 13, 14])
+	var hit := UnityComponent.linecast(player.get_world_3d(), eye, point, mask)
+	if hit.is_empty():
+		return point
+	var size := BurgerStacking._visual_aabb(held).size
+	var normal: Vector3 = hit.normal
+	return hit.position + normal * (size.dot(normal.abs()) * 0.5 + 0.05)

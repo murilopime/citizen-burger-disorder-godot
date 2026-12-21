@@ -67,6 +67,18 @@ static func attach_body_to(body: RigidBody3D, new_owner: RigidBody3D, visual_par
 	body.global_transform = xf
 
 
+## Whether `point` is inside something solid that never moves (a counter, the
+## grill, the floor).
+static func inside_solid(world: World3D, point: Vector3) -> bool:
+	var q := PhysicsPointQueryParameters3D.new()
+	q.position = point
+	q.collision_mask = mask_without([8, 12, 13, 14])
+	for hit in world.direct_space_state.intersect_point(q):
+		if hit.collider is StaticBody3D:
+			return true
+	return false
+
+
 ## Removes an object that was attached with attach_body_to (e.g. a served
 ## burger), together with the collision shapes it left on its new owner.
 static func destroy_attached(body: Node3D) -> void:
