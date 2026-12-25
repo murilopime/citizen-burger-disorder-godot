@@ -1,7 +1,7 @@
 # Citizen Burger Disorder — Godot port
 
 Port of **Citizen Burger Disorder** (Kritz / Nick Blackburn, 2014) from Unity 4.5 to
-**Godot 4.7** (GDScript), based on the restored source in
+**Godot 4.8** (GDScript), based on the restored source in
 [ThisIsNotAPeople/Citizen-Burger-Disorder](https://github.com/ThisIsNotAPeople/Citizen-Burger-Disorder).
 All rights to the original game remain with Nick Blackburn / Kritz.
 
@@ -9,7 +9,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 
 | Folder | What it is |
 |---|---|
-| `godot/` | The Godot project. Open `godot/project.godot` in Godot 4.7. |
+| `godot/` | The Godot project. Open `godot/project.godot` in Godot 4.8. |
 | `godot/assets/` | Content converted from Unity: scenes, prefabs (`.tscn`), meshes (`.obj`), materials, textures, audio, fonts. Mirrors the Unity `Assets/` layout. |
 | `godot/tools/` | Debug helpers: `check_scenes.gd` (load every scene headless) and `screenshot.gd` (render PNGs). |
 | `godot/addons/godot_ai/` | [Godot AI](https://github.com/hi-godot/godot-ai) MCP plugin (MIT), used to drive the editor from Claude Code. |
@@ -19,7 +19,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
 ## Status
 
 - [x] Phase 1 — asset & scene conversion (all 49 scenes/prefabs load without errors)
-- [ ] Phase 2 — single-player core
+- [x] Phase 2 — single-player core
   - [x] First-person player with stretchy arms: grab, carry and drop objects
   - [x] Food cooking (raw → cooked → burnt) on the grill and in the oven
   - [x] Burger stacking, serving on plates, washing plates in the sink (with soap bubbles), tips on the register
@@ -89,6 +89,20 @@ all. Everything is shared: the kitchen, the customers, fire and what is drawn.
 
 Tip: the arm points 30° above where you look (as in the original), so look
 down at the counter to reach food lying on it.
+
+## Making the .exe
+
+One file for 64-bit Windows, with everything in it but the tools and the editor
+plugin (needs the export templates of the same Godot version; the Steam one has
+them already):
+
+```sh
+godot --headless --path godot --export-release Windows ../build/CitizenBurgerDisorder.exe
+```
+
+Everybody who plays together needs the same one. It is not signed, so Windows
+warns the first time (More info, Run anyway), and the host has to let it
+through the firewall.
 
 ## Re-running the converter
 
