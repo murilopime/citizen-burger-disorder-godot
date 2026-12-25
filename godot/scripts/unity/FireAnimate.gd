@@ -31,19 +31,30 @@ var _render_timer := 0.0
 var _put_out := false
 
 
+static func of(fire: Node) -> FireAnimate:
+	return fire.get_node_or_null("FireAnimate") as FireAnimate if fire is Area3D else null
+
+
+static func is_big_fire(node: Node) -> bool:
+	var anim := of(node)
+	return anim != null and anim.is_large_fire
+
+
 ## FireWatch.CreateBigFireAnimate.
-static func create_big_fire(scene: PackedScene, spawner: Node, at: Vector3) -> FireAnimate:
-	var fire: Node3D = scene.instantiate()
-	var anim := fire.get_node("FireAnimate") as FireAnimate
-	anim.is_large_fire = true
-	fire.scale *= BIG_FIRE_SCALE
-	var follow := fire.get_node_or_null("FollowGameObject")
-	if follow:
-		follow.queue_free()
+static func create_big_fire(spawner: Node, at: Vector3) -> FireAnimate:
+	var fire := make_big_fire()
+	fire.position = at
 	var tree := spawner.get_tree()
 	(tree.current_scene if tree.current_scene else tree.root).add_child(fire, true)
-	fire.global_position = at
-	return anim
+	return of(fire)
+
+
+static func make_big_fire() -> Node3D:
+	var fire := (load(Flamable.FIRE_SCENE) as PackedScene).instantiate() as Node3D
+	of(fire).is_large_fire = true
+	fire.scale *= BIG_FIRE_SCALE
+	fire.get_node("FollowGameObject").free()
+	return fire
 
 
 ## Shows a fire too small to see for a moment, before the game starts, so the
@@ -64,6 +75,10 @@ static func warm_up(camera: Camera3D) -> void:
 		if not is_instance_valid(fire):
 			return
 	fire.queue_free()
+
+
+func is_for_show() -> bool:
+	return true
 
 
 func _ready() -> void:

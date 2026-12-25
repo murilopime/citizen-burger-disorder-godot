@@ -29,6 +29,11 @@ var _held_prev_freeze := false
 var _held_prev_mode := RigidBody3D.FREEZE_MODE_STATIC
 
 
+## What the arm burns with.
+func fire() -> Flamable:
+	return Flamable.of(hand)
+
+
 func hide_arm() -> void:
 	visible = false
 

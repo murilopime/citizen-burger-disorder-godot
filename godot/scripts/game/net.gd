@@ -12,7 +12,7 @@ extends Node
 
 const PORT := 25001  ## menu.cs ListenPort
 const MAX_PLAYERS := 4
-const PROTOCOL := 4  ## goes up when games of before and after cannot play together
+const PROTOCOL := 5  ## goes up when games of before and after cannot play together
 const JOIN_TIMEOUT := 10.0
 const LOST_AFTER := 10000  ## ms without a sign of life
 const NAME_LENGTH := 20

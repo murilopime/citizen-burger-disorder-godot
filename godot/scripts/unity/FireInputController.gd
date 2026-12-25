@@ -41,10 +41,9 @@ func is_for_show() -> bool:
 func _physics_process(_delta: float) -> void:
 	water_on = force_spray
 	var arm: Object = body.get_meta("held_by") if body.has_meta("held_by") else null
-	if arm is PlayerArm and arm.player.is_local:
-		var other_grab := &"grab_right" if arm.side < 0 else &"grab_left"
-		water_on = Input.is_action_pressed(other_grab) and not PauseMenu.is_open
-	if water_on:
+	if arm is PlayerArm:
+		water_on = arm.player.is_clicking(-arm.side)
+	if water_on and not Net.is_guest():  # (what goes out is up to the host's game)
 		spray()
 	_update_particles(_delta)
 

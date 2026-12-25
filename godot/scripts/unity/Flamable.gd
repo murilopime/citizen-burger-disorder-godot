@@ -163,8 +163,19 @@ func _fire_spread(delta: float) -> void:
 	if hit.is_empty():
 		return
 	var at: Vector3 = hit.position + Vector3(0, randf_range(-0.5, 0.5) + 1.0, 0)
-	FireAnimate.create_big_fire(_fire_scene, self, at)
+	FireAnimate.create_big_fire(self, at)
 	near_big_fire = true
+
+
+func look() -> Variant:
+	return is_on_fire
+
+
+func show_look(what: Variant) -> void:
+	if what and not is_on_fire:
+		fire_ignite()
+	elif not what and is_on_fire:
+		fire_burn_out()
 
 
 ## Flamable.CheckNearBigFire.

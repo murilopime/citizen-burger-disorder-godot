@@ -1,9 +1,9 @@
 class_name SharedWorld
 extends Node
 ## Keeps the loose things (food, plates, boxes, tips, extinguishers, the
-## notepad), the customers, the rats, the delivery truck and the kitchen's
-## fixtures (the register, the monitor, the tables, the clock) the same in
-## every game of an online match.
+## notepad), the customers, the rats, the delivery truck, fire and the
+## kitchen's fixtures (the register, the monitor, the tables, the clock) the
+## same in every game of an online match.
 ##
 ## The host's game is the real one: only there things fall, stick together,
 ## cook, and are made and removed. The guests' things are pictures, moved
@@ -18,7 +18,7 @@ extends Node
 ## asked (_ask_grab, _ask_let_go). When somebody else was first, the hand
 ## lets go again.
 
-enum Happening { NEW, GONE, HELD, LET_GO, STUCK, REST, LOOK, FIXTURE }
+enum Happening { NEW, GONE, HELD, LET_GO, STUCK, REST, LOOK, FIXTURE, ARMS }
 
 const TELL_EVERY := 2  ## physics steps between telling where things are
 const PEOPLE_EVERY := 4  ## (people walk steadily, and there are many)
@@ -30,15 +30,17 @@ const PACKET_THINGS := 50  ## in one packet, so it is not cut in pieces on the w
 const REACH := 14.0  ## how far from a player their hands can be believed to be
 const GUESS_AT_MOST := 2.5  ## seconds a guest lets a thing it let go of fall by itself
 const SMOOTH := 0.12  ## seconds in which a thing that is off slides to its place
-const OPENED_BOX := "opened box"  ## (it is put together in Box, not a scene)
+const OPENED_BOX := "opened box"  ## (these two are put together by scripts, not scenes)
+const BIG_FIRE := "big fire"
 
 
-## One loose thing, or a customer, a rat or a truck.
+## One loose thing, or a customer, a rat, a truck or a big fire.
 class Thing:
 	var id := 0
 	var body: Node3D
 	var what := ""  ## the scene it is made of; "" when it came with the level
 	var stuck := false  ## to another thing, which it goes along with
+	var stays := false  ## where it is, for good (a big fire)
 	var parts: Array[UnityComponent] = []  ## those with a look()
 	# The host's:
 	var told := Transform3D()  ## where the guests think it is
@@ -66,6 +68,7 @@ var _step := 0
 var _guests: Array[int] = []  ## who has their level ready to follow this one
 var _news: Array = []
 var _fixture_looks: Array = []
+var _arms_on_fire := {}  ## player id -> [left, right] (also what a guest was told)
 var _appeared: Array[Node3D] = []
 var _stuck: Array = []  ## every STUCK happening so far, for who comes later
 # The guests':
@@ -117,10 +120,11 @@ static func _is_loose_thing(node: Node) -> bool:
 	return node is RigidBody3D and Player.PICKUP_GROUPS.any(func(g): return node.is_in_group(g))
 
 
-## What is shared as a thing: what can be picked up (rats too), people and
-## trucks.
+## What is shared as a thing: what can be picked up (rats too), people,
+## trucks and big fires. (A small fire goes with what burns: Flamable.look.)
 static func _is_shared(node: Node) -> bool:
-	return _is_loose_thing(node) or node is Node3D and node.scene_file_path in [SpawnNPC.NPC_SCENE, Computer.TRUCK]
+	return _is_loose_thing(node) or FireAnimate.is_big_fire(node) \
+		or node is Node3D and node.scene_file_path in [SpawnNPC.NPC_SCENE, Computer.TRUCK]
 
 
 static func _parts_of(node: Node) -> Array[UnityComponent]:
@@ -141,6 +145,7 @@ func _add(body: Node3D, what: String) -> Thing:
 	_next_id += 1
 	thing.body = body
 	thing.what = what
+	thing.stays = what == BIG_FIRE
 	thing.told = _place(body)
 	thing.parts = _parts_of(body)
 	for part in thing.parts:
@@ -212,7 +217,7 @@ func _ready_for_world() -> void:
 			held.append([thing.id, _player_id(arm.player), arm.side])
 	_stuck = _stuck.filter(func(s): return things.has(s[1]) and things.has(s[2]))
 	_receive_world.rpc_id(id, Net.now(), {"from_level": _from_level, "gone": gone, "made": made, "stuck": _stuck,
-			"places": places, "held": held, "looks": looks, "fixtures": _fixture_looks})
+			"places": places, "held": held, "looks": looks, "fixtures": _fixture_looks, "arms": _arms_on_fire})
 	_guests.append(id)
 
 
@@ -249,10 +254,16 @@ func _look_for_changes() -> void:
 			if now != _fixture_looks[i]:
 				_fixture_looks[i] = now
 				_news.append([Happening.FIXTURE, i, now])
+		var arms := {}
+		for id in game.players:
+			arms[id] = [game.players[id].left_arm, game.players[id].right_arm].map(func(arm): return arm.fire().is_on_fire)
+		if arms != _arms_on_fire:
+			_arms_on_fire = arms
+			_news.append([Happening.ARMS, arms])
 
 
 func _announce(body: Node3D) -> void:
-	var thing := _add(body, body.scene_file_path if body.scene_file_path != "" else OPENED_BOX)
+	var thing := _add(body, BIG_FIRE if FireAnimate.is_big_fire(body) else body.scene_file_path if body.scene_file_path != "" else OPENED_BOX)
 	_news.append([Happening.NEW, thing.id, thing.what, thing.told])
 
 
@@ -262,7 +273,7 @@ func _tell_places() -> void:
 	for thing: Thing in things.values():
 		if thing.what == SpawnNPC.NPC_SCENE and _step % PEOPLE_EVERY != 0:
 			continue
-		if thing.stuck or (thing.still > STILL_FOR and thing.body is RigidBody3D and thing.body.sleeping) or thing.body.has_meta("held_by"):
+		if thing.stuck or thing.stays or (thing.still > STILL_FOR and thing.body is RigidBody3D and thing.body.sleeping) or thing.body.has_meta("held_by"):
 			continue
 		var place := _place(thing.body)
 		if place.origin.distance_to(thing.told.origin) < MOVED \
@@ -444,7 +455,7 @@ func _receive_world(time: int, world: Dictionary) -> void:
 	for new in world["made"]:
 		_happen([Happening.NEW, new[0], new[1], world["places"].get(new[0], Transform3D())], time)
 	for id in world["places"]:
-		if things.has(id):
+		if things.has(id) and not things[id].stays:
 			things[id].trail.add(time, world["places"][id], true)
 			things[id].body.global_transform = world["places"][id]
 	for news in world["stuck"]:
@@ -454,6 +465,7 @@ func _receive_world(time: int, world: Dictionary) -> void:
 			_happen([Happening.LOOK, id, i, world["looks"][id][i]], time)
 	for i in world["fixtures"].size():
 		_happen([Happening.FIXTURE, i, world["fixtures"][i]], time)
+	_happen([Happening.ARMS, world["arms"]], time)
 	for hold in world["held"]:
 		_happen([Happening.HELD] + hold, time)
 	synced = true
@@ -504,8 +516,13 @@ func _show(delta: float) -> void:
 		if _arm_of(hold[1], hold[2]):
 			_empty_handed.erase(hold)
 			_happen([Happening.HELD] + hold, 0)
+	# (Again and again, as players come into sight at any time.)
+	for id in _arms_on_fire:
+		if game.players.has(id):
+			game.players[id].left_arm.fire().show_look(_arms_on_fire[id][0])
+			game.players[id].right_arm.fire().show_look(_arms_on_fire[id][1])
 	for thing: Thing in _moving.values():
-		if not is_instance_valid(thing.body) or thing.stuck or thing.body.has_meta("held_by"):
+		if not is_instance_valid(thing.body) or thing.stuck or thing.stays or thing.body.has_meta("held_by"):
 			_moving.erase(thing.id)
 		elif thing.guess >= 0.0:
 			_guess(thing, now, delta)
@@ -559,6 +576,9 @@ func _happen(news: Array, time: int) -> void:
 		if news[1] < fixtures.size() and news[2] != null:
 			fixtures[news[1]].show_look(news[2])
 		return
+	if news[0] == Happening.ARMS:
+		_arms_on_fire = news[1]
+		return
 	var thing: Thing = things.get(news[1])
 	if news[0] == Happening.NEW:
 		_make(news[1], news[2], news[3], time)
@@ -571,7 +591,10 @@ func _happen(news: Array, time: int) -> void:
 	match news[0]:
 		Happening.GONE:
 			_forget_hold(thing)
-			UnityComponent.destroy_attached(thing.body)
+			if thing.stays:
+				FireAnimate.of(thing.body).put_out()  # (its smoke drifts away)
+			else:
+				UnityComponent.destroy_attached(thing.body)
 		Happening.LOOK:
 			if news[2] < thing.parts.size() and news[3] != null:
 				thing.parts[news[2]].show_look(news[3])
@@ -639,6 +662,9 @@ func _make(id: int, what: String, place: Transform3D, time: int) -> void:
 	var body: Node3D
 	if what == OPENED_BOX:
 		body = Box.make_opened_box()
+	elif what == BIG_FIRE:
+		thing.stays = true
+		body = FireAnimate.make_big_fire()
 	elif what.begins_with("res://assets/") and ResourceLoader.exists(what, "PackedScene"):
 		body = (load(what) as PackedScene).instantiate() as Node3D
 	if body == null:
@@ -647,7 +673,10 @@ func _make(id: int, what: String, place: Transform3D, time: int) -> void:
 	body.set_meta("thing", id)
 	thing.body = body
 	_moving[id] = thing
-	body.transform = place
+	if thing.stays:
+		body.position = place.origin
+	else:
+		body.transform = place
 	game.add_child(body, true)
 	thing.parts = _parts_of(body)
 	if what == OPENED_BOX:

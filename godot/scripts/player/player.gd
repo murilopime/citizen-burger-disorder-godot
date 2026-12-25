@@ -33,6 +33,7 @@ var skin := ""  ## the uniform: a name in assets/Resources/skins/materials ("" =
 var is_local := true  ## played on this computer (set before it enters the tree)
 var username := ""  ## shown on the others' name tags
 var trail: PoseTrail  ## where another player was lately
+var _clicks := 0  ## the grab buttons another player has down: 1 left, 2 right
 
 
 func _ready() -> void:
@@ -115,10 +116,19 @@ func _physics_process(delta: float) -> void:
 	right_arm.update_arm(delta, "right_hand", "grab_right")
 
 
+## Whether the grab button of the left (-1) or right (1) hand is down.
+func is_clicking(side: int) -> bool:
+	if not is_local:
+		return _clicks & (1 if side < 0 else 2) != 0
+	return Input.is_action_pressed(&"grab_left" if side < 0 else &"grab_right") and not PauseMenu.is_open
+
+
 ## What the other games need to show this player: [time in ms, place, yaw
-## and pitch in radians and degrees, arms out (1 left, 2 right)].
+## and pitch in radians and degrees, arms out (1 left, 2 right) and grab
+## buttons down (4 left, 8 right)].
 func pose() -> Array:
-	return [Time.get_ticks_msec(), global_position, rotation.y, pitch, int(left_arm.visible) | int(right_arm.visible) << 1]
+	return [Time.get_ticks_msec(), global_position, rotation.y, pitch, int(left_arm.visible) | int(right_arm.visible) << 1 \
+			| int(is_clicking(-1)) << 2 | int(is_clicking(1)) << 3]
 
 
 ## Whether something that came over the network is a pose() that can be used.
@@ -137,6 +147,7 @@ func _follow_trail(delta: float) -> void:
 	head.rotation.x = deg_to_rad(pitch)
 	left_arm.follow(delta, now[4] & 1 != 0)
 	right_arm.follow(delta, now[4] & 2 != 0)
+	_clicks = now[4] >> 2
 	for arm in [left_arm, right_arm]:
 		if arm.held:
 			arm._carry(delta)
