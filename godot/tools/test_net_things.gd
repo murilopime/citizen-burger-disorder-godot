@@ -251,10 +251,15 @@ func _player(username: String) -> Player:
 ## once everything has come to lie still.
 func _same(names: Array, when: String) -> void:
 	var end := Time.get_ticks_msec() + 4000
-	while Time.get_ticks_msec() < end and not names.all(func(who): return _differences(who)[0].is_empty()):
+	var all := {}
+	while true:
+		for who in names:
+			all[who] = _differences(who)
+		if all.values().all(func(found): return found[0].is_empty()) or Time.get_ticks_msec() > end:
+			break
 		await _wait(0.2)
 	for who in names:
-		var found := _differences(who)
+		var found: Array = all[who]
 		var wrong: Array = found[0]
 		_check(wrong.is_empty(), "%s: %s sees the same %d things (%.3f off at most)%s" % [when, who, _look()["things"].size(), found[1],
 				"" if wrong.is_empty() else " %d WRONG: %s" % [wrong.size(), "; ".join(wrong.slice(0, 3))]])

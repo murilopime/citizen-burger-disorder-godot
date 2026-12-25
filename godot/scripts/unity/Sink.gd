@@ -67,7 +67,7 @@ func _on_body_entered(b: Node3D) -> void:
 	# only cleaned the staff menu, which is not in the level).
 	var drawing := DrawTexture.of(b)
 	if drawing:
-		drawing.new_tex()
+		drawing.wash()
 
 
 

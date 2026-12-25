@@ -2,9 +2,9 @@ class_name DrawTexture
 extends UnityComponent
 ## Port of DrawTexture.cs: something to draw on (the notepad) or a drawing
 ## (a page torn off it). The Unity "TextureDraw" shader multiplied the
-## background texture by a "_Drawing" texture; here the drawing is the
-## material's detail texture in multiply mode, a 512 x 512 image (256 x 256
-## on a torn page) that the pencil paints black.
+## background texture by a "_Drawing" texture; here the Drawing is the
+## material's detail texture in multiply mode, 512 x 512 (256 x 256 on a torn
+## page), and the pencil paints it black.
 ##
 ## The notepad starts on a blank page. The original's tutorial pages
 ## (Notepad*.tres) are not shown: the line at the bottom of the screen says
@@ -20,9 +20,11 @@ const PAPER_SCENE := "res://assets/Resources/prefabs/drawing/paper.tscn"
 const DRAWABLE_LAYER := 21  ## Unity layer "Drawable" (the notepad)
 
 var editable := true
-var image: Image
+var drawing: Drawing
+var image: Image:
+	get:
+		return drawing.image if drawing else null
 
-var _texture: ImageTexture
 var _material: StandardMaterial3D
 var _mesh: MeshInstance3D
 var _faces := PackedVector3Array()  ## mesh triangles, for the UV under the pencil
@@ -48,10 +50,9 @@ func _ready() -> void:
 	_material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
 	_mesh.set_surface_override_material(0, _material)
 	_read_faces()
-	if bool(field("initNewTexOnStart", 0)) or editable:
-		new_tex()
-	else:
-		set_image(_blank(SIZE))
+	var pencil := Drawing.Ink.square(Color.BLACK, BRUSH, STEP)
+	drawing = Drawing.new(body, Vector2i(SIZE, SIZE) if editable else PAGE.size, [pencil] as Array[Drawing.Ink])
+	_material.detail_albedo = drawing.texture
 
 
 static func of(node: Node) -> DrawTexture:
@@ -63,20 +64,11 @@ static func of(node: Node) -> DrawTexture:
 ## Paints the stroke under `uv` (the point the pencil touches), joining it
 ## to the previous point of the same stroke.
 func draw_at(uv: Vector2) -> void:
-	if image == null:
+	if drawing == null:
 		return
-	var px := Vector2i(int(uv.x * image.get_width()), int(uv.y * image.get_height()))
-	if _last_pixel != null:
-		var from: Vector2i = _last_pixel
-		var gap := Vector2(px - from).length()
-		if gap > STEP:
-			var steps := roundi(gap / STEP)
-			for j in steps:
-				var p := Vector2(from).lerp(Vector2(px), float(j) / steps)
-				_stamp(Vector2i(p))
+	var px := Vector2i(uv * Vector2(image.get_size()))
+	drawing.draw(0, px if _last_pixel == null else _last_pixel, px)
 	_last_pixel = px
-	_stamp(px)
-	_texture.update(image)
 
 
 ## SetLastDraw(zero): the next point starts a new stroke.
@@ -84,40 +76,30 @@ func end_stroke() -> void:
 	_last_pixel = null
 
 
-func _stamp(p: Vector2i) -> void:
-	image.fill_rect(Rect2i(p.x, p.y, BRUSH, BRUSH).intersection(Rect2i(0, 0, image.get_width(), image.get_height())), Color.BLACK)
-
-
-## NewTex: a clean white page.
-func new_tex() -> void:
-	set_image(_blank(SIZE))
+## NewTex: a clean white page, for everybody.
+func wash() -> void:
+	drawing.wipe()
 	end_stroke()
+	SharedWorld.wiped(drawing)
 
 
-func set_image(img: Image) -> void:
-	image = img
-	_texture = ImageTexture.create_from_image(image)
-	if _material:
-		_material.detail_albedo = _texture
-
-
-static func _blank(size: int) -> Image:
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	img.fill(Color.WHITE)
-	return img
-
-
-## MoveNotePageToPaper: tears the page off into a new paper (in the world,
-## at `xform`), and starts a clean page.
+## Tears the page off into a new paper (in the world, at `xform`), and starts
+## a clean page.
 func tear_page(xform: Transform3D) -> RigidBody3D:
 	var paper := (load(PAPER_SCENE) as PackedScene).instantiate() as RigidBody3D
+	paper.transform = xform
 	spawn_in_world(paper)
-	paper.global_transform = xform
-	var drawing := DrawTexture.of(paper)
-	if drawing:
-		drawing.set_image(image.get_region(PAGE))
-	new_tex()
+	move_page_to(paper)
 	return paper
+
+
+## MoveNotePageToPaper: what is drawn on the page is on `paper` from now on.
+func move_page_to(paper: Node) -> void:
+	var page := DrawTexture.of(paper)
+	if page:
+		page.drawing.copy(drawing, PAGE)
+	drawing.wipe()
+	end_stroke()
 
 
 # ------------------------------------------------------------ pencil UV ----

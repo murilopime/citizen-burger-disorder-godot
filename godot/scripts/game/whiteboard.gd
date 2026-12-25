@@ -10,6 +10,8 @@ extends StaticBody3D
 ##     eraser on the ledge: take it; anywhere else: stop.
 ##   - right mouse: rub out, whatever is in hand.
 ##   - Esc, Q or E: stop.
+## Online, several players can draw on it at the same time; what the others
+## draw with is seen going over the board.
 ##
 ## The node's -Z side is the front; its origin is the middle of the board.
 
@@ -18,6 +20,8 @@ const PIXELS := Vector2i(1024, 640)
 const THICK := 0.15
 const PEN_RADIUS := 4  ## pixels
 const RUB_RADIUS := 30
+const NOWHERE := Vector2i(-1, -1)
+const PUT_BACK_AFTER := 1000  ## ms after another player's last stroke with a pen or the eraser
 const COLORS: Array[Color] = [Color(0.08, 0.08, 0.1), Color(0.85, 0.1, 0.1), Color(0.1, 0.25, 0.85), Color(0.05, 0.55, 0.15)]
 const REACH := 10.0  ## how far away it can be used from (the counter is in between)
 const LEDGE_Y := -BOARD.y * 0.5 - 0.1
@@ -32,10 +36,12 @@ const HINT_USE := "Left mouse: draw, or take a pen or the eraser    Right mouse:
 var being_used := false
 var color := 0  ## index in COLORS of the pen in use
 var has_eraser := false  ## the eraser is in hand instead of the pen
-var image: Image
+var drawing: Drawing  ## its inks are the COLORS, and last the eraser
+var image: Image:
+	get:
+		return drawing.image
 var test_cursor = null  ## Vector2: stands in for the mouse in the tools' checks
 
-var _texture: ImageTexture
 var _pens: Array[Node3D] = []
 var _pen_homes: Array[Transform3D] = []
 var _eraser: Node3D
@@ -46,15 +52,17 @@ var _glide := 0.0  ## 0 = the player's eyes, 1 = in front of the board
 var _hint: HintLine
 var _spent: Array[StringName] = []  ## buttons whose press already did something
 var _stroke := &""  ## the button drawing or rubbing now
-var _last_pixel := Vector2.INF
-var _changed := false
+var _last_pixel := NOWHERE
+var _others := {}  ## ink -> [the pixel another player last used it at, until when it is shown there]
 
 
 func _ready() -> void:
 	name = "Whiteboard"
-	image = Image.create(PIXELS.x, PIXELS.y, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
-	_texture = ImageTexture.create_from_image(image)
+	var inks: Array[Drawing.Ink] = []
+	for ink in COLORS:
+		inks.append(Drawing.Ink.disc(ink, PEN_RADIUS))
+	inks.append(Drawing.Ink.disc(Color.WHITE, RUB_RADIUS))
+	drawing = Drawing.new(self, PIXELS, inks)
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	shape.shape.size = Vector3(BOARD.x, BOARD.y, THICK)
@@ -68,7 +76,7 @@ func _ready() -> void:
 	quad.size = BOARD
 	face.mesh = quad
 	var paint := StandardMaterial3D.new()
-	paint.albedo_texture = _texture
+	paint.albedo_texture = drawing.texture
 	paint.roughness = 0.6
 	face.material_override = paint
 	face.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -THICK * 0.5 - 0.005))
@@ -110,10 +118,8 @@ func _process(delta: float) -> void:
 		_hint.show_text(HINT_LOOK if p else "")
 		if p and _clicked(&"grab_left"):
 			start_using(p)
+	_show_others()
 	_move_camera(delta)
-	if _changed:
-		_changed = false
-		_texture.update(image)
 
 
 func _input(event: InputEvent) -> void:
@@ -174,14 +180,14 @@ func _use() -> void:
 			return
 	elif _clicked(&"grab_right") and hit != null and _stroke == &"":
 		_stroke = &"grab_right"
-		_last_pixel = Vector2.INF
+		_last_pixel = NOWHERE
 	if _stroke != &"":
 		if hit == null:
-			_last_pixel = Vector2.INF  # ran off the edge: do not join it up on return
+			_last_pixel = NOWHERE  # ran off the edge: do not join it up on return
 		else:
-			var px: Vector2 = hit["pixel"]
+			var px := Vector2i(hit["pixel"])
 			if px != _last_pixel:
-				paint(_last_pixel if _last_pixel != Vector2.INF else px, px, _rubbing())
+				paint(_last_pixel if _last_pixel != NOWHERE else px, px, _rubbing())
 				_last_pixel = px
 	_show_tool(hit)
 	if _stroke != &"" and not Input.is_action_pressed(_stroke):
@@ -202,31 +208,22 @@ func press(from: Vector3, dir: Vector3) -> bool:
 	if _on_board(from, dir) == null:
 		return false
 	_stroke = &"grab_left"
-	_last_pixel = Vector2.INF
+	_last_pixel = NOWHERE
 	return true
 
 
 ## Draws (or rubs out) from one pixel of the board to another.
-func paint(from: Vector2, to: Vector2, rub := false) -> void:
-	var radius := RUB_RADIUS if rub else PEN_RADIUS
-	var ink := Color.WHITE if rub else COLORS[color]
-	var steps := maxi(ceili(from.distance_to(to) / (radius * 0.5)), 1)
-	for i in steps + 1:
-		_dot(Vector2i(from.lerp(to, float(i) / steps)), radius, ink)
-	_changed = true
+func paint(from: Vector2i, to: Vector2i, rub := false) -> void:
+	drawing.draw(COLORS.size() if rub else color, from, to)
+
+
+## Another player has just used this ink at `pixel`.
+func used_by_other(ink: int, pixel: Vector2i) -> void:
+	_others[ink] = [pixel, Time.get_ticks_msec() + PUT_BACK_AFTER]
 
 
 func _rubbing() -> bool:
 	return has_eraser or _stroke == &"grab_right"
-
-
-func _dot(at: Vector2i, radius: int, ink: Color) -> void:
-	var all := Rect2i(Vector2i.ZERO, PIXELS)
-	for y in range(-radius, radius + 1):
-		var half := int(sqrt(float(radius * radius - y * y)))
-		var row := Rect2i(at.x - half, at.y + y, half * 2 + 1, 1).intersection(all)
-		if row.has_area():
-			image.fill_rect(row, ink)
 
 
 ## Where a ray meets the front of the board: {"point": world position,
@@ -255,21 +252,39 @@ func _show_tool(hit: Variant) -> void:
 	_put_back()
 	if hit == null:
 		return
-	var inv := global_transform.affine_inverse()
-	var at: Vector3 = inv * (hit["point"] as Vector3)
-	if _rubbing():
+	_hold_to_board(COLORS.size() if _rubbing() else color, global_transform.affine_inverse() * (hit["point"] as Vector3))
+
+
+## The pen or the eraser of this ink, at a place on the front of the board.
+func _hold_to_board(ink: int, at: Vector3) -> void:
+	if ink == COLORS.size():
 		_eraser.transform = Transform3D(Basis(), at + Vector3(0, 0, -0.14))
 	else:
 		# Its tip on the board, leaning out, right and down; up near the bottom,
 		# so it does not go through the ledge.
 		var out := Vector3(-0.45, lerpf(0.55, -0.55, smoothstep(-1.8, -0.8, at.y)), -0.7).normalized()
-		_pens[color].transform = Transform3D(Basis.looking_at(-out), at + out * 0.5)
+		_pens[ink].transform = Transform3D(Basis.looking_at(-out), at + out * 0.5)
 
 
 func _put_back() -> void:
 	for i in _pens.size():
 		_pens[i].transform = _pen_homes[i]
 	_eraser.transform = _eraser_home
+
+
+## What the other players draw with. (There is one of each pen: the one in
+## this player's hand stays there.)
+func _show_others() -> void:
+	if _others.is_empty():
+		return
+	if not being_used:
+		_put_back()
+	for ink: int in _others.keys():
+		if Time.get_ticks_msec() > _others[ink][1]:
+			_others.erase(ink)
+		elif not being_used or ink != (COLORS.size() if _rubbing() else color):
+			var at := (Vector2(0.5, 0.5) - Vector2(_others[ink][0]) / Vector2(PIXELS)) * BOARD
+			_hold_to_board(ink, Vector3(at.x, at.y, -THICK * 0.5))
 
 
 ## Glides between the player's eyes and the place in front of the board.

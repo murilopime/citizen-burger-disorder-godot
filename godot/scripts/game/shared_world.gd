@@ -1,9 +1,9 @@
 class_name SharedWorld
 extends Node
 ## Keeps the loose things (food, plates, boxes, tips, extinguishers, the
-## notepad), the customers, the rats, the delivery truck, fire and the
-## kitchen's fixtures (the register, the monitor, the tables, the clock) the
-## same in every game of an online match.
+## notepad), the customers, the rats, the delivery truck, fire, the kitchen's
+## fixtures (the register, the monitor, the tables, the clock) and what is
+## drawn the same in every game of an online match.
 ##
 ## The host's game is the real one: only there things fall, stick together,
 ## cook, and are made and removed. The guests' things are pictures, moved
@@ -16,9 +16,9 @@ extends Node
 ## A guest's own hands do not wait for the host: what they pick up comes
 ## along at once, and what they let go of falls at once, while the host is
 ## asked (_ask_grab, _ask_let_go). When somebody else was first, the hand
-## lets go again.
+## lets go again. What a guest draws shows at once too.
 
-enum Happening { NEW, GONE, HELD, LET_GO, STUCK, REST, LOOK, FIXTURE, ARMS }
+enum Happening { NEW, GONE, HELD, LET_GO, STUCK, REST, LOOK, FIXTURE, ARMS, DRAWN, TORN, PICTURE }
 
 const TELL_EVERY := 2  ## physics steps between telling where things are
 const PEOPLE_EVERY := 4  ## (people walk steadily, and there are many)
@@ -32,6 +32,7 @@ const GUESS_AT_MOST := 2.5  ## seconds a guest lets a thing it let go of fall by
 const SMOOTH := 0.12  ## seconds in which a thing that is off slides to its place
 const OPENED_BOX := "opened box"  ## (these two are put together by scripts, not scenes)
 const BIG_FIRE := "big fire"
+const WHITEBOARD := 0  ## in place of the id of a thing that is drawn on
 
 
 ## One loose thing, or a customer, a rat, a truck or a big fire.
@@ -54,16 +55,25 @@ class Thing:
 	var host_let_go := false  ## and the host's has begun to fall as well
 
 
+## A line drawn by the player here.
+class Stroke:
+	var on := 0  ## the thing, or WHITEBOARD
+	var ink := 0
+	var points := PackedInt32Array()  ## (Drawing.to_int)
+
+
 static var me: SharedWorld
 
 var game: Node  ## Game: has the players
 var things := {}  ## id -> Thing
 var fixtures: Array[UnityComponent] = []  ## parts of the level itself with a look()
+var board: Whiteboard
 var synced := false  ## guest: has got the host's world
 
 var _next_id := 1
 var _from_level := 0
 var _step := 0
+var _drawn: Array[Stroke] = []  ## here, and not told yet
 # The host's:
 var _guests: Array[int] = []  ## who has their level ready to follow this one
 var _news: Array = []
@@ -76,6 +86,8 @@ var _coming: Array = []  ## [[time, happening], ...] not shown yet
 var _moving := {}  ## id -> Thing that is not at rest
 var _noticing := {}  ## the areas that go on noticing what comes in, for sounds and bubbles
 var _empty_handed: Array = []  ## [[id, player, side], ...]: held by who is not in sight yet
+var _unsure := {}  ## id -> [Stroke, ...] drawn here, that the host has not told back yet
+var _new_pages: Array = []  ## [[page, side], ...] torn off here, without an id from the host yet
 
 
 func _enter_tree() -> void:
@@ -91,6 +103,7 @@ func _exit_tree() -> void:
 ## things in it are numbered in the order they are in: the same everywhere.
 func begin(in_game: Node, level: Node) -> void:
 	game = in_game
+	board = level.find_child("Whiteboard", false, false) as Whiteboard
 	for body: RigidBody3D in level.find_children("*", "RigidBody3D", true, false):
 		if _is_loose_thing(body):
 			_add(body, "")
@@ -180,6 +193,8 @@ func _make_picture(node: Node) -> void:
 
 func _physics_process(delta: float) -> void:
 	_step += 1
+	if _step % TELL_EVERY == 0 and (synced or Net.hosting()):
+		_tell_drawn()
 	if Net.hosting():
 		_look_for_changes()
 		_tell_happenings()
@@ -196,12 +211,16 @@ func _ready_for_world() -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not Net.hosting() or not Net.me.roster.has(id) or _guests.has(id):
 		return
+	_tell_drawn()
 	_tell_happenings()  # (what is new so far is in the world already)
 	var gone: Array[int] = []
 	var made: Array = []
 	var held: Array = []
 	var places := {}
 	var looks := {}
+	var pictures := {}
+	if board:
+		pictures[WHITEBOARD] = board.drawing.packed()
 	for i in range(1, _from_level + 1):
 		if not things.has(i):
 			gone.append(i)
@@ -212,12 +231,14 @@ func _ready_for_world() -> void:
 			places[thing.id] = _place(thing.body)
 		if not thing.looks.is_empty():
 			looks[thing.id] = thing.looks
+		if _drawing(thing.id):
+			pictures[thing.id] = _drawing(thing.id).packed()
 		var arm := _arm_holding(thing.body)
 		if arm:
 			held.append([thing.id, _player_id(arm.player), arm.side])
 	_stuck = _stuck.filter(func(s): return things.has(s[1]) and things.has(s[2]))
 	_receive_world.rpc_id(id, Net.now(), {"from_level": _from_level, "gone": gone, "made": made, "stuck": _stuck,
-			"places": places, "held": held, "looks": looks, "fixtures": _fixture_looks, "arms": _arms_on_fire})
+			"places": places, "held": held, "looks": looks, "fixtures": _fixture_looks, "arms": _arms_on_fire, "pictures": pictures})
 	_guests.append(id)
 
 
@@ -344,13 +365,21 @@ static func let_go(arm: PlayerArm, body: RigidBody3D) -> void:
 		thing.still = 0
 		me._news.append([Happening.LET_GO, thing.id, thing.told])
 	elif arm.player.is_local:
-		me._ask_let_go.rpc_id(1, thing.id, arm.side, _place(body))
-		thing.guess = 0.0
-		thing.host_let_go = false
-		thing.off = Vector3.ZERO
-		thing.off_turn = Quaternion.IDENTITY
-		me._moving[thing.id] = thing
-		body.freeze = false
+		me._let_fall(thing, arm.side)
+
+
+## Guest: this player's hand on this side let go of the thing.
+func _let_fall(thing: Thing, side: int) -> void:
+	_ask_let_go.rpc_id(1, thing.id, side, _place(thing.body))
+	thing.guess = 0.0
+	thing.host_let_go = false
+	thing.off = Vector3.ZERO
+	thing.off_turn = Quaternion.IDENTITY
+	_moving[thing.id] = thing
+	thing.body.freeze = false
+	# (A page that waited for its id still has the speed of its way to the hand.)
+	thing.body.linear_velocity = Vector3.ZERO
+	thing.body.angular_velocity = Vector3.ZERO
 
 
 ## `body` became a fixed part of `owner` (UnityComponent.attach_body_to).
@@ -442,6 +471,163 @@ static func _arm_holding(body: Node) -> PlayerArm:
 	return arm if is_instance_valid(arm) and arm is PlayerArm else null
 
 
+# --- drawings -----------------------------------------------------------------
+# All games draw the same strokes in the order the host got them in, so the
+# pictures are the same to the pixel. A guest's own strokes are there before
+# their turn: when somebody else's come first, they are drawn over them again
+# (_unsure), as they will be in the host's game.
+
+## The player here drew a line on `drawing`.
+static func drew(drawing: Drawing, ink: int, from: Vector2i, to: Vector2i) -> void:
+	if me == null or me._drawing(thing_of(drawing.on)) != drawing:
+		return
+	var stroke: Stroke = null if me._drawn.is_empty() else me._drawn[-1]
+	if stroke == null or stroke.on != thing_of(drawing.on) or stroke.ink != ink or stroke.points[-1] != Drawing.to_int(from):
+		stroke = me._begin_stroke(thing_of(drawing.on), ink)
+		me._drawn.append(stroke)
+		stroke.points.append(Drawing.to_int(from))
+	if to != from:
+		stroke.points.append(Drawing.to_int(to))
+
+
+func _begin_stroke(on: int, ink: int) -> Stroke:
+	var stroke := Stroke.new()
+	stroke.on = on
+	stroke.ink = ink
+	if Net.is_guest():
+		_unsure.get_or_add(on, []).append(stroke)
+	return stroke
+
+
+## The sink washed `drawing` clean.
+static func wiped(drawing: Drawing) -> void:
+	if me and Net.hosting():
+		me._tell_drawn()
+		me._news.append([Happening.DRAWN, thing_of(drawing.on), 1, Drawing.WIPE, PackedInt32Array()])
+
+
+## The page of `pad` was torn off and is now `page`, which `arm` takes next.
+## (A guest's page is there at once; the host makes it as well, and tells its id.)
+static func tore(pad: RigidBody3D, page: RigidBody3D, arm: PlayerArm) -> void:
+	if me == null:
+		return
+	me._tell_drawn()
+	if Net.hosting():
+		me._announce(page)
+		me._news.append([Happening.TORN, thing_of(page), thing_of(pad), me._player_id(arm.player)])
+	else:
+		me._begin_stroke(thing_of(pad), Drawing.WIPE)
+		me._new_pages.append([page, arm.side])
+		me._ask_tear.rpc_id(1, thing_of(pad), arm.side, _place(page))
+
+
+func _tell_drawn() -> void:
+	for stroke in _drawn:
+		if Net.hosting():
+			_news.append([Happening.DRAWN, stroke.on, 1, stroke.ink, stroke.points])
+		else:
+			_ask_draw.rpc_id(1, stroke.on, stroke.ink, stroke.points)
+	_drawn.clear()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ask_draw(on: int, ink: int, points: PackedInt32Array) -> void:
+	var drawing := _drawing(on)
+	if not Net.hosting() or drawing == null or ink < 0 or ink >= drawing.inks.size() \
+			or points.is_empty() or points.size() > Drawing.MOST_POINTS:
+		return
+	_tell_drawn()  # (what was drawn here before)
+	_draw(on, ink, points)
+	_news.append([Happening.DRAWN, on, multiplayer.get_remote_sender_id(), ink, points])
+
+
+## `side` is the free hand, that takes the page.
+@rpc("any_peer", "call_remote", "reliable")
+func _ask_tear(pad: int, side: int, place: Transform3D) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	var arm := _arm_of(from, side)
+	if not Net.hosting() or arm == null:
+		return
+	var holder := _arm_holding(things[pad].body) if things.has(pad) and _drawing(pad) else null
+	if holder and holder.player == arm.player and arm.held == null and ObjectUsable.of(holder.held) \
+			and place.is_finite() and place.origin.distance_to(arm.player.global_position) < REACH:
+		var page := DrawTexture.of(holder.held).tear_page(Transform3D(place.basis.orthonormalized(), place.origin))
+		tore(holder.held, page, arm)
+		_number_page.rpc_id(from, thing_of(page))
+		arm.grab(page)
+		return
+	_number_page.rpc_id(from, 0)
+	if _drawing(pad):
+		_tell_drawn()
+		_tell_happenings()
+		_receive_happenings.rpc_id(from, Net.now(), [[Happening.PICTURE, pad, _drawing(pad).packed()]])
+
+
+## Guest: the page torn off here is this thing in the host's game (0: there it
+## could not be torn off).
+@rpc("authority", "call_remote", "reliable")
+func _number_page(id: int) -> void:
+	var page: RigidBody3D = _new_pages[0][0]
+	var side: int = _new_pages[0][1]
+	_new_pages.pop_front()
+	var arm := _arm_holding(page)
+	if id == 0:
+		if arm:
+			arm.lose_hold()
+		page.queue_free()
+		return
+	var thing := Thing.new()
+	thing.id = id
+	thing.what = page.scene_file_path
+	thing.body = page
+	thing.trail.add(int(Net.me.shown_time()), _place(page), true)
+	things[id] = thing
+	page.set_meta("thing", id)
+	# What became of it in the meantime:
+	if arm == null:
+		_let_fall(thing, side)
+	elif arm.side != side:
+		_ask_let_go.rpc_id(1, id, side, _place(page))
+		grabbed(arm)
+
+
+func _drawing(on: int) -> Drawing:
+	if on == WHITEBOARD:
+		return board.drawing if board else null
+	var thing: Thing = things.get(on)
+	var paper := DrawTexture.of(thing.body) if thing and is_instance_valid(thing.body) else null
+	return paper.drawing if paper else null
+
+
+## Draws what another player drew.
+func _draw(on: int, ink: int, points: PackedInt32Array) -> void:
+	var drawing := _drawing(on)
+	drawing.stroke(ink, points)
+	if on == WHITEBOARD:
+		board.used_by_other(ink, drawing.to_point(points[-1]))
+
+
+## Guest: something happened to a drawing in the host's game.
+func _show_drawing(news: Array) -> void:
+	var on: int = news[2] if news[0] == Happening.TORN else news[1]
+	var drawing := _drawing(on)
+	if drawing == null:
+		return
+	match news[0]:
+		Happening.DRAWN when news[2] != Net.my_id():
+			_draw(on, news[3], news[4])
+		Happening.TORN when news[3] != Net.my_id():
+			DrawTexture.of(things[on].body).move_page_to(things[news[1]].body)
+		Happening.PICTURE:
+			drawing.unpack(news[2])
+			_unsure.get(on, []).pop_front()
+		_:
+			_unsure.get(on, []).pop_front()
+			return
+	for stroke: Stroke in _unsure.get(on, []):
+		drawing.stroke(stroke.ink, stroke.points)
+
+
 # --- the guests show ----------------------------------------------------------
 
 @rpc("authority", "call_remote", "reliable")
@@ -466,6 +652,8 @@ func _receive_world(time: int, world: Dictionary) -> void:
 	for i in world["fixtures"].size():
 		_happen([Happening.FIXTURE, i, world["fixtures"][i]], time)
 	_happen([Happening.ARMS, world["arms"]], time)
+	for on in world["pictures"]:
+		_happen([Happening.PICTURE, on, world["pictures"][on]], time)
 	for hold in world["held"]:
 		_happen([Happening.HELD] + hold, time)
 	synced = true
@@ -579,6 +767,9 @@ func _happen(news: Array, time: int) -> void:
 	if news[0] == Happening.ARMS:
 		_arms_on_fire = news[1]
 		return
+	if news[0] in [Happening.DRAWN, Happening.TORN, Happening.PICTURE]:
+		_show_drawing(news)
+		return
 	var thing: Thing = things.get(news[1])
 	if news[0] == Happening.NEW:
 		_make(news[1], news[2], news[3], time)
@@ -586,6 +777,7 @@ func _happen(news: Array, time: int) -> void:
 	if news[0] == Happening.GONE:
 		things.erase(news[1])
 		_moving.erase(news[1])
+		_unsure.erase(news[1])
 	if thing == null or not is_instance_valid(thing.body):
 		return
 	match news[0]:
@@ -653,6 +845,8 @@ func _forget_hold(thing: Thing) -> void:
 
 func _make(id: int, what: String, place: Transform3D, time: int) -> void:
 	var thing: Thing = things.get(id)
+	if thing and is_instance_valid(thing.body):
+		return  # (a page torn off here)
 	if thing == null:
 		thing = Thing.new()
 		thing.id = id

@@ -51,7 +51,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Kitchen: how done food is, dirty plates, the sink, the register, the monitor (with everybody's hands) and the delivery truck (`UnityComponent.look`)
   - [x] Customers, rats and the time of day; with four players the customers come a little faster, as in the original
   - [x] Fire: flames, smoke, big fires, burning arms, and the water of everybody's extinguisher
-  - [ ] Notepad and whiteboard
+  - [x] Drawings: what anybody writes on the notepad, tears off it or draws on the whiteboard, several at a time, is the same for everybody, also for who joins later; the pens and the eraser of the others are seen going over the board (`Drawing`)
   - [ ] Chat, and playing over a bad connection
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
@@ -83,7 +83,7 @@ that player's address and press Join. The host finds the addresses in the pause
 menu (Esc). The game uses UDP port 25001, as the original did, and asks the
 router to let it in; if the router does not do that, open the port by hand or
 put everybody on Radmin VPN or Hamachi. The host closing the game ends it for
-all. Everything is shared but drawings (everybody only sees their own yet).
+all. Everything is shared: the kitchen, the customers, fire and what is drawn.
 
 Tip: the arm points 30° above where you look (as in the original), so look
 down at the counter to reach food lying on it.
@@ -107,7 +107,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`), `res://tools/test_net_things.gd` (`-- carry`, `make` or `bad`), `res://tools/test_net_kitchen.gd` (`-- cook` or `order`), `res://tools/test_net_people.gd` (`-- eat` or `rats`) and `res://tools/test_net_fire.gd` (`-- burn` or `water`); these start more games by themselves to play with (`net_test.gd`).
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`), `res://tools/test_net_things.gd` (`-- carry`, `make` or `bad`), `res://tools/test_net_kitchen.gd` (`-- cook` or `order`), `res://tools/test_net_people.gd` (`-- eat` or `rats`), `res://tools/test_net_fire.gd` (`-- burn` or `water`) and `res://tools/test_net_drawing.gd` (`-- pad`, `board` or `bad`); these start more games by themselves to play with (`net_test.gd`).
 
 Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 

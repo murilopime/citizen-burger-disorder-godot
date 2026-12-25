@@ -195,8 +195,7 @@ func _use() -> void:
 		_stop_using()
 		return
 	if _clicked(&"grab_right"):
-		if not Net.is_guest():  # (drawings are not shared yet)
-			_tear_page()
+		_tear_page()
 		return
 	if _clicked(&"grab_left"):
 		if hit == null:
@@ -224,8 +223,9 @@ func _tear_page() -> void:
 	var arm := _other_arm()
 	var page := _body.global_transform
 	page.origin += page.basis.orthonormalized() * (PAGE_CENTER + Vector3(0, 0, 0.05))
-	var paper := _drawing.tear_page(page)
 	arm.drop()
+	var paper := _drawing.tear_page(page)
+	SharedWorld.tore(_body, paper, arm)
 	arm.grab(paper)
 	_stop_using()
 
