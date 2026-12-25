@@ -36,7 +36,7 @@ nothing to install.
   - [x] Flames follow what burns; many fires together start a big fire with smoke (`FireAnimate`, `FollowGameObject`)
   - [x] Fire extinguisher: hold it in one hand, press the other hand's grab button to spray (`FireInputController`); the sink also puts fires out
 - [x] Phase 5 — menus & UI (Unity `OnGUI` → Godot Control nodes)
-  - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music, with its camera fly-through (`MovementAnimation`); pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20, look inversion and the button hints at the bottom of the screen on or off, saved in `user://settings.cfg`
+  - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music, with its camera fly-through (`MovementAnimation`); pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20, look inversion, the button hints at the bottom of the screen and Debug Mode on or off, saved in `user://settings.cfg`
   - [x] Kitchen monitor: open orders per table, ingredient ordering for $20 (`Computer`); point a stretched-out hand at a button and click that hand's grab button
   - [x] Delivery truck: drives in about 10 s after an order (6 s in the original) and drops boxes of ingredients; touch a box with the hand to open it: its loose walls fall open on hinges (`TruckDriving`, `TruckContents`, `Box`)
 - [x] Phase 6 — improvements and bug fixes
@@ -81,6 +81,16 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 | Left mouse, arms in, looking at the whiteboard | Draw on it: left mouse draws, or takes a pen or the eraser from the ledge; right mouse always rubs out; click outside, Esc, Q or E to stop |
 | Enter | Online: talk to the others; Enter sends it, Esc drops it |
 | Esc | Pause menu (the game keeps running, as in the original) |
+
+### Debug Mode
+
+A switch in the options, off at first. It brings a Debug button in the main
+menu and the pause menu, with a skin preview: choose a picture (or drop one on
+the window) to see it on the body that players and customers share, and turn
+that with the mouse. When the picture is saved again in a drawing program, the
+preview follows. Start from
+`godot/assets/Resources/skins/TEMPLATE.png` (256 x 512). It only shows the
+picture: nobody wears it in the game.
 
 ### Together
 
@@ -127,7 +137,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`), `res://tools/test_net_things.gd` (`-- carry`, `make` or `bad`), `res://tools/test_net_kitchen.gd` (`-- cook` or `order`), `res://tools/test_net_people.gd` (`-- eat` or `rats`), `res://tools/test_net_fire.gd` (`-- burn` or `water`), `res://tools/test_net_drawing.gd` (`-- pad`, `board`, `bad` or `bad_stall`) and `res://tools/test_net_chat.gd` (`-- talk`), each also over a simulated bad connection with `bad` or `awful` after the name; these start more games by themselves to play with (`net_test.gd`).
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_debug.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`), `res://tools/test_net_things.gd` (`-- carry`, `make` or `bad`), `res://tools/test_net_kitchen.gd` (`-- cook` or `order`), `res://tools/test_net_people.gd` (`-- eat` or `rats`), `res://tools/test_net_fire.gd` (`-- burn` or `water`), `res://tools/test_net_drawing.gd` (`-- pad`, `board`, `bad` or `bad_stall`) and `res://tools/test_net_chat.gd` (`-- talk`), each also over a simulated bad connection with `bad` or `awful` after the name; these start more games by themselves to play with (`net_test.gd`).
 
 Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 

@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
 ## In-game menu of menu.cs (Esc): Resume, Options, Quit to Main Menu; online
-## also who is in and how to join.
+## also who is in and how to join, with Debug Mode on also Debug.
 ## Like the original it does not stop the game (the kitchen keeps running);
 ## it only frees the mouse.
 
@@ -12,6 +12,8 @@ static var is_open := false
 var _ui: Control
 var _main: HBoxContainer
 var _options: OptionsPanel
+var _debug: DebugPanel
+var _debug_button: Button
 
 
 func _ready() -> void:
@@ -38,10 +40,12 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 12)
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_main.add_child(buttons)
-	for item in [["Resume", close], ["Options", _show_options], ["Quit to Main Menu", _quit_to_menu]]:
+	for item in [["Resume", close], ["Options", _show_options], ["Debug", _show_debug], ["Quit to Main Menu", _quit_to_menu]]:
 		var b := UIStyle.button(item[0], 300)
 		b.pressed.connect(item[1])
 		buttons.add_child(b)
+		if item[0] == "Debug":
+			_debug_button = b
 
 	_options = OptionsPanel.new()
 	_options.visible = false
@@ -79,8 +83,20 @@ func _show_options() -> void:
 	_options.open()
 
 
+func _show_debug() -> void:
+	if _debug == null:  # (few ever need it)
+		_debug = DebugPanel.new()
+		_debug.closed.connect(_show_main)
+		_options.add_sibling(_debug)
+	_main.visible = false
+	_debug.visible = true
+
+
 func _show_main() -> void:
+	_debug_button.visible = GameSettings.debug_mode
 	_options.visible = false
+	if _debug:
+		_debug.visible = false
 	_main.visible = true
 
 

@@ -36,7 +36,16 @@ static func theme() -> Theme:
 	t.set_color("font_color", "Button", Color.WHITE)
 	t.set_color("font_color", "Label", Color.WHITE)
 	t.set_color("font_color", "CheckBox", Color.WHITE)
+	t.set_icon("unchecked", "CheckBox", _empty_box())
 	return t
+
+
+## (Godot's own can hardly be seen on a dark button.)
+static func _empty_box() -> ImageTexture:
+	var box := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	box.fill_rect(Rect2i(1, 1, 14, 14), Color(0.88, 0.88, 0.88))
+	box.fill_rect(Rect2i(3, 3, 10, 10), Color(0.1, 0.1, 0.1))
+	return ImageTexture.create_from_image(box)
 
 
 ## OnGUI drew big labels twice: a dark copy 2 px down-left, then white.

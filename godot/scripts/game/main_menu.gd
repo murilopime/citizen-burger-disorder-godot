@@ -1,7 +1,7 @@
 extends Node3D
 ## Main menu (menu.cs): the MainMenu scene as a backdrop with its music, the
 ## title, the version, a name for the player, and Play (alone) / Multiplayer /
-## Options / Quit. (The original logged in on the game's website.)
+## Options / Quit, with Debug Mode on also Debug. (The original logged in on the game's website.)
 
 const GAME := "res://scenes/game.tscn"
 
@@ -9,6 +9,8 @@ var _ui: Control
 var _main: Control
 var _options: OptionsPanel
 var _online: MultiplayerPanel
+var _debug: DebugPanel
+var _debug_button: Button
 var _name_edit: LineEdit
 
 
@@ -55,10 +57,13 @@ func _ready() -> void:
 	_name_edit.text_submitted.connect(func(_t): _play())
 	name_row.add_child(_name_edit)
 	_main.add_child(name_row)
-	for item in [["Play", _play], ["Multiplayer", _show_online], ["Options", _show_options], ["Quit", get_tree().quit]]:
+	for item in [["Play", _play], ["Multiplayer", _show_online], ["Options", _show_options], ["Debug", _show_debug], ["Quit", get_tree().quit]]:
 		var b := UIStyle.button(item[0], 360)
 		b.pressed.connect(item[1])
 		_main.add_child(b)
+		if item[0] == "Debug":
+			_debug_button = b
+			b.visible = GameSettings.debug_mode
 
 	_options = OptionsPanel.new()
 	_options.visible = false
@@ -99,7 +104,19 @@ func _show_options() -> void:
 	_options.open()
 
 
+func _show_debug() -> void:
+	if _debug == null:  # (few ever need it)
+		_debug = DebugPanel.new()
+		_debug.closed.connect(_show_main)
+		_options.add_sibling(_debug)
+	_main.visible = false
+	_debug.visible = true
+
+
 func _show_main() -> void:
+	_debug_button.visible = GameSettings.debug_mode
 	_options.visible = false
+	if _debug:
+		_debug.visible = false
 	_online.visible = false
 	_main.visible = true
