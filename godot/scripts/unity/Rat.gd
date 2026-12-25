@@ -19,8 +19,8 @@ const RUN_LAYERS_IGNORED: Array[int] = [8, 12, 13, 14, 20]
 const EXIT_REACHED := 15.0
 const AVOID_DISTANCE := 3.0
 const STUCK_AFTER := 2.0
-const SPEED_MIN := 9.0  ## units/s (the original rolled 300-500 "force")
-const SPEED_MAX := 13.0
+const SPEED_MIN := 12.0  ## units/s (the original rolled 300-500 "force")
+const SPEED_MAX := 16.0
 const STEER_GAIN := 8.0
 const TURN_SPEED := 10.0
 const STUNNED_AFTER_DROP := 1.5
@@ -165,6 +165,10 @@ func _physics_process(delta: float) -> void:
 		_escape()
 		return
 
+	# Another rat got it first: this one still has the food it came for. (Taking
+	# it from the other's mouth would leave a piece over, that calls one more.)
+	if is_instance_valid(_target_food) and is_instance_valid(_target_food.held_by_rat) and is_instance_valid(sent_for):
+		_target_food = null
 	if stolen_food == null and _target_food == null and food_in_sight and not defeated:
 		_target_food = food_in_sight
 		_food_best = INF
@@ -331,6 +335,7 @@ func _escape() -> void:
 ## Rat.CanSeeFood: food lying on the floor in plain sight within 10 units.
 ## (The original rats left bottom buns and burgers alone, but those still
 ## called rats, so a bun on the floor brought them for ever. These take it.)
+## The one it came for goes first, then what no other rat is after.
 func _can_see_food() -> Food:
 	var space := body.get_world_3d().direct_space_state
 	var sphere := SphereShape3D.new()
@@ -341,6 +346,7 @@ func _can_see_food() -> Food:
 	var me: Array[RID] = [body.get_rid()]
 	q.exclude = me
 	var mask := mask_without(SIGHT_LAYERS_IGNORED)
+	var best: Food = null
 	for hit in space.intersect_shape(q, 32):
 		var c: Object = hit.collider
 		var food := Food.of(c as Node)
@@ -357,8 +363,11 @@ func _can_see_food() -> Food:
 		var ray := PhysicsRayQueryParameters3D.create(body.global_position, fpos, mask, me)
 		var seen := space.intersect_ray(ray)
 		if not seen.is_empty() and seen.collider == c:
-			return food
-	return null
+			if food.body == sent_for:
+				return food
+			if best == null or is_wanted(best.body):
+				best = food
+	return best
 
 
 func find_exit() -> void:
