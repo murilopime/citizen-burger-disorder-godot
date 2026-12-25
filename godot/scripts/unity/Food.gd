@@ -33,6 +33,8 @@ var oven_cooked := false
 var body: Node3D
 var _material: Material
 var _original_color := Color.WHITE
+var _carried := false  ## in the game of a guest: a rat runs off with it
+var _layer := 0
 
 
 static func of(node: Node) -> Food:
@@ -108,13 +110,19 @@ func look() -> Variant:
 	var blend: Variant = _material.get_shader_parameter("blend") if _material is ShaderMaterial else 0.0
 	var c := _get_color()
 	return [snappedf(blend if blend != null else 0.0, LOOK_STEP),
-			Color(snappedf(c.r, LOOK_STEP), snappedf(c.g, LOOK_STEP), snappedf(c.b, LOOK_STEP), c.a)]
+			Color(snappedf(c.r, LOOK_STEP), snappedf(c.g, LOOK_STEP), snappedf(c.b, LOOK_STEP), c.a), is_instance_valid(held_by_rat) or _carried]
 
 
 func show_look(what: Variant) -> void:
 	if _material is ShaderMaterial:
 		_material.set_shader_parameter("blend", what[0])
 	_set_color(what[1])
+	if what[2] != _carried and body is RigidBody3D:
+		# A rat has it, or lost it: no hand can take it from the rat (Rat._grab).
+		_carried = what[2]
+		if _carried:
+			_layer = body.collision_layer
+		body.collision_layer = 0 if _carried else _layer
 
 
 func is_cooked() -> bool:

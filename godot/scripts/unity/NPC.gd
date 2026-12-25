@@ -90,6 +90,7 @@ var menu_wait_start_time := 0.0
 var food_wait_start_time := 0.0
 
 var body: RigidBody3D
+var skin := "1"  ## (npc.tscn's)
 
 var _entrance: Node3D
 var _avoid_nodes: Array[Node3D] = []
@@ -165,7 +166,17 @@ func set_wants(w: Wants) -> void:
 	currently_wants = w
 
 
+func look() -> Variant:
+	return skin
+
+
+func show_look(what: Variant) -> void:
+	if str(what).is_valid_filename():
+		set_skin(what)
+
+
 func set_skin(skin_name: String) -> void:
+	skin = skin_name
 	var path := SKIN % skin_name
 	var mesh := renderer()
 	if mesh and ResourceLoader.exists(path):

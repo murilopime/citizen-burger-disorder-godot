@@ -22,6 +22,13 @@ func _scenarios() -> Dictionary:
 	return {"carry": 25111, "make": 25113, "bad": 25115}
 
 
+## Nobody walks about: only what the checks do moves.
+func _host() -> void:
+	await super()
+	for spawner in current_scene.level.find_children("SpawnNPC", "Node", true, false):
+		spawner.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func carry() -> void:
 	await _everybody(["Ann", "Bob"])
 	await _wait(1.0)

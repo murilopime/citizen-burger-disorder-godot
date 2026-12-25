@@ -15,6 +15,8 @@ extends UnityComponent
 const START_HOUR := 8.0
 const END_HOUR := 22.0
 const SECONDS_PER_HOUR := 60.0
+const TELL_EVERY := 2.0  ## seconds between telling the guests the time
+const MAY_DIFFER := 0.5  ## seconds a guest's clock may be off
 const NIGHT_AMBIENT := Color(0.05, 0.05, 0.05)
 const NIGHT_LIGHT_FLOOR := 0.25
 const NIGHT_SKY_FLOOR := 0.12
@@ -39,6 +41,16 @@ var _clock: Label
 
 func is_for_show() -> bool:
 	return true
+
+
+## (Told every now and then: the clocks of the guests run by themselves.)
+func look() -> Variant:
+	return floorf(_elapsed / TELL_EVERY) * TELL_EVERY
+
+
+func show_look(what: Variant) -> void:
+	if absf(_elapsed - what) > MAY_DIFFER:
+		_elapsed = what
 
 
 func _ready() -> void:

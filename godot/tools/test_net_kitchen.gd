@@ -220,7 +220,8 @@ func _look() -> Dictionary:
 		if is_instance_valid(thing.body) and not thing.parts.is_empty():
 			out["looks"][thing.id] = thing.parts.map(func(p): return p.look())
 	for i in world.fixtures.size():
-		out["fixtures"][i] = world.fixtures[i].look()
+		# (The clocks run by themselves: see test_net_people.)
+		out["fixtures"][i] = world.fixtures[i].look() if not world.fixtures[i] is TimeOfDay else 0
 	if not Computer.computers.is_empty():
 		for slots in Computer.computers[0]._table_slots:
 			out["cards"] += slots.filter(func(s): return s.texture != null).size()

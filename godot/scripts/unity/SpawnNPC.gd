@@ -13,8 +13,9 @@ const SPAWN_RADIUS := 6.0
 const SPAWN_MIN_DELAY := 100.0
 const SPAWN_MAX_RAND := 40.0
 const CITIZEN_SPAWN_DELAY := 20.0
-## max(players, 3) in the original: the delay is divided by at least 3.
-const PLAYER_FACTOR := 3.0
+## More players, more customers: the delay is divided by how many play, but
+## by at least 3.
+const LEAST_PLAYERS := 3
 
 ## Shared by all spawners (static in Unity): when the next group is due.
 static var _group_clock := 0.0
@@ -57,7 +58,8 @@ func _physics_process(delta: float) -> void:
 		return
 	# Busier at some hours (TimeOfDay.SPAWN_MULTIPLIERS); 1 without a clock.
 	var rate := TimeOfDay.spawn_multiplier() if TimeOfDay.instance else 1.0
-	var delay := SPAWN_MIN_DELAY * (1.0 / (rate + 0.001)) / PLAYER_FACTOR
+	var players := maxi(Net.me.roster.size() if Net.hosting() else 1, LEAST_PLAYERS)
+	var delay := SPAWN_MIN_DELAY * (1.0 / (rate + 0.001)) / players
 	_next_group_at = _group_clock + delay + randf_range(0.0, SPAWN_MAX_RAND + 1.0)
 	if customers() >= MAX_CUSTOMERS:
 		return

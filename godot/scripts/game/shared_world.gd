@@ -1,8 +1,9 @@
 class_name SharedWorld
 extends Node
 ## Keeps the loose things (food, plates, boxes, tips, extinguishers, the
-## notepad), the delivery truck and the kitchen's fixtures (the register, the
-## monitor, the tables) the same in every game of an online match.
+## notepad), the customers, the rats, the delivery truck and the kitchen's
+## fixtures (the register, the monitor, the tables, the clock) the same in
+## every game of an online match.
 ##
 ## The host's game is the real one: only there things fall, stick together,
 ## cook, and are made and removed. The guests' things are pictures, moved
@@ -20,6 +21,7 @@ extends Node
 enum Happening { NEW, GONE, HELD, LET_GO, STUCK, REST, LOOK, FIXTURE }
 
 const TELL_EVERY := 2  ## physics steps between telling where things are
+const PEOPLE_EVERY := 4  ## (people walk steadily, and there are many)
 const LOOK_EVERY := 6  ## physics steps between looking whether a thing has changed
 const MOVED := 0.002  ## less than this (or this many radians) is lying still
 const TURNED := 0.004
@@ -31,7 +33,7 @@ const SMOOTH := 0.12  ## seconds in which a thing that is off slides to its plac
 const OPENED_BOX := "opened box"  ## (it is put together in Box, not a scene)
 
 
-## One loose thing, or a truck.
+## One loose thing, or a customer, a rat or a truck.
 class Thing:
 	var id := 0
 	var body: Node3D
@@ -115,9 +117,10 @@ static func _is_loose_thing(node: Node) -> bool:
 	return node is RigidBody3D and Player.PICKUP_GROUPS.any(func(g): return node.is_in_group(g))
 
 
-## What is shared as a thing: what can be picked up, and trucks.
+## What is shared as a thing: what can be picked up (rats too), people and
+## trucks.
 static func _is_shared(node: Node) -> bool:
-	return _is_loose_thing(node) or node is Node3D and node.scene_file_path == Computer.TRUCK
+	return _is_loose_thing(node) or node is Node3D and node.scene_file_path in [SpawnNPC.NPC_SCENE, Computer.TRUCK]
 
 
 static func _parts_of(node: Node) -> Array[UnityComponent]:
@@ -165,7 +168,7 @@ func _make_picture(node: Node) -> void:
 		node.process_mode = Node.PROCESS_MODE_DISABLED
 	elif node is Area3D and not _noticing.has(node):
 		node.set_deferred("monitoring", false)
-	elif _is_loose_thing(node):
+	elif node is RigidBody3D and _is_shared(node):
 		node.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		node.freeze = true
 
@@ -257,6 +260,8 @@ func _tell_places() -> void:
 	var packet := StreamPeerBuffer.new()
 	var count := 0
 	for thing: Thing in things.values():
+		if thing.what == SpawnNPC.NPC_SCENE and _step % PEOPLE_EVERY != 0:
+			continue
 		if thing.stuck or (thing.still > STILL_FOR and thing.body is RigidBody3D and thing.body.sleeping) or thing.body.has_meta("held_by"):
 			continue
 		var place := _place(thing.body)
@@ -360,7 +365,7 @@ func _ask_grab(id: int, side: int) -> void:
 	if not Net.hosting():
 		return
 	if arm == null or arm.held or thing == null or thing.stuck or not is_instance_valid(thing.body) \
-			or thing.body.is_queued_for_deletion() or thing.body.has_meta("held_by") or not _is_loose_thing(thing.body) \
+			or thing.body.is_queued_for_deletion() or thing.body.has_meta("held_by") or not _can_be_picked_up(thing.body) \
 			or thing.body.global_position.distance_to(arm.player.global_position) > REACH:
 		_refuse_grab.rpc_id(from, id)
 		return
@@ -376,6 +381,11 @@ func _ask_let_go(id: int, side: int, place: Transform3D) -> void:
 		arm.put_down(Transform3D(place.basis.orthonormalized(), place.origin))
 	else:
 		arm.drop()
+
+
+## (What a rat runs off with cannot be: it has no layer for a hand to find.)
+static func _can_be_picked_up(body: Node3D) -> bool:
+	return _is_loose_thing(body) and body.collision_layer != 0
 
 
 ## A guest's hand pushed a button of a fixture (the monitor).
