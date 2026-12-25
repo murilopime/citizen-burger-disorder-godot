@@ -8,7 +8,9 @@ extends SceneTree
 ##  5. what the hand holds does not go into a wall or a counter either, and is
 ##     let go on this side;
 ##  6. with the pause menu open the keys and clicks do nothing to the player,
-##     the hands or the things in them.
+##     the hands or the things in them;
+##  7. nothing that cannot be seen stops the hand (the level is full of
+##     barriers that only steer the customers).
 ## usage: godot --headless --path . --script res://tools/test_player.gd
 
 const PATTY := "res://assets/Resources/prefabs/food/patty.tscn"
@@ -39,6 +41,7 @@ func _init() -> void:
 	# 3. (Before anything is moved about.)
 	await create_timer(1.0).timeout
 	_check_level(player)
+	await _check_unseen(game, player)
 
 	# 1 and 2. In mid-air, with a wall of our own.
 	player.gravity = 0.0
@@ -232,6 +235,42 @@ func _check_level(player: Player) -> void:
 			out.append("%s at %s" % [b.name, b.global_position.snapped(Vector3.ONE * 0.1)])
 	player.global_position = home
 	_check(out.is_empty() and total > 100, "all %d loose things can be reached %s" % [total, out])
+
+
+## The unseen barriers: looking through each one, only things that show stop
+## the hand; and standing at the one behind the kitchen it has its full reach.
+func _check_unseen(game: Node, player: Player) -> void:
+	var arm := player.right_arm
+	var barriers := 0
+	var stops := []
+	for b: StaticBody3D in game.find_children("*", "StaticBody3D", true, false):
+		if _shows(b) or b.name.begins_with("invisibleFloor") or not (b.name.begins_with("invisibleWall") or b.collision_layer == 1 << 15):
+			continue
+		barriers += 1
+		var shape := b.find_children("*", "CollisionShape3D", false, false)[0] as CollisionShape3D
+		var t := shape.global_transform
+		var half: Vector3 = t.basis.z * (shape.shape as BoxShape3D).size.z * 0.5
+		var hit := arm._wall_between(t.origin - half - half.normalized(), t.origin + half + half.normalized())
+		if not hit.is_empty() and not _shows(hit.collider):
+			stops.append(b.name)
+	_check(barriers > 20 and stops.is_empty(), "none of the %d unseen barriers stops the hand %s" % [barriers, stops])
+	var home := player.global_transform
+	player.gravity = 0.0
+	player.velocity = Vector3.ZERO
+	var reach := []
+	for spot: Vector3 in [FAR, Vector3(20, STANDING, 27.5)]:
+		player.global_transform = Transform3D(Basis(Vector3.UP, PI), spot)
+		await _stretch(40)
+		reach.append(_tip(arm).distance_to(_eye(player)))
+	_check(absf(reach[0] - reach[1]) < 0.1, "behind the kitchen the arm reaches as far as in the open (%.2f, %.2f)" % reach)
+	Input.action_release("right_hand")
+	player.global_transform = home
+	player.gravity = 40.0
+	await physics_frame
+
+
+func _shows(b: Node) -> bool:
+	return b.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.is_visible_in_tree() and m.layers != 0)
 
 
 func _stretch(frames: int) -> void:

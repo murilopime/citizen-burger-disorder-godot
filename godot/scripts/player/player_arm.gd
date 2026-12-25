@@ -118,7 +118,7 @@ func _side_room() -> float:
 
 ## Walls, counters and other things that never move, on the way there.
 func _wall_between(from: Vector3, to: Vector3) -> Dictionary:
-	return UnityComponent.linecast(player.get_world_3d(), from, to, UnityComponent.mask_without([8, 12, 13, 14]))
+	return UnityComponent.seen_wall(player.get_world_3d(), from, to)
 
 
 ## Whether the hand can get to `body` without going through a wall: its
@@ -302,8 +302,7 @@ func drop() -> void:
 ## side of the counter the player is looking at instead.
 func _drop_point(point: Vector3) -> Vector3:
 	var eye := player.camera.global_position
-	var mask := UnityComponent.mask_without([8, 12, 13, 14])
-	var hit := UnityComponent.linecast(player.get_world_3d(), eye, point, mask)
+	var hit := _wall_between(eye, point)
 	if hit.is_empty():
 		return point
 	var normal: Vector3 = hit.normal

@@ -90,6 +90,18 @@ static func destroy_attached(body: Node3D) -> void:
 	body.queue_free()
 
 
+## Unity layers of what a hand or water goes through: Player, InvisibleWall,
+## NPC, Node, NodeBlockingWall (unseen barriers that only steered the NPCs).
+const UNSEEN_LAYERS: Array[int] = [8, 12, 13, 14, 15]
+
+
+## linecast() against the walls and counters that can be seen.
+static func seen_wall(world: World3D, from: Vector3, to: Vector3) -> Dictionary:
+	var hit := linecast(world, from, to, mask_without(UNSEEN_LAYERS))
+	# (One of the level's unseen walls is on the layer of the real ones.)
+	return {} if not hit.is_empty() and hit.collider.name.begins_with("invisibleWall") else hit
+
+
 ## Physics.Linecast against the static world: triggers and every moving body
 ## (props, players, NPCs) are ignored. Returns the hit, or {} when clear.
 static func linecast(world: World3D, from: Vector3, to: Vector3, mask := 0xFFFFFFFF) -> Dictionary:

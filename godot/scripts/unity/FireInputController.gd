@@ -77,7 +77,7 @@ func spray(dir := Vector3.ZERO) -> int:
 	for i in steps + 1:
 		var p := from + dir * (SPRAY_RANGE * i / steps)
 		# Water stops at walls and counters.
-		if i > 0 and not linecast(body.get_world_3d(), from, p).is_empty():
+		if i > 0 and not seen_wall(body.get_world_3d(), from, p).is_empty():
 			break
 		q.transform = Transform3D(Basis(), p)
 		for hit in space.intersect_shape(q, 16):

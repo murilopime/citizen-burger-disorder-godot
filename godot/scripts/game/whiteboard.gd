@@ -134,7 +134,7 @@ func _player_looking() -> Player:
 		var hit = _on_board(eye, p.camera_forward())
 		if hit == null or eye.distance_to(hit["point"]) > REACH:
 			continue
-		var wall := UnityComponent.linecast(get_world_3d(), eye, hit["point"], UnityComponent.mask_without([8, 12, 13, 14]))
+		var wall := UnityComponent.seen_wall(get_world_3d(), eye, hit["point"])
 		if wall.is_empty() or wall.collider == self:
 			return p
 	return null
