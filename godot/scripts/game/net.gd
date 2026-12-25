@@ -212,6 +212,10 @@ func _on_authenticating(id: int) -> void:
 	var peer := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
 	if peer:
 		peer.set_timeout(0, LOST_AFTER / 2, LOST_AFTER)
+		# Left alone, ENet throws unreliable packets away as soon as answers
+		# take a little longer than before, up to all of them for a second:
+		# players and things then stood still and jumped.
+		peer.throttle_configure(1000, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
 	if state == State.JOINING:
 		_send_auth(id, {"protocol": protocol, "name": _my_name})
 
