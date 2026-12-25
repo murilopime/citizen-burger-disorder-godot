@@ -13,6 +13,7 @@ extends Node3D
 ## floating beside the hand.)
 const PAGE_OFFSET := Vector3(0.0, 0.75, 0.15)
 const GLIDE_TIME := 0.45
+const HAND_HALF := 0.3  ## from the middle of the hand to its end
 
 @onready var hand: Node3D = $Hand
 
@@ -42,6 +43,7 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 	if Input.is_action_just_pressed(arm_action):
 		visible = true
 		global_transform = Transform3D(player.aim_basis(), _rest_position(1.0))
+		_stay_out_of_walls()
 	elif Input.is_action_pressed(arm_action):
 		_aim(delta)
 	elif Input.is_action_just_released(arm_action):
@@ -80,10 +82,47 @@ func _update_keeping(delta: float, arm_action: StringName, grab_action: StringNa
 
 func _aim(delta: float) -> void:
 	var reach := extra_reach * absf(player.pitch) / player.max_pitch
-	var target := _rest_position(1.5) + player.camera_forward() * reach
+	var target := _rest_position(1.5, _side_room()) + player.camera_forward() * reach
 	global_position = global_position.lerp(target, minf(25.0 * delta, 1.0))
 	var target_basis := player.aim_basis(30.0)
 	global_basis = global_basis.orthonormalized().slerp(target_basis, minf(20.0 * delta, 1.0))
+	_stay_out_of_walls()
+
+
+## Something solid between the shoulder and the end of the hand: pull the arm
+## back to the shoulder until the hand only touches it. (The original's hand
+## went through walls and counters.)
+func _stay_out_of_walls() -> void:
+	var shoulder := player.global_position + player.right() * side * _side_room() + Vector3.UP * 1.5
+	var tip := hand.global_position + _hand_forward() * HAND_HALF
+	var hit := _wall_between(shoulder, tip)
+	if not hit.is_empty():
+		global_position += hit.position - tip + (shoulder - tip).normalized() * 0.05
+
+
+## How far to the side the arm goes: 1, or less next to a wall.
+func _side_room() -> float:
+	var from := player.global_position + Vector3.UP * 1.5
+	var hit := _wall_between(from, from + player.right() * side * (1.0 + HAND_HALF))
+	return 1.0 if hit.is_empty() else maxf(from.distance_to(hit.position) - HAND_HALF, 0.0)
+
+
+## Walls, counters and other things that never move, on the way there.
+func _wall_between(from: Vector3, to: Vector3) -> Dictionary:
+	return UnityComponent.linecast(player.get_world_3d(), from, to, UnityComponent.mask_without([8, 12, 13, 14]))
+
+
+## Whether the hand can get to `body` without going through a wall: its
+## middle or its top is in plain sight of the hand or of the eyes. (Its top
+## too, as things may sink a little into what they lie on.)
+func _can_reach(body: RigidBody3D) -> bool:
+	var box := BurgerStacking._visual_aabb(body)
+	var middle := box.get_center()
+	for from in [hand.global_position, player.head.global_position]:
+		for to in [middle, middle + Vector3.UP * (box.size.y * 0.5 + 0.02)]:
+			if _wall_between(from, to).is_empty():
+				return true
+	return false
 
 
 ## Makes the held notepad or page glide to its new place (and the click that
@@ -93,8 +132,8 @@ func start_glide() -> void:
 	_wait_release = true
 
 
-func _rest_position(up: float) -> Vector3:
-	return player.global_position + player.right() * side + Vector3.UP * up + player.forward()
+func _rest_position(up: float, out := 1.0) -> Vector3:
+	return player.global_position + player.right() * side * out + Vector3.UP * up + player.forward()
 
 
 func _hand_forward() -> Vector3:
@@ -122,7 +161,7 @@ func _try_grab() -> void:
 		if body == null or body.has_meta("held_by"):
 			continue
 		var d := from.distance_squared_to(body.global_position)
-		if d < best_d:
+		if d < best_d and _can_reach(body):
 			best_d = d
 			best = body
 	if best:

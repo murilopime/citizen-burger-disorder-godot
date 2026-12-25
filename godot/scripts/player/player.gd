@@ -7,6 +7,8 @@ extends CharacterBody3D
 ## "Physics"/"PhysicsFood" object in front of the hand; let go to drop it.
 
 const PICKUP_GROUPS := ["Physics", "PhysicsFood"]
+const SKIN := "res://assets/Resources/skins/materials/%s.tres"
+const STAFF_SKINS := 7
 
 @export var move_speed := 12.0
 @export var run_multiplier := 1.3
@@ -23,17 +25,11 @@ const PICKUP_GROUPS := ["Physics", "PhysicsFood"]
 @onready var right_arm: PlayerArm = $RightArm
 
 var pitch := 0.0  ## degrees, positive = looking up
+var skin := ""  ## the uniform: a name in assets/Resources/skins/materials ("" = the scene's)
 
 
 func _ready() -> void:
-	# FirstPersonControl.Start mirrors the skin (texture scale -1, offset 1).
-	var body_mesh := $Body as MeshInstance3D
-	var skin := body_mesh.get_surface_override_material(0)
-	if skin is StandardMaterial3D:
-		skin = skin.duplicate()
-		skin.uv1_scale = Vector3(-1, 1, 1)
-		skin.uv1_offset = Vector3(1, 0, 0)
-		body_mesh.set_surface_override_material(0, skin)
+	_put_on_skin()
 	camera.current = true
 	camera.fov = base_fov
 	for arm in [left_arm, right_arm]:
@@ -41,6 +37,25 @@ func _ready() -> void:
 		arm.top_level = true
 		arm.hide_arm()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## SpawnPlayer.Spawn: one of the seven staff uniforms by chance (the author
+## had his own).
+static func random_skin(username: String) -> String:
+	return "Kritz" if username == "Kritz" else "%dstaff" % randi_range(1, STAFF_SKINS)
+
+
+func _put_on_skin() -> void:
+	var body_mesh := $Body as MeshInstance3D
+	var mat := body_mesh.get_surface_override_material(0)
+	if skin != "" and ResourceLoader.exists(SKIN % skin):
+		mat = load(SKIN % skin)
+	# FirstPersonControl.Start mirrors the skin (texture scale -1, offset 1).
+	if mat is StandardMaterial3D:
+		mat = mat.duplicate()
+		mat.uv1_scale = Vector3(-1, 1, 1)
+		mat.uv1_offset = Vector3(1, 0, 0)
+		body_mesh.set_surface_override_material(0, mat)
 
 
 func _unhandled_input(event: InputEvent) -> void:

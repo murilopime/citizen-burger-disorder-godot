@@ -8,6 +8,9 @@ extends UnityComponent
 ## The original only faded the ambient light; the Godot level is lit mostly
 ## by its directional lights, so those are dimmed along with it (never below
 ## NIGHT_LIGHT_FLOOR, so the kitchen stays playable), and so is the sky.
+##
+## It also puts up the sky: the "Skybox" of the original's Main Camera
+## (Sunny2: blue with clouds), which the converter does not translate.
 
 const START_HOUR := 8.0
 const END_HOUR := 22.0
@@ -15,6 +18,9 @@ const SECONDS_PER_HOUR := 60.0
 const NIGHT_AMBIENT := Color(0.05, 0.05, 0.05)
 const NIGHT_LIGHT_FLOOR := 0.25
 const NIGHT_SKY_FLOOR := 0.12
+const SKY_SHADER := "res://scripts/game/cloudy_sky.gdshader"
+const SKY_PICTURE := "res://assets/Texture2D/Sunny2_%s.png"
+const SKY_SIDES: Array[String] = ["front", "back", "left", "right", "up", "down"]
 ## SpawnNPC.timeOfDaySpawnMultipliers: customer rate over the day, from
 ## opening (first) to closing (last).
 const SPAWN_MULTIPLIERS: Array[float] = [0.5, 1.0, 1.2, 0.5, 2.0, 0.9, 1.5, 1.0]
@@ -26,8 +32,6 @@ static var current_time := START_HOUR
 var _elapsed := 0.0
 var _env: Environment
 var _day_ambient := Color.WHITE
-var _day_background := Color.WHITE
-var _day_fog := Color.WHITE
 var _lights: Array[DirectionalLight3D] = []
 var _light_energy: Array[float] = []
 var _clock: Label
@@ -42,8 +46,7 @@ func _ready() -> void:
 		_env = we.environment.duplicate()  # do not edit the shared resource
 		we.environment = _env
 		_day_ambient = _env.ambient_light_color
-		_day_background = _env.background_color
-		_day_fog = _env.fog_light_color
+		_put_up_sky()
 	for l in root.find_children("*", "DirectionalLight3D", true, false):
 		_lights.append(l)
 		_light_energy.append((l as DirectionalLight3D).light_energy)
@@ -70,6 +73,23 @@ func _process(delta: float) -> void:
 	_apply()
 
 
+func _put_up_sky() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = load(SKY_SHADER)
+	for side in SKY_SIDES:
+		mat.set_shader_parameter(side, load(SKY_PICTURE % side))
+	var sky := Sky.new()
+	sky.sky_material = mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_32  # only looked at, never reflected
+	_env.background_mode = Environment.BG_SKY
+	_env.sky = sky
+	# As in Unity, the sky neither lights the level nor is hidden by the fog
+	# (so thin over the length of the level that it does not show).
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	_env.fog_enabled = false
+
+
 ## 1 = full daylight, 0 = night (TimeOfDay.Update's two lerps).
 static func daylight(hours: float) -> float:
 	if hours > 12.0:
@@ -93,10 +113,7 @@ func _apply() -> void:
 	var d := daylight(current_time)
 	if _env:
 		_env.ambient_light_color = NIGHT_AMBIENT.lerp(_day_ambient, d)
-		# The sky is the background colour seen through the fog: darken it too.
-		var sky := lerpf(NIGHT_SKY_FLOOR, 1.0, d)
-		_env.background_color = _day_background * Color(sky, sky, sky)
-		_env.fog_light_color = _day_fog * Color(sky, sky, sky)
+		_env.background_energy_multiplier = lerpf(NIGHT_SKY_FLOOR, 1.0, d)
 	for i in _lights.size():
 		if is_instance_valid(_lights[i]):
 			_lights[i].light_energy = _light_energy[i] * lerpf(NIGHT_LIGHT_FLOOR, 1.0, d)

@@ -13,6 +13,8 @@ func _ready() -> void:
 		level_camera.current = false
 	var spawn := level.find_child("Spawn", false, false) as Node3D
 	var player := PLAYER_SCENE.instantiate() as Player
+	GameSettings.ensure_loaded()
+	player.skin = Player.random_skin(GameSettings.username)
 	add_child(player)
 	if spawn:
 		player.global_position = spawn.global_position
