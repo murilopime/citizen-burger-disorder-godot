@@ -105,6 +105,11 @@ static func make_opened_box(like: RigidBody3D) -> RigidBody3D:
 	box.collision_mask = like.collision_mask
 	_add_panel(box, load(BOX_MATERIAL), Transform3D(Basis(), Vector3(0, -WALL / 2 + THICK / 2, 0)),
 		Vector3(WALL, THICK, WALL))
+	# Held like the closed box, a bit over the hand (PlayerArm.grab reads this).
+	var pickup := Node.new()
+	pickup.name = "PickupObject"
+	pickup.set_meta("unity_fields", {"heldPositionOffset": Vector3(0, 1, 1), "heldRotateXOffset": -30.0})
+	box.add_child(pickup)
 	return box
 
 

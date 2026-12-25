@@ -119,6 +119,24 @@ func _init() -> void:
 		_check(arm.held == null and into < 0.05, "and is let go on this side of it (%.2f)" % into)
 		thing.queue_free()
 	wall.global_position = FAR + Vector3(0, 0, -20)
+	var closed := (load("res://assets/Resources/prefabs/misc/box.tscn") as PackedScene).instantiate() as RigidBody3D
+	game.add_child(closed)
+	var opened := Box.make_opened_box(closed)
+	game.add_child(opened)
+	var over: Array[Vector3] = []
+	for thing: RigidBody3D in [closed, opened]:
+		Input.action_press("grab_right")
+		arm.grab(thing)
+		if thing == opened:
+			Box.start_opening(opened)
+		await _stretch(60)
+		over.append(thing.global_position - arm.hand.global_position)
+		Input.action_release("grab_right")
+		await _stretch(3)
+	_check(over[0].distance_to(over[1]) < 0.05, "an opened box is held where a closed one is (%s and %s from the hand)" % over)
+	if is_instance_valid(closed):
+		closed.queue_free()
+	opened.queue_free()
 	var plate := (load("res://assets/Resources/prefabs/plates/plate.tscn") as PackedScene).instantiate() as RigidBody3D
 	game.add_child(plate)
 	Input.action_press("grab_right")

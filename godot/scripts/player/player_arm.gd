@@ -260,13 +260,19 @@ func _held_half(rot: Basis, dir: Vector3) -> float:
 	return _held_box.size.dot((rot.inverse() * dir).abs()) * 0.5
 
 
-## The box round everything `body` shows, in the body's own directions.
+## The box round everything `body` shows, in the body's own directions. Parts
+## that hang loose from it (the walls of an opened box) do not count.
 static func _own_box(body: RigidBody3D) -> AABB:
 	var box := AABB()
 	var first := true
 	var inv := Transform3D(body.global_basis.orthonormalized(), body.global_position).affine_inverse()
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		if m.is_visible_in_tree() and m.layers != 0:
+		var loose := false
+		var part: Node = m
+		while part != body and not loose:
+			loose = part is Node3D and part.top_level
+			part = part.get_parent()
+		if m.is_visible_in_tree() and m.layers != 0 and not loose:
 			var b: AABB = inv * m.global_transform * m.get_aabb()
 			box = b if first else box.merge(b)
 			first = false
@@ -300,6 +306,5 @@ func _drop_point(point: Vector3) -> Vector3:
 	var hit := UnityComponent.linecast(player.get_world_3d(), eye, point, mask)
 	if hit.is_empty():
 		return point
-	var size := BurgerStacking._visual_aabb(held).size
 	var normal: Vector3 = hit.normal
-	return hit.position + normal * (size.dot(normal.abs()) * 0.5 + 0.05)
+	return hit.position + normal * (_held_half(held.global_basis.orthonormalized(), normal) + 0.05)
