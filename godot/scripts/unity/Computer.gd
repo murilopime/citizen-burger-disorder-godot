@@ -55,6 +55,22 @@ func _exit_tree() -> void:
 	computers.erase(self)
 
 
+func is_for_show() -> bool:
+	return true
+
+
+func look() -> Variant:
+	return tab
+
+
+func show_look(what: Variant) -> void:
+	_open_tab(what)
+
+
+func has_button(text: String) -> bool:
+	return _buttons.has(text)
+
+
 func _find_register() -> void:
 	var root := get_tree().current_scene if get_tree().current_scene else get_tree().root
 	var reg := root.find_child("!Register", true, false)
@@ -127,11 +143,17 @@ func button_at(pixel: Vector2) -> String:
 func press(text: String) -> void:
 	print_debug("Pressed '%s'" % text)
 	if text == "ORDERS" or text == "DELIVERY":
-		tab = text
-		_orders_view.visible = text == "ORDERS"
-		_delivery_view.visible = text == "DELIVERY"
+		_open_tab(text)
+	if Net.is_guest():
+		SharedWorld.ask_press(self, text)
 	elif SUPPLIERS.has(text):
 		order_truck(SUPPLIERS.find(text))
+
+
+func _open_tab(text: String) -> void:
+	tab = text
+	_orders_view.visible = text == "ORDERS"
+	_delivery_view.visible = text == "DELIVERY"
 
 
 ## Sends a truck with boxes from supplier `contents` (Box.Contents), unless

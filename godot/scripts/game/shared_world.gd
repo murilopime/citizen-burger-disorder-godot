@@ -1,12 +1,14 @@
 class_name SharedWorld
 extends Node
 ## Keeps the loose things (food, plates, boxes, tips, extinguishers, the
-## notepad) the same in every game of an online match.
+## notepad), the delivery truck and the kitchen's fixtures (the register, the
+## monitor, the tables) the same in every game of an online match.
 ##
 ## The host's game is the real one: only there things fall, stick together,
 ## cook, and are made and removed. The guests' things are pictures, moved
 ## along the way they went in the host's game, a moment ago
-## (Net.shown_time). What the host tells is of two kinds:
+## (Net.shown_time), and changed to look the way they look there
+## (UnityComponent.look). What the host tells is of two kinds:
 ##   - where things are that move, 30 times a second; some of it may get lost;
 ##   - what happened (Happening), which always arrives, in the right order.
 ##
@@ -15,9 +17,10 @@ extends Node
 ## asked (_ask_grab, _ask_let_go). When somebody else was first, the hand
 ## lets go again.
 
-enum Happening { NEW, GONE, HELD, LET_GO, STUCK, REST }
+enum Happening { NEW, GONE, HELD, LET_GO, STUCK, REST, LOOK, FIXTURE }
 
 const TELL_EVERY := 2  ## physics steps between telling where things are
+const LOOK_EVERY := 6  ## physics steps between looking whether a thing has changed
 const MOVED := 0.002  ## less than this (or this many radians) is lying still
 const TURNED := 0.004
 const STILL_FOR := 4  ## times in a row a thing is still before it is told to rest
@@ -28,15 +31,17 @@ const SMOOTH := 0.12  ## seconds in which a thing that is off slides to its plac
 const OPENED_BOX := "opened box"  ## (it is put together in Box, not a scene)
 
 
-## One loose thing.
+## One loose thing, or a truck.
 class Thing:
 	var id := 0
-	var body: RigidBody3D
+	var body: Node3D
 	var what := ""  ## the scene it is made of; "" when it came with the level
 	var stuck := false  ## to another thing, which it goes along with
+	var parts: Array[UnityComponent] = []  ## those with a look()
 	# The host's:
 	var told := Transform3D()  ## where the guests think it is
 	var still := 0
+	var looks: Array = []  ## of its parts, as the guests know them
 	# The guests':
 	var trail := BodyTrail.new()
 	var off := Vector3.ZERO  ## how far from its place it is shown
@@ -49,6 +54,7 @@ static var me: SharedWorld
 
 var game: Node  ## Game: has the players
 var things := {}  ## id -> Thing
+var fixtures: Array[UnityComponent] = []  ## parts of the level itself with a look()
 var synced := false  ## guest: has got the host's world
 
 var _next_id := 1
@@ -57,11 +63,13 @@ var _step := 0
 # The host's:
 var _guests: Array[int] = []  ## who has their level ready to follow this one
 var _news: Array = []
-var _appeared: Array[RigidBody3D] = []
+var _fixture_looks: Array = []
+var _appeared: Array[Node3D] = []
 var _stuck: Array = []  ## every STUCK happening so far, for who comes later
 # The guests':
 var _coming: Array = []  ## [[time, happening], ...] not shown yet
 var _moving := {}  ## id -> Thing that is not at rest
+var _noticing := {}  ## the areas that go on noticing what comes in, for sounds and bubbles
 var _empty_handed: Array = []  ## [[id, player, side], ...]: held by who is not in sight yet
 
 
@@ -82,9 +90,17 @@ func begin(in_game: Node, level: Node) -> void:
 		if _is_loose_thing(body):
 			_add(body, "")
 	_from_level = _next_id - 1
+	for part in _parts_of(level):
+		if not things.values().any(func(thing): return thing.parts.has(part)):
+			fixtures.append(part)
+			_fixture_looks.append(part.look())
 	get_tree().node_added.connect(_on_node_added)
 	if Net.is_guest():
-		for node in game.find_children("*", "", true, false):
+		var nodes := game.find_children("*", "", true, false)
+		for node in nodes:
+			if node is UnityComponent and node.notices_for_show() and node.trigger_area():
+				_noticing[node.trigger_area()] = true
+		for node in nodes:
 			_make_picture(node)
 		_ready_for_world.rpc_id(1)
 	else:
@@ -99,30 +115,47 @@ static func _is_loose_thing(node: Node) -> bool:
 	return node is RigidBody3D and Player.PICKUP_GROUPS.any(func(g): return node.is_in_group(g))
 
 
+## What is shared as a thing: what can be picked up, and trucks.
+static func _is_shared(node: Node) -> bool:
+	return _is_loose_thing(node) or node is Node3D and node.scene_file_path == Computer.TRUCK
+
+
+static func _parts_of(node: Node) -> Array[UnityComponent]:
+	var parts: Array[UnityComponent] = []
+	for child in node.find_children("*", "Node", true, false):
+		if child is UnityComponent and child.look() != null:
+			parts.append(child)
+	return parts
+
+
 static func thing_of(body: Node) -> int:
 	return body.get_meta("thing", 0)
 
 
-func _add(body: RigidBody3D, what: String) -> Thing:
+func _add(body: Node3D, what: String) -> Thing:
 	var thing := Thing.new()
 	thing.id = _next_id
 	_next_id += 1
 	thing.body = body
 	thing.what = what
 	thing.told = _place(body)
+	thing.parts = _parts_of(body)
+	for part in thing.parts:
+		# (What is new is told about once, whatever it looks like.)
+		thing.looks.append(part.look() if what == "" else null)
 	body.set_meta("thing", thing.id)
 	things[thing.id] = thing
 	return thing
 
 
-static func _place(body: RigidBody3D) -> Transform3D:
+static func _place(body: Node3D) -> Transform3D:
 	return Transform3D(body.global_basis.orthonormalized(), body.global_position)
 
 
 func _on_node_added(node: Node) -> void:
 	if Net.is_guest():
 		_make_picture(node)
-	elif _is_loose_thing(node) and not node.has_meta("thing"):
+	elif _is_shared(node) and not node.has_meta("thing"):
 		_appeared.append(node)  # (who made it still has to put it in its place)
 
 
@@ -130,7 +163,7 @@ func _on_node_added(node: Node) -> void:
 func _make_picture(node: Node) -> void:
 	if node is UnityComponent and not node.is_for_show():
 		node.process_mode = Node.PROCESS_MODE_DISABLED
-	elif node is Area3D:
+	elif node is Area3D and not _noticing.has(node):
 		node.set_deferred("monitoring", false)
 	elif _is_loose_thing(node):
 		node.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -140,6 +173,7 @@ func _make_picture(node: Node) -> void:
 func _physics_process(delta: float) -> void:
 	_step += 1
 	if Net.hosting():
+		_look_for_changes()
 		_tell_happenings()
 		if _step % TELL_EVERY == 0:
 			_tell_places()
@@ -159,6 +193,7 @@ func _ready_for_world() -> void:
 	var made: Array = []
 	var held: Array = []
 	var places := {}
+	var looks := {}
 	for i in range(1, _from_level + 1):
 		if not things.has(i):
 			gone.append(i)
@@ -167,12 +202,14 @@ func _ready_for_world() -> void:
 			made.append([thing.id, thing.what])
 		if not thing.stuck:
 			places[thing.id] = _place(thing.body)
+		if not thing.looks.is_empty():
+			looks[thing.id] = thing.looks
 		var arm := _arm_holding(thing.body)
 		if arm:
 			held.append([thing.id, _player_id(arm.player), arm.side])
 	_stuck = _stuck.filter(func(s): return things.has(s[1]) and things.has(s[2]))
 	_receive_world.rpc_id(id, Net.now(), {"from_level": _from_level, "gone": gone, "made": made, "stuck": _stuck,
-			"places": places, "held": held})
+			"places": places, "held": held, "looks": looks, "fixtures": _fixture_looks})
 	_guests.append(id)
 
 
@@ -192,7 +229,26 @@ func _tell_happenings() -> void:
 	_news = []
 
 
-func _announce(body: RigidBody3D) -> void:
+## What has cooked, got dirty, earned money... since it was last told. Not
+## everything every time.
+func _look_for_changes() -> void:
+	for thing: Thing in things.values():
+		if (thing.id + _step) % LOOK_EVERY != 0 or not is_instance_valid(thing.body):
+			continue
+		for i in thing.parts.size():
+			var now: Variant = thing.parts[i].look() if is_instance_valid(thing.parts[i]) else thing.looks[i]
+			if now != thing.looks[i]:
+				thing.looks[i] = now
+				_news.append([Happening.LOOK, thing.id, i, now])
+	if _step % LOOK_EVERY == 0:
+		for i in fixtures.size():
+			var now: Variant = fixtures[i].look()
+			if now != _fixture_looks[i]:
+				_fixture_looks[i] = now
+				_news.append([Happening.FIXTURE, i, now])
+
+
+func _announce(body: Node3D) -> void:
 	var thing := _add(body, body.scene_file_path if body.scene_file_path != "" else OPENED_BOX)
 	_news.append([Happening.NEW, thing.id, thing.what, thing.told])
 
@@ -201,7 +257,7 @@ func _tell_places() -> void:
 	var packet := StreamPeerBuffer.new()
 	var count := 0
 	for thing: Thing in things.values():
-		if thing.stuck or (thing.still > STILL_FOR and thing.body.sleeping) or thing.body.has_meta("held_by"):
+		if thing.stuck or (thing.still > STILL_FOR and thing.body is RigidBody3D and thing.body.sleeping) or thing.body.has_meta("held_by"):
 			continue
 		var place := _place(thing.body)
 		if place.origin.distance_to(thing.told.origin) < MOVED \
@@ -304,7 +360,7 @@ func _ask_grab(id: int, side: int) -> void:
 	if not Net.hosting():
 		return
 	if arm == null or arm.held or thing == null or thing.stuck or not is_instance_valid(thing.body) \
-			or thing.body.is_queued_for_deletion() or thing.body.has_meta("held_by") \
+			or thing.body.is_queued_for_deletion() or thing.body.has_meta("held_by") or not _is_loose_thing(thing.body) \
 			or thing.body.global_position.distance_to(arm.player.global_position) > REACH:
 		_refuse_grab.rpc_id(from, id)
 		return
@@ -320,6 +376,21 @@ func _ask_let_go(id: int, side: int, place: Transform3D) -> void:
 		arm.put_down(Transform3D(place.basis.orthonormalized(), place.origin))
 	else:
 		arm.drop()
+
+
+## A guest's hand pushed a button of a fixture (the monitor).
+static func ask_press(fixture: UnityComponent, button: String) -> void:
+	if me:
+		me._ask_press.rpc_id(1, me.fixtures.find(fixture), button)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ask_press(fixture: int, button: String) -> void:
+	var player: Player = game.players.get(multiplayer.get_remote_sender_id())
+	var computer := fixtures[fixture] as Computer if fixture >= 0 and fixture < fixtures.size() else null
+	if Net.hosting() and player and computer and computer.has_button(button) \
+			and player.global_position.distance_to(computer.monitor.global_position) < REACH:
+		computer.press(button)
 
 
 ## Somebody else was first, or it is not there any more.
@@ -368,6 +439,11 @@ func _receive_world(time: int, world: Dictionary) -> void:
 			things[id].body.global_transform = world["places"][id]
 	for news in world["stuck"]:
 		_happen(news, time)
+	for id in world["looks"]:
+		for i in world["looks"][id].size():
+			_happen([Happening.LOOK, id, i, world["looks"][id][i]], time)
+	for i in world["fixtures"].size():
+		_happen([Happening.FIXTURE, i, world["fixtures"][i]], time)
 	for hold in world["held"]:
 		_happen([Happening.HELD] + hold, time)
 	synced = true
@@ -455,8 +531,9 @@ func _guess(thing: Thing, now: float, delta: float) -> void:
 ## host's game.
 func _follow_host(thing: Thing) -> void:
 	thing.guess = -1.0
-	thing.body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
-	thing.body.freeze = true
+	if thing.body is RigidBody3D:
+		thing.body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		thing.body.freeze = true
 	if thing.trail.is_empty():
 		return
 	var shown := _place(thing.body)
@@ -468,6 +545,10 @@ func _follow_host(thing: Thing) -> void:
 
 ## Makes something that happened in the host's game at `time` happen here.
 func _happen(news: Array, time: int) -> void:
+	if news[0] == Happening.FIXTURE:
+		if news[1] < fixtures.size() and news[2] != null:
+			fixtures[news[1]].show_look(news[2])
+		return
 	var thing: Thing = things.get(news[1])
 	if news[0] == Happening.NEW:
 		_make(news[1], news[2], news[3], time)
@@ -481,6 +562,9 @@ func _happen(news: Array, time: int) -> void:
 		Happening.GONE:
 			_forget_hold(thing)
 			UnityComponent.destroy_attached(thing.body)
+		Happening.LOOK:
+			if news[2] < thing.parts.size() and news[3] != null:
+				thing.parts[news[2]].show_look(news[3])
 		Happening.HELD:
 			_show_held(thing, news[2], news[3])
 		Happening.LET_GO:
@@ -542,18 +626,19 @@ func _make(id: int, what: String, place: Transform3D, time: int) -> void:
 		thing.what = what
 		thing.trail.add(time, place, true)
 		things[id] = thing
-	var body: RigidBody3D
+	var body: Node3D
 	if what == OPENED_BOX:
 		body = Box.make_opened_box()
 	elif what.begins_with("res://assets/") and ResourceLoader.exists(what, "PackedScene"):
-		body = (load(what) as PackedScene).instantiate() as RigidBody3D
+		body = (load(what) as PackedScene).instantiate() as Node3D
 	if body == null:
 		push_warning("The host has something this game does not know: %s" % what)
 		return
 	body.set_meta("thing", id)
 	thing.body = body
 	_moving[id] = thing
+	body.transform = place
 	game.add_child(body, true)
-	body.global_transform = place
+	thing.parts = _parts_of(body)
 	if what == OPENED_BOX:
 		Box.start_opening(body)

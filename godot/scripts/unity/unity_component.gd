@@ -19,6 +19,23 @@ func is_for_show() -> bool:
 	return false
 
 
+## Whether its trigger area goes on noticing things in the game of a guest,
+## for what they are heard or seen to do there.
+func notices_for_show() -> bool:
+	return false
+
+
+## What can be seen of the state it is in, or null when there is nothing to
+## see: how done food is, how dirty a plate is. The host's game tells the
+## guests' when it changes, which then show_look() it.
+func look() -> Variant:
+	return null
+
+
+func show_look(_what: Variant) -> void:
+	pass
+
+
 ## The Unity GameObject this component belonged to: the converter puts
 ## components under the GameObject node, or under its "_Scaled" child.
 func game_object() -> Node3D:

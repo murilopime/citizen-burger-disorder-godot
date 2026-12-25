@@ -35,7 +35,7 @@ func see() -> void:
 	_start("Bob", ["right_hand"])
 	await _until(func(): return current_scene.players.size() == 3, 15.0)
 	await _wait(1.5)
-	_compare(["Hosty", "Ann", "Bob"])
+	await _compare(["Hosty", "Ann", "Bob"])
 
 	# Along at a steady pace.
 	_tell("Ann", "_watch", [true])
@@ -58,7 +58,7 @@ func see() -> void:
 	_start("Cat")
 	await _until(func(): return current_scene.players.size() == 4, 15.0)
 	await _wait(1.5)
-	_compare(["Hosty", "Ann", "Bob", "Cat"])
+	await _compare(["Hosty", "Ann", "Bob", "Cat"])
 	_start("Dan")
 	await _until(func(): return _seen("Dan").get("why", "") != "", 15.0)
 	_check(_seen("Dan").get("why", "") == "The game is full (4 players).", "a fifth player is told: %s" % _seen("Dan").get("why"))
@@ -78,11 +78,11 @@ func leave() -> void:
 	await _until(func(): return current_scene.players.size() == 2, 20.0)
 	_check(current_scene.players.size() == 2, "whose game dies is gone, after %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
 	await _wait(1.0)
-	_compare(["Hosty", "Ann"])
+	await _compare(["Hosty", "Ann"])
 	_tell("Bob", "_join")
 	await _until(func(): return current_scene.players.size() == 3, 10.0)
 	await _wait(1.5)
-	_compare(["Hosty", "Ann", "Bob"])
+	await _compare(["Hosty", "Ann", "Bob"])
 	_check_logs()
 
 
@@ -170,16 +170,28 @@ func parts() -> void:
 		_check(not Player.is_pose(bad), "%s is not a pose" % [bad])
 
 
-## Everybody in `names` sees all of them, in the same place and pose.
+## Everybody in `names` sees all of them, in the same place and pose (soon: a
+## busy computer may hold one of the games up for a moment).
 func _compare(names: Array) -> void:
+	var end := Time.get_ticks_msec() + 3000
+	while Time.get_ticks_msec() < end and not _strangers(names).is_empty():
+		await _wait(0.1)
+	var wrong := _strangers(names)
+	_check(wrong.is_empty(), "%s see each other as they are%s" % [", ".join(names), "" if wrong.is_empty() else ": %d WRONG: %s" % [wrong.size(), wrong[0]]])
+	var skins := {}
+	for player: Dictionary in _look()["players"].values():
+		skins[player["skin"]] = true
+	_check(skins.size() == names.size(), "uniforms: %s" % ", ".join(skins.keys()))
+
+
+func _strangers(names: Array) -> Array:
 	var views := {"Hosty": _look()}
 	for who in names:
 		if who != "Hosty":
 			views[who] = _seen(who)
-	var skins := {}
+	var wrong := []
 	for who in names:
 		var own: Dictionary = views[who].get("players", {}).get(who, {})
-		skins[own.get("skin")] = true
 		for other in names:
 			var there: Dictionary = views[other].get("players", {})
 			var it: Dictionary = there.get(who, {})
@@ -187,9 +199,9 @@ func _compare(names: Array) -> void:
 				and it["at"].distance_to(own["at"]) < 0.05 and absf(angle_difference(it["yaw"], own["yaw"])) < 0.01 \
 				and absf(it["pitch"] - own["pitch"]) < 0.1 and it["arms"] == own["arms"] and it["skin"] == own["skin"] \
 				and it["hands"][0].distance_to(own["hands"][0]) < 0.1 and it["hands"][1].distance_to(own["hands"][1]) < 0.1
-			if other != who:
-				_check(same, "%s sees %s as they are%s" % [other, who, "" if same else ": %s, not %s" % [it, own]])
-	_check(skins.size() == names.size(), "uniforms: %s" % ", ".join(skins.keys()))
+			if other != who and not same:
+				wrong.append("%s sees %s as %s, not %s" % [other, who, it, own])
+	return wrong
 
 
 # --- the games that join ------------------------------------------------------

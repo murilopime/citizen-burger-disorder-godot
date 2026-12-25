@@ -18,6 +18,15 @@ func _ready() -> void:
 		area.body_entered.connect(_on_body_entered)
 
 
+func look() -> Variant:
+	return money
+
+
+func show_look(what: Variant) -> void:
+	money = what
+	refresh_display()
+
+
 func refresh_display(change := 0.0) -> void:
 	money += change
 	if _display:

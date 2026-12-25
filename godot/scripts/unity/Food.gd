@@ -7,6 +7,7 @@ extends UnityComponent
 enum Type { PHYSICS, PATTY, POTATO, TOP_BUN, BUN, LETTUCE, CHEESE, TOMATO, BACON, PINEAPPLE, RAT, OTHER }
 
 const BURNT_COLOR := Color(0.005, 0.0, 0.0)
+const LOOK_STEP := 1.0 / 32.0
 
 var type: Type = Type.OTHER
 var cooked := 0.0  ## 0..1, reaches 1 after cook_time_ideal seconds of heat
@@ -100,6 +101,20 @@ func _update_material(delta: float) -> void:
 		var t := clampf(overcooked * cook_speed_modifier / 80.0 * delta * 60.0, 0.0, 1.0)
 		_set_color(_get_color().lerp(BURNT_COLOR, t))
 		overcooked = minf(overcooked + delta / cook_time_burned, 1.0)
+
+
+## (In steps that cannot be told apart, not to tell of every bit of heat.)
+func look() -> Variant:
+	var blend: Variant = _material.get_shader_parameter("blend") if _material is ShaderMaterial else 0.0
+	var c := _get_color()
+	return [snappedf(blend if blend != null else 0.0, LOOK_STEP),
+			Color(snappedf(c.r, LOOK_STEP), snappedf(c.g, LOOK_STEP), snappedf(c.b, LOOK_STEP), c.a)]
+
+
+func show_look(what: Variant) -> void:
+	if _material is ShaderMaterial:
+		_material.set_shader_parameter("blend", what[0])
+	_set_color(what[1])
 
 
 func is_cooked() -> bool:

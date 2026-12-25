@@ -28,6 +28,22 @@ func _ready() -> void:
 	_area = trigger_area()
 
 
+func is_for_show() -> bool:
+	return true
+
+
+func look() -> Variant:
+	return food_order.duplicate()
+
+
+func show_look(what: Variant) -> void:
+	if what == food_order:
+		return
+	clear_order()
+	food_order.assign(what)
+	_create_bubble()
+
+
 func _up() -> Vector3:
 	return game_object().global_basis.y.normalized()
 
@@ -36,6 +52,8 @@ func _physics_process(delta: float) -> void:
 	if food_order.is_empty():
 		return
 	_update_bubble(delta)
+	if Net.is_guest():
+		return  # (what is eaten is up to the host's game)
 	# Original: OnTriggerEnter. Polling also catches a plate that was let go
 	# while already over the mat, or put there before the order came.
 	if _area and npc_at_table:

@@ -23,7 +23,17 @@ func _ready() -> void:
 	_area.area_entered.connect(_on_area_entered)
 
 
+func is_for_show() -> bool:
+	return true  # (it bubbles; the washing is up to the host's game)
+
+
+func notices_for_show() -> bool:
+	return true
+
+
 func _physics_process(delta: float) -> void:
+	if Net.is_guest():
+		return
 	for b in _area.get_overlapping_bodies():
 		var plate := Plate.of(b)
 		if plate and plate.get_dirt() > 0.0:
@@ -43,6 +53,8 @@ func _on_body_entered(b: Node3D) -> void:
 		var steps := fx.create_tween()
 		steps.tween_property(p, "emitting", false, 0.0).set_delay(BUBBLES_EMIT_FOR)
 		steps.tween_callback(fx.queue_free).set_delay(p.lifetime)
+	if Net.is_guest():
+		return
 	# A rat dropped in the water lets go of its loot and drowns (stops moving).
 	var rat := Rat.of(b)
 	if rat:

@@ -69,6 +69,14 @@ func food_count(t: Food.Type) -> int:
 	return n
 
 
+func look() -> Variant:
+	return snappedf(get_dirt(), 1.0 / 32.0)
+
+
+func show_look(what: Variant) -> void:
+	set_dirt(what)
+
+
 ## 0 = clean, 1 = filthy (the "cooked" texture of the plate material).
 func get_dirt() -> float:
 	if _material:

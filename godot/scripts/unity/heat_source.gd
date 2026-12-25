@@ -27,7 +27,17 @@ func _ready() -> void:
 	_area.body_exited.connect(_on_body_exited)
 
 
+func is_for_show() -> bool:
+	return true  # (it sizzles; the cooking is up to the host's game)
+
+
+func notices_for_show() -> bool:
+	return true
+
+
 func _physics_process(delta: float) -> void:
+	if Net.is_guest():
+		return
 	for b in _area.get_overlapping_bodies():
 		var food := Food.of(b)
 		if food:
