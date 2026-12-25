@@ -77,7 +77,7 @@ func _update_arms() -> void:
 		return
 	var seen := {}
 	for p in get_tree().get_nodes_in_group("Player"):
-		if not (p is Player):
+		if not (p is Player and p.is_local):
 			continue
 		for arm: PlayerArm in [p.left_arm, p.right_arm]:
 			seen[arm] = true

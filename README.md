@@ -46,6 +46,13 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] With the pause menu open, keys and clicks no longer move the player, the hands or the extinguisher
   - [x] Whiteboard on the kitchen wall (the original had one, never placed or usable): four pens, an eraser, and the camera comes up to it while drawing (`Whiteboard`)
 - [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
+  - [x] Host a game or join one by address, up to 4 players, also while it is going on; see the others walk, look and stretch out their arms, each in a uniform of their own, with the original's "HELLO, MY NAME IS" badge (`Net`, `PoseTrail`, `NameTag`, `RouterPort`)
+  - [ ] Objects: carry and drop things together
+  - [ ] Kitchen: cooking, burgers, plates, sink, boxes, money, monitor, truck
+  - [ ] Customers, rats and the clock
+  - [ ] Fire
+  - [ ] Notepad and whiteboard
+  - [ ] Chat, and playing over a bad connection
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
@@ -69,6 +76,16 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 | Left mouse, arms in, looking at the whiteboard | Draw on it: left mouse draws, or takes a pen or the eraser from the ledge; right mouse always rubs out; click outside, Esc, Q or E to stop |
 | Esc | Pause menu (the game keeps running, as in the original) |
 
+### Together
+
+Multiplayer in the main menu: one player presses Host a Game, the others type
+that player's address and press Join. The host finds the addresses in the pause
+menu (Esc). The game uses UDP port 25001, as the original did, and asks the
+router to let it in; if the router does not do that, open the port by hand or
+put everybody on Radmin VPN or Hamachi. The host closing the game ends it for
+all. So far only the players themselves are shared: everybody still has a
+kitchen, customers and a clock of their own.
+
 Tip: the arm points 30° above where you look (as in the original), so look
 down at the counter to reach food lying on it.
 
@@ -91,7 +108,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`.
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`; it starts more games by itself to play with).
 
 Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 
@@ -104,6 +121,8 @@ Watch the player spray the fire extinguisher, drop it and let go (windowed): `go
 Watch soap bubbles rise when things drop into the sink (windowed): `godot --path godot --script res://tools/watch_sink.gd -- <screenshot dir>`.
 
 Watch the kitchen monitor and a delivery truck arriving (windowed): `godot --path godot --script res://tools/watch_monitor.gd -- <screenshot dir>`.
+
+Look at the Multiplayer page and at another player in the restaurant (windowed): `godot --path godot --script res://tools/watch_net.gd -- <screenshot dir>`.
 
 Look at the main menu, its options and the pause menu (windowed): `godot --path godot --script res://tools/watch_menus.gd -- <screenshot dir>`.
 

@@ -5,10 +5,14 @@ extends CharacterBody3D
 ## Hold Q / E to stretch out the left / right arm. While an arm is out, hold
 ## the matching grab button (left mouse / right mouse or Alt) to pick up the
 ## "Physics"/"PhysicsFood" object in front of the hand; let go to drop it.
+##
+## Online, the other players are Players too, with `is_local` off: they do
+## not listen to the keys but go where their own game says they are.
 
 const PICKUP_GROUPS := ["Physics", "PhysicsFood"]
 const SKIN := "res://assets/Resources/skins/materials/%s.tres"
 const STAFF_SKINS := 7
+const NAME_TAG := "res://scenes/player/name_tag.tscn"
 
 @export var move_speed := 12.0
 @export var run_multiplier := 1.3
@@ -26,16 +30,27 @@ const STAFF_SKINS := 7
 
 var pitch := 0.0  ## degrees, positive = looking up
 var skin := ""  ## the uniform: a name in assets/Resources/skins/materials ("" = the scene's)
+var is_local := true  ## played on this computer (set before it enters the tree)
+var username := ""  ## shown on the others' name tags
+var trail: PoseTrail  ## where another player was lately
 
 
 func _ready() -> void:
 	_put_on_skin()
-	camera.current = true
-	camera.fov = base_fov
 	for arm in [left_arm, right_arm]:
 		arm.player = self
 		arm.top_level = true
 		arm.hide_arm()
+	if not is_local:
+		set_process_unhandled_input(false)
+		trail = PoseTrail.new()
+		($Body as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON  # (one's own is only a shadow)
+		var tag := (load(NAME_TAG) as PackedScene).instantiate() as NameTag
+		add_child(tag)
+		tag.write(username)
+		return
+	camera.current = true
+	camera.fov = base_fov
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -46,16 +61,10 @@ static func random_skin(username: String) -> String:
 
 
 func _put_on_skin() -> void:
-	var body_mesh := $Body as MeshInstance3D
-	var mat := body_mesh.get_surface_override_material(0)
-	if skin != "" and ResourceLoader.exists(SKIN % skin):
-		mat = load(SKIN % skin)
-	# FirstPersonControl.Start mirrors the skin (texture scale -1, offset 1).
-	if mat is StandardMaterial3D:
-		mat = mat.duplicate()
-		mat.uv1_scale = Vector3(-1, 1, 1)
-		mat.uv1_offset = Vector3(1, 0, 0)
-		body_mesh.set_surface_override_material(0, mat)
+	# (FirstPersonControl.Awake mirrored the skin, but SpawnPlayer put this one
+	# over it right after, so nobody ever saw it mirrored.)
+	if skin.is_valid_filename() and ResourceLoader.exists(SKIN % skin):
+		($Body as MeshInstance3D).set_surface_override_material(0, load(SKIN % skin))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -79,6 +88,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_local:
+		_follow_trail(delta)
+		return
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if ObjectUsable.in_use is Whiteboard or PauseMenu.is_open:
 		input = Vector2.ZERO  # the camera is over at the board, or the mouse in the menu
@@ -101,6 +113,30 @@ func _physics_process(delta: float) -> void:
 
 	left_arm.update_arm(delta, "left_hand", "grab_left")
 	right_arm.update_arm(delta, "right_hand", "grab_right")
+
+
+## What the other games need to show this player: [time in ms, place, yaw
+## and pitch in radians and degrees, arms out (1 left, 2 right)].
+func pose() -> Array:
+	return [Time.get_ticks_msec(), global_position, rotation.y, pitch, int(left_arm.visible) | int(right_arm.visible) << 1]
+
+
+## Whether something that came over the network is a pose() that can be used.
+static func is_pose(what: Variant) -> bool:
+	return what is Array and what.size() == 5 and what[0] is int and what[1] is Vector3 and what[1].is_finite() \
+		and what[2] is float and is_finite(what[2]) and what[3] is float and is_finite(what[3]) and what[4] is int
+
+
+func _follow_trail(delta: float) -> void:
+	if trail.is_empty():
+		return
+	var now := trail.at(Time.get_ticks_msec())
+	global_position = now[1]
+	rotation.y = now[2]
+	pitch = clampf(now[3], -max_pitch, max_pitch)
+	head.rotation.x = deg_to_rad(pitch)
+	left_arm.follow(delta, now[4] & 1 != 0)
+	right_arm.follow(delta, now[4] & 2 != 0)
 
 
 ## Yaw of the body combined with a pitch offset (degrees, positive = up).

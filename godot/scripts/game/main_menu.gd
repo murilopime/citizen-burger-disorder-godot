@@ -1,14 +1,14 @@
 extends Node3D
-## Main menu (the single-player part of menu.cs): the MainMenu scene as a
-## backdrop with its music, the title, the version, a name for the player,
-## and Play / Options / Quit. (The original logged in on the game's website
-## and listed servers; online play comes with phase 6.)
+## Main menu (menu.cs): the MainMenu scene as a backdrop with its music, the
+## title, the version, a name for the player, and Play (alone) / Multiplayer /
+## Options / Quit. (The original logged in on the game's website.)
 
 const GAME := "res://scenes/game.tscn"
 
 var _ui: Control
 var _main: Control
 var _options: OptionsPanel
+var _online: MultiplayerPanel
 var _name_edit: LineEdit
 
 
@@ -55,7 +55,7 @@ func _ready() -> void:
 	_name_edit.text_submitted.connect(func(_t): _play())
 	name_row.add_child(_name_edit)
 	_main.add_child(name_row)
-	for item in [["Play", _play], ["Options", _show_options], ["Quit", get_tree().quit]]:
+	for item in [["Play", _play], ["Multiplayer", _show_online], ["Options", _show_options], ["Quit", get_tree().quit]]:
 		var b := UIStyle.button(item[0], 360)
 		b.pressed.connect(item[1])
 		_main.add_child(b)
@@ -65,11 +65,33 @@ func _ready() -> void:
 	_options.closed.connect(_show_main)
 	center.add_child(_options)
 
+	_online = MultiplayerPanel.new()
+	_online.visible = false
+	_online.closed.connect(_show_main)
+	_online.entered.connect(func(): get_tree().change_scene_to_file(GAME))
+	center.add_child(_online)
+	if Net.message != "":
+		# Back here because the online game is over: say why. (Not yet: Net
+		# may only be made when the tree is done with putting this in.)
+		_show_online.call_deferred(Net.message)
+		Net.message = ""
+
 
 func _play() -> void:
+	_save_name()
+	get_tree().change_scene_to_file(GAME)
+
+
+func _save_name() -> void:
 	GameSettings.username = _name_edit.text.strip_edges()
 	GameSettings.save_settings()
-	get_tree().change_scene_to_file(GAME)
+
+
+func _show_online(status := "") -> void:
+	_save_name()
+	_online.username = GameSettings.username
+	_main.visible = false
+	_online.open(status)
 
 
 func _show_options() -> void:
@@ -79,4 +101,5 @@ func _show_options() -> void:
 
 func _show_main() -> void:
 	_options.visible = false
+	_online.visible = false
 	_main.visible = true

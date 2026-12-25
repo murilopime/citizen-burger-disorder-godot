@@ -1,6 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
-## In-game menu of menu.cs (Esc): Resume, Options, Quit to Main Menu.
+## In-game menu of menu.cs (Esc): Resume, Options, Quit to Main Menu; online
+## also who is in and how to join.
 ## Like the original it does not stop the game (the kitchen keeps running);
 ## it only frees the mouse.
 
@@ -9,7 +10,7 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 static var is_open := false
 
 var _ui: Control
-var _main: VBoxContainer
+var _main: HBoxContainer
 var _options: OptionsPanel
 
 
@@ -29,13 +30,18 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	_ui.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_main = VBoxContainer.new()
-	_main.add_theme_constant_override("separation", 12)
+	_main = HBoxContainer.new()
+	_main.add_theme_constant_override("separation", 50)
 	center.add_child(_main)
+	_main.add_child(OnlineInfo.new())
+	var buttons := VBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_main.add_child(buttons)
 	for item in [["Resume", close], ["Options", _show_options], ["Quit to Main Menu", _quit_to_menu]]:
 		var b := UIStyle.button(item[0], 300)
 		b.pressed.connect(item[1])
-		_main.add_child(b)
+		buttons.add_child(b)
 
 	_options = OptionsPanel.new()
 	_options.visible = false
@@ -80,4 +86,5 @@ func _show_main() -> void:
 
 func _quit_to_menu() -> void:
 	is_open = false
+	Net.of(get_tree()).leave()
 	get_tree().change_scene_to_file(MAIN_MENU)

@@ -50,20 +50,8 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 		return
 
 	var out := Input.is_action_pressed(arm_action) and not PauseMenu.is_open
-	if out and not visible:
-		visible = true
-		global_transform = Transform3D(player.aim_basis(), _rest_position(1.0))
-		_stay_out_of_walls()
-	elif out:
-		_aim(delta)
-	elif visible:
-		drop()
-		visible = false
-
+	follow(delta, out)
 	if not visible:
-		# The arm stays with the player while pulled in (Unity only hid it),
-		# so a burning arm keeps burning at the player's side.
-		global_transform = Transform3D(player.aim_basis(), _rest_position(1.0))
 		return
 	if Input.is_action_pressed(grab_action):
 		if held:
@@ -73,6 +61,22 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 	else:
 		_wait_release = false
 		drop()
+
+
+## Stretches the arm out, keeps it in front of the player or pulls it in. (All
+## there is to do for the arm of a player in another game.)
+func follow(delta: float, out: bool) -> void:
+	if out and visible:
+		_aim(delta)
+		return
+	if visible:
+		drop()
+	visible = out
+	# The arm stays with the player while pulled in (Unity only hid it), so a
+	# burning arm keeps burning at the player's side.
+	global_transform = Transform3D(player.aim_basis(), _rest_position(1.0))
+	if out:
+		_stay_out_of_walls()
 
 
 ## Holding the notepad or a page: it stays in the hand, with the arm out,

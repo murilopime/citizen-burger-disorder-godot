@@ -52,7 +52,7 @@ func _physics_process(_delta: float) -> void:
 	if _opened or body.has_meta("held_by"):
 		return
 	for p in get_tree().get_nodes_in_group("Player"):
-		if not (p is Player):
+		if not (p is Player and p.is_local):
 			continue
 		for arm: PlayerArm in [p.left_arm, p.right_arm]:
 			if arm.visible and _touches(arm.hand.global_position):

@@ -12,6 +12,8 @@ static var username := ""
 static var sensitivity := 10.0
 static var invert_look := false
 static var show_hints := true  ## the line at the bottom of the screen (HintLine)
+static var address := ""  ## of the last online game joined
+static var port := Net.PORT
 static var _loaded := false
 
 
@@ -26,6 +28,8 @@ static func ensure_loaded() -> void:
 	sensitivity = clampf(float(cfg.get_value("controls", "sensitivity", sensitivity)), 1.0, 20.0)
 	invert_look = bool(cfg.get_value("controls", "invert_look", invert_look))
 	show_hints = bool(cfg.get_value("interface", "show_hints", show_hints))
+	address = str(cfg.get_value("online", "address", address))
+	port = clampi(int(cfg.get_value("online", "port", port)), 1, 65535)
 
 
 static func save_settings() -> void:
@@ -34,6 +38,8 @@ static func save_settings() -> void:
 	cfg.set_value("controls", "sensitivity", sensitivity)
 	cfg.set_value("controls", "invert_look", invert_look)
 	cfg.set_value("interface", "show_hints", show_hints)
+	cfg.set_value("online", "address", address)
+	cfg.set_value("online", "port", port)
 	cfg.save(PATH)
 
 

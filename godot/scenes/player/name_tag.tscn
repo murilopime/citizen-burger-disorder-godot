@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/name_tag.gd" id="1_tag"]
+[ext_resource type="ArrayMesh" path="res://assets/builtin/UnityCube.obj" id="2_cube"]
+[ext_resource type="Material" path="res://assets/Material/darkred.tres" id="3_red"]
+[ext_resource type="FontFile" path="res://assets/Resources/text/Sofia-Regular.otf" id="4_sofia"]
+[ext_resource type="FontFile" path="res://assets/Resources/text/ERASMD.ttf" id="5_eras"]
+[ext_resource type="FontFile" path="res://assets/Resources/text/ERASBD.ttf" id="6_bold"]
+
+[node name="NameTag" type="Node3D"]
+script = ExtResource("1_tag")
+
+[node name="Badge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, 0, 0, 0, 0.5, 0, 0, 0, 0.1, 0.158202, 0.4434, -0.969168)
+mesh = ExtResource("2_cube")
+
+[node name="Top" type="MeshInstance3D" parent="Badge"]
+transform = Transform3D(1.0625, 0, 0, 0, 0.4, 0, 0, 0, 1.5, 0, 0.658304, 0)
+mesh = ExtResource("2_cube")
+surface_material_override/0 = ExtResource("3_red")
+
+[node name="Hello" type="Label3D" parent="Badge"]
+transform = Transform3D(-1.25, 0, 8.74228e-07, 0, 3.89059, 0, -1.09278e-07, 0, -10, 0, 0.354475, -0.896416)
+pixel_size = 0.003
+modulate = Color(1, 0, 0, 1)
+text = "HELLO, MY NAME IS"
+font = ExtResource("4_sofia")
+font_size = 20
+outline_size = 0
+
+[node name="Username" type="Label3D" parent="Badge"]
+transform = Transform3D(-1.95949, 0, 0, 0, 9.42064, 0, 0, 0, -10, 0, -0.0722442, -0.896416)
+pixel_size = 0.001
+modulate = Color(0, 0, 0, 1)
+text = "world"
+font = ExtResource("5_eras")
+font_size = 60
+outline_size = 0
+
+[node name="Overhead" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)
+pixel_size = 0.008
+billboard = 1
+text = "world"
+font = ExtResource("6_bold")
+font_size = 64
+outline_size = 16
