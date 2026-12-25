@@ -30,6 +30,10 @@ var _uvs := PackedVector2Array()
 var _last_pixel = null  ## Vector2i of the stroke in progress (FirstPersonControl.lastDrawPosition)
 
 
+func is_for_show() -> bool:
+	return true
+
+
 func _ready() -> void:
 	var body := game_object()
 	body.set_meta("draw_texture", self)

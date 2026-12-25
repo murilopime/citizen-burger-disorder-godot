@@ -59,6 +59,10 @@ static func of(node: Node) -> ObjectUsable:
 	return null
 
 
+func is_for_show() -> bool:
+	return true
+
+
 func _exit_tree() -> void:
 	if being_used:
 		_stop_using()
@@ -71,7 +75,7 @@ func _process(_delta: float) -> void:
 			return  # only drawing is ported (the portable monitor also had this)
 	_spent = _spent.filter(func(a): return Input.is_action_pressed(a))
 	_arm = _body.get_meta("held_by") as PlayerArm if _body.has_meta("held_by") else null
-	if not is_instance_valid(_arm):
+	if not is_instance_valid(_arm) or not _arm.player.is_local:
 		_arm = null
 	holding_side = _arm.side if _arm else 0
 	if _arm == null:
@@ -191,7 +195,8 @@ func _use() -> void:
 		_stop_using()
 		return
 	if _clicked(&"grab_right"):
-		_tear_page()
+		if not Net.is_guest():  # (drawings are not shared yet)
+			_tear_page()
 		return
 	if _clicked(&"grab_left"):
 		if hit == null:

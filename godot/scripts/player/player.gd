@@ -137,6 +137,9 @@ func _follow_trail(delta: float) -> void:
 	head.rotation.x = deg_to_rad(pitch)
 	left_arm.follow(delta, now[4] & 1 != 0)
 	right_arm.follow(delta, now[4] & 2 != 0)
+	for arm in [left_arm, right_arm]:
+		if arm.held:
+			arm._carry(delta)
 
 
 ## Yaw of the body combined with a pitch offset (degrees, positive = up).

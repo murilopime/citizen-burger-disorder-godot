@@ -22,7 +22,8 @@ func _ready() -> void:
 	GameSettings.ensure_loaded()
 	var player := _add_player(Net.my_id())
 	FireAnimate.warm_up(player.camera)
-	start_npc_spawners(level)
+	if not Net.is_guest():
+		start_npc_spawners(level)
 	place_notepad(level)
 	place_whiteboard(level)
 	add_child(PauseMenu.new())
@@ -31,7 +32,12 @@ func _ready() -> void:
 	if Net.online():
 		Net.me.roster_changed.connect(_on_roster_changed)
 		Net.me.posed.connect(_on_posed)
+		var world := SharedWorld.new()
+		world.name = "World"  # (the same path in every game)
+		add_child(world)
+		world.begin(self, level)
 		if Net.hosting():
+			Net.me.open_door()
 			notices.say("Press Esc to see the address your friends can join by.")
 
 
@@ -41,7 +47,8 @@ func _physics_process(_delta: float) -> void:
 		Net.me.tell_pose(players[Net.my_id()].pose())
 
 
-func _add_player(id: int) -> Player:
+## Another player comes in where their first `pose` says.
+func _add_player(id: int, pose: Array = []) -> Player:
 	var player := PLAYER_SCENE.instantiate() as Player
 	var who: Dictionary = Net.me.roster[id] if Net.online() else {}
 	player.name = "Player%d" % id
@@ -49,13 +56,17 @@ func _add_player(id: int) -> Player:
 	player.username = who.get("name", GameSettings.username)
 	player.skin = who.get("skin", Player.random_skin(GameSettings.username))
 	players[id] = player
-	add_child(player)
+	# In its place before it is in the world: moved there afterwards, it would
+	# sweep away what lies about on the way.
 	var spawn := level.find_child("Spawn", false, false) as Node3D
-	if spawn:
-		player.global_position = spawn.to_global(SPOTS[who.get("spot", 0) % SPOTS.size()])
+	if not pose.is_empty():
+		player.position = pose[1]
+	elif spawn:
+		player.position = spawn.to_global(SPOTS[who.get("spot", 0) % SPOTS.size()])
 		player.rotation.y = spawn.global_rotation.y
 	else:
 		push_warning("Level has no 'Spawn' node; spawning player at the origin")
+	add_child(player)
 	return player
 
 
@@ -64,13 +75,18 @@ func _on_roster_changed() -> void:
 	for id in players.keys():
 		if not Net.me.roster.has(id) and id != Net.my_id():
 			notices.say("%s left" % players[id].username)
+			for arm: PlayerArm in [players[id].left_arm, players[id].right_arm]:
+				if Net.hosting():
+					arm.drop()
+				else:
+					arm.lose_hold()  # (the host tells where it falls)
 			players[id].queue_free()
 			players.erase(id)
 
 
 func _on_posed(id: int, pose: Array) -> void:
 	if not players.has(id):
-		_add_player(id)
+		_add_player(id, pose)
 		notices.say("%s is here" % players[id].username)
 	players[id].trail.add(pose, Time.get_ticks_msec())
 

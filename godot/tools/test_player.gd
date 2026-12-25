@@ -124,7 +124,7 @@ func _init() -> void:
 	wall.global_position = FAR + Vector3(0, 0, -20)
 	var closed := (load("res://assets/Resources/prefabs/misc/box.tscn") as PackedScene).instantiate() as RigidBody3D
 	game.add_child(closed)
-	var opened := Box.make_opened_box(closed)
+	var opened := Box.make_opened_box()
 	game.add_child(opened)
 	var over: Array[Vector3] = []
 	for thing: RigidBody3D in [closed, opened]:

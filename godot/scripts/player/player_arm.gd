@@ -50,6 +50,8 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 		return
 
 	var out := Input.is_action_pressed(arm_action) and not PauseMenu.is_open
+	if visible and not out:
+		drop()
 	follow(delta, out)
 	if not visible:
 		return
@@ -69,8 +71,6 @@ func follow(delta: float, out: bool) -> void:
 	if out and visible:
 		_aim(delta)
 		return
-	if visible:
-		drop()
 	visible = out
 	# The arm stays with the player while pulled in (Unity only hid it), so a
 	# burning arm keeps burning at the player's side.
@@ -206,6 +206,7 @@ func grab(body: RigidBody3D) -> void:
 	body.freeze = true
 	player.add_collision_exception_with(body)
 	print_debug("%s arm grabbed %s" % ["left" if side < 0 else "right", body.name])
+	SharedWorld.grabbed(self)
 
 
 func _carry(delta: float) -> void:
@@ -287,18 +288,37 @@ func drop() -> void:
 	_keeps = false
 	if held == null:
 		return
+	if not is_instance_valid(held):
+		held = null
+		return
+	var turn := held.global_basis.orthonormalized()
+	put_down(Transform3D(turn, _drop_point(_clear_of_walls(hand.global_position + _hand_forward() * 2.0, turn))))
+
+
+## Lets go of the held thing right there.
+func put_down(place: Transform3D) -> void:
+	var body := held
+	lose_hold()
+	_wait_release = false
+	body.global_transform = place
+	body.freeze_mode = _held_prev_mode
+	body.freeze = _held_prev_freeze
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+	body.sleeping = false
+	print_debug("%s arm dropped %s" % ["left" if side < 0 else "right", body.name])
+	SharedWorld.let_go(self, body)
+
+
+## The hand is empty from now on; what becomes of the thing is up to others
+## (online, somebody else may have been first).
+func lose_hold() -> void:
 	if is_instance_valid(held):
-		held.global_position = _drop_point(_clear_of_walls(hand.global_position + _hand_forward() * 2.0,
-				held.global_basis.orthonormalized()))
-		held.freeze_mode = _held_prev_mode
-		held.freeze = _held_prev_freeze
-		held.linear_velocity = Vector3.ZERO
-		held.angular_velocity = Vector3.ZERO
-		held.sleeping = false
 		held.remove_meta("held_by")
 		player.remove_collision_exception_with(held)
-		print_debug("%s arm dropped %s" % ["left" if side < 0 else "right", held.name])
 	held = null
+	_keeps = false
+	_wait_release = true  # not again with the same click
 
 
 ## Things in the hand pass through counters. Let go in there, they would stay

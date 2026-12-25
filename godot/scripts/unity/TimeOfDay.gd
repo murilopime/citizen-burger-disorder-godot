@@ -37,6 +37,10 @@ var _light_energy: Array[float] = []
 var _clock: Label
 
 
+func is_for_show() -> bool:
+	return true
+
+
 func _ready() -> void:
 	instance = self
 	current_time = START_HOUR

@@ -47,7 +47,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Whiteboard on the kitchen wall (the original had one, never placed or usable): four pens, an eraser, and the camera comes up to it while drawing (`Whiteboard`)
 - [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
   - [x] Host a game or join one by address, up to 4 players, also while it is going on; see the others walk, look and stretch out their arms, each in a uniform of their own, with the original's "HELLO, MY NAME IS" badge (`Net`, `PoseTrail`, `NameTag`, `RouterPort`)
-  - [ ] Objects: carry and drop things together
+  - [x] Objects: food, plates, boxes, tips, extinguishers and the notepad are the same for everybody: carry and drop them, open boxes, put burgers together and serve them; only one can hold a thing, and one's own hands do not wait for the connection (`SharedWorld`, `BodyTrail`)
   - [ ] Kitchen: cooking, burgers, plates, sink, boxes, money, monitor, truck
   - [ ] Customers, rats and the clock
   - [ ] Fire
@@ -83,8 +83,8 @@ that player's address and press Join. The host finds the addresses in the pause
 menu (Esc). The game uses UDP port 25001, as the original did, and asks the
 router to let it in; if the router does not do that, open the port by hand or
 put everybody on Radmin VPN or Hamachi. The host closing the game ends it for
-all. So far only the players themselves are shared: everybody still has a
-kitchen, customers and a clock of their own.
+all. So far the players and the loose things are shared. Cooking, dirt, the
+monitor, customers, rats, fire and drawings only show in the host's game yet.
 
 Tip: the arm points 30° above where you look (as in the original), so look
 down at the counter to reach food lying on it.
@@ -108,7 +108,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`; it starts more games by itself to play with).
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`) and `res://tools/test_net_things.gd` (`-- carry`, `make` or `bad`); these start more games by themselves to play with (`net_test.gd`).
 
 Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 

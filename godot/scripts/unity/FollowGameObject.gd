@@ -6,6 +6,10 @@ var follow: Node3D
 var distance := Vector3.ZERO
 
 
+func is_for_show() -> bool:
+	return true
+
+
 func _ready() -> void:
 	var d: Variant = field("distance", Vector3.ZERO)
 	distance = d if d is Vector3 else Vector3.ZERO

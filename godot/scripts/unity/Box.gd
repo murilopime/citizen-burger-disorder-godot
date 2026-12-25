@@ -8,6 +8,7 @@ extends UnityComponent
 
 enum Contents { PATT_MC_RAT, SEEDY_CEDRIC, GREEN_GRACE }
 
+const BOX_SCENE := "res://assets/Resources/prefabs/misc/box.tscn"
 const BOX_MATERIAL := "res://assets/Material/box.tres"
 const WALL := 2.0  ## the box is 2 x 2 x 2
 const THICK := 0.08
@@ -52,7 +53,7 @@ func _physics_process(_delta: float) -> void:
 	if _opened or body.has_meta("held_by"):
 		return
 	for p in get_tree().get_nodes_in_group("Player"):
-		if not (p is Player and p.is_local):
+		if not (p is Player):
 			continue
 		for arm: PlayerArm in [p.left_arm, p.right_arm]:
 			if arm.visible and _touches(arm.hand.global_position):
@@ -72,7 +73,7 @@ func open_box() -> void:
 	if _opened:
 		return
 	_opened = true
-	var opened := make_opened_box(body)
+	var opened := make_opened_box()
 	spawn_in_world(opened)
 	opened.global_transform = Transform3D(body.global_basis.orthonormalized(), body.global_position)
 	start_opening(opened)
@@ -96,13 +97,15 @@ func open_box() -> void:
 ## came through the converter, so it is rebuilt here the same way: a bottom
 ## you can pick up, and four loose walls on hinges along its edges that fall
 ## open and swing when the box is moved.
-static func make_opened_box(like: RigidBody3D) -> RigidBody3D:
+static func make_opened_box() -> RigidBody3D:
+	var like := (load(BOX_SCENE) as PackedScene).instantiate() as RigidBody3D
 	var box := RigidBody3D.new()
 	box.name = "boxopened"
 	box.add_to_group("Physics")
 	box.mass = 1.0
 	box.collision_layer = like.collision_layer
 	box.collision_mask = like.collision_mask
+	like.free()
 	_add_panel(box, load(BOX_MATERIAL), Transform3D(Basis(), Vector3(0, -WALL / 2 + THICK / 2, 0)),
 		Vector3(WALL, THICK, WALL))
 	# Held like the closed box, a bit over the hand (PlayerArm.grab reads this).

@@ -6,6 +6,10 @@ var _y_flip := -180.0
 var _x_flip := 0.0
 
 
+func is_for_show() -> bool:
+	return true
+
+
 func _ready() -> void:
 	_y_flip = float(field("YFlip", -180.0))
 	_x_flip = float(field("XFlip", 0.0))

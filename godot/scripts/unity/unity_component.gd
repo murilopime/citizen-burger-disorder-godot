@@ -13,6 +13,12 @@ func field(name: String, default: Variant = null) -> Variant:
 	return default if v == null else v
 
 
+## Whether this only shows something, so it also runs in the game of a guest,
+## where everything else is up to the host's (SharedWorld).
+func is_for_show() -> bool:
+	return false
+
+
 ## The Unity GameObject this component belonged to: the converter puts
 ## components under the GameObject node, or under its "_Scaled" child.
 func game_object() -> Node3D:
@@ -65,6 +71,7 @@ static func attach_body_to(body: RigidBody3D, new_owner: RigidBody3D, visual_par
 	body.collision_mask = 0
 	body.reparent(visual_parent, false)
 	body.global_transform = xf
+	SharedWorld.stuck_to(body, new_owner, visual_parent)
 
 
 ## Whether `point` is inside something solid that never moves (a counter, the

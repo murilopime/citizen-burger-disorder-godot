@@ -23,6 +23,10 @@ var _dist := 1.0
 var _now := 0.0
 
 
+func is_for_show() -> bool:
+	return true
+
+
 func _ready() -> void:
 	_node = game_object()
 	# The fields are raw Unity values: mirror Z like the converter does.

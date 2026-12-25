@@ -12,7 +12,7 @@ extends Node
 
 const PORT := 25001  ## menu.cs ListenPort
 const MAX_PLAYERS := 4
-const PROTOCOL := 1  ## goes up when games of before and after cannot play together
+const PROTOCOL := 2  ## goes up when games of before and after cannot play together
 const JOIN_TIMEOUT := 10.0
 const LOST_AFTER := 10000  ## ms without a sign of life
 const NAME_LENGTH := 20
@@ -39,6 +39,7 @@ var _welcome := {}  ## host: id -> name of who may come in and is on the way
 var _news := false  ## host: the roster is not what the others were last told
 var _poses := {}  ## host: id -> its pose since the last time they were sent
 var _join_left := 0.0
+var _host_clock := INF  ## guest: the least the host's clock seemed to be behind this one
 var _my_name := ""
 var _ending := false
 
@@ -54,6 +55,11 @@ static func of(tree: SceneTree) -> Net:
 
 static func online() -> bool:
 	return is_instance_valid(me) and (me.state == State.HOST or me.state == State.GUEST)
+
+
+## Playing in somebody else's game: the restaurant here only shows theirs.
+static func is_guest() -> bool:
+	return is_instance_valid(me) and me.state == State.GUEST
 
 
 static func hosting() -> bool:
@@ -105,6 +111,7 @@ func host(username: String, at_port := PORT, bind_ip := "*") -> String:
 	if peer.create_server(at_port, MAX_PLAYERS + 4) != OK:
 		return "Could not open port %d. Is another game using it?" % at_port
 	multiplayer.multiplayer_peer = peer
+	peer.refuse_new_connections = true  # until open_door()
 	port = at_port
 	state = State.HOST
 	_add_to_roster(1, clean_name(username))
@@ -114,6 +121,11 @@ func host(username: String, at_port := PORT, bind_ip := "*") -> String:
 			add_child(router)
 		router.open(port)
 	return ""
+
+
+## Host: the restaurant is there, others may come in.
+func open_door() -> void:
+	multiplayer.multiplayer_peer.refuse_new_connections = false
 
 
 ## Goes to somebody's game: `joined` or `ended` tells how it went. Returns
@@ -130,6 +142,7 @@ func join(username: String, address: String, default_port := PORT) -> String:
 	_my_name = clean_name(username)
 	state = State.JOINING
 	_join_left = JOIN_TIMEOUT
+	_host_clock = INF
 	return ""
 
 
@@ -142,6 +155,11 @@ func leave() -> void:
 	_poses.clear()
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+
+
+## Leaves the game, and says why in the menu.
+func quit_because(why: String) -> void:
+	_end(why)
 
 
 func _end(why: String) -> void:
@@ -270,6 +288,23 @@ func _send_roster(all: Dictionary) -> void:
 	roster_changed.emit()
 
 
+# --- the time -----------------------------------------------------------------
+
+static func now() -> int:
+	return Time.get_ticks_msec()
+
+
+## Guest: news came in that the host sent at `time` by its own clock.
+func heard_host(time: int) -> void:
+	_host_clock = minf(_host_clock + PoseTrail.CATCH_UP, now() - time)
+
+
+## Guest: the time in the host's game that is shown here: a moment ago, so
+## that what happened until then has arrived.
+func shown_time() -> float:
+	return now() - _host_clock - PoseTrail.BEHIND
+
+
 # --- where everybody is -------------------------------------------------------
 
 ## Tells the others where this player is and what they are doing. The host
@@ -279,7 +314,7 @@ func tell_pose(pose: Array) -> void:
 		_send_pose.rpc_id(1, pose)
 	elif state == State.HOST:
 		_poses[1] = pose
-		_send_poses.rpc(_poses)
+		_send_poses.rpc(now(), _poses)
 		_poses.clear()
 
 
@@ -292,9 +327,10 @@ func _send_pose(pose: Array) -> void:
 
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
-func _send_poses(all: Dictionary) -> void:
+func _send_poses(time: int, all: Dictionary) -> void:
 	if state != State.GUEST:
 		return
+	heard_host(time)
 	for id in all:
 		if id is int and id != multiplayer.get_unique_id() and roster.has(id) and Player.is_pose(all[id]):
 			posed.emit(id, all[id])
