@@ -5,6 +5,10 @@ Port of **Citizen Burger Disorder** (Kritz / Nick Blackburn, 2014) from Unity 4.
 [ThisIsNotAPeople/Citizen-Burger-Disorder](https://github.com/ThisIsNotAPeople/Citizen-Burger-Disorder).
 All rights to the original game remain with Nick Blackburn / Kritz.
 
+**Play it:** download the `.exe` for Windows from the
+[latest release](https://github.com/murilopime/citizen-burger-disorder-godot/releases/latest);
+nothing to install.
+
 ## Layout
 
 | Folder | What it is |
@@ -35,7 +39,7 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Main menu (username, Play, Options, Quit) over the original menu scene and music, with its camera fly-through (`MovementAnimation`); pause menu (Resume, Options, Quit to Main Menu); options: mouse sensitivity 1-20, look inversion and the button hints at the bottom of the screen on or off, saved in `user://settings.cfg`
   - [x] Kitchen monitor: open orders per table, ingredient ordering for $20 (`Computer`); point a stretched-out hand at a button and click that hand's grab button
   - [x] Delivery truck: drives in about 10 s after an order (6 s in the original) and drops boxes of ingredients; touch a box with the hand to open it: its loose walls fall open on hinges (`TruckDriving`, `TruckContents`, `Box`)
-- [ ] Phase 6 — improvements and bug fixes
+- [x] Phase 6 — improvements and bug fixes
   - [x] The player's arms can catch fire near flames; the flame sits on the hand, keeps burning when the arm is pulled in, and goes out in the sink or with the extinguisher (as the original arm prefab's `Flamable`)
   - [x] NPCs and rats find their way on navigation meshes (one baked for NPC size, one for rat size) instead of the original hand-placed waypoints: shorter routes, no more cutting corners into walls or walking through the restaurant front windows (the original waypoints are no longer in the level, only the markers for the door, the ways out of town and the rats' hole)
   - [x] The notepad from the original (never placed there) lies on the kitchen counter, between the fire extinguishers and the plates: once picked up it stays in the hand; click to draw on it with the pencil and to tear pages off into the other hand (the original needed four keys held down); the buttons are shown on screen; the sink washes pencil off
