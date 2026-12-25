@@ -1,15 +1,15 @@
 class_name NPC
 extends UnityComponent
 ## Port of NPC.cs: a customer (or a passer-by). It walks to the restaurant
-## entrance (routes come from the navigation mesh, see Nav; the original
-## waypoint graph is the fallback), gathers a group, finds a free table, sits at
+## entrance (routes come from the navigation mesh, see Nav, in place of the
+## original's waypoint graph), gathers a group, finds a free table, sits at
 ## its seat and orders; once served (or after waiting too long) the group
 ## leaves through one of the exits and despawns.
 
 enum Wants { TO_EXIT_SCENE, TO_ENTER, TO_FIND_SEAT, TO_GET_TO_SEAT, TO_GET_MENU, TO_LEAVE, TO_EAT, TO_IDLE }
 
-const NODE_REACHED := 10.0  ## waypoint reached (outside)
-const SEAT_NODE_REACHED := 3.0  ## waypoint reached on the way to the seat
+const NODE_REACHED := 10.0  ## end of the route reached (outside)
+const SEAT_NODE_REACHED := 3.0  ## corner reached on the way to the seat
 const CORNER_REACHED := 3.0  ## navigation mesh corner reached, if the way on is clear
 const CORNER_CLOSE := 0.75  ## navigation mesh corner reached, whatever
 ## Passers-by go down the street in front of the restaurant (as the original
@@ -22,6 +22,11 @@ const STREET_DETOUR := 1.5
 const STREET_REACHED := 6.0
 const SEAT_REACHED := 1.0
 const MAX_WAITING := 6  ## customers queueing at the entrance at most
+## Without a table this long after coming in, customers leave. (In the original
+## they stayed for ever; six people no table had room for shut the restaurant.)
+const DOOR_PATIENCE := 90.0
+## Others of the same group size whose time is nearly up go along.
+const LEAVE_TOGETHER := 15.0
 const UNSAFE_DISTANCE := 7.0  ## keep this far from "!AvoidNodes"
 const FOLLOW_WEIGHT := 1.0
 const AVOID_NODES_WEIGHT := 0.6
@@ -54,6 +59,9 @@ const GROUP_LEAVE_WAIT := 20.0
 const SIT_WHEN_STUCK_DISTANCE := 12.0
 ## Radius used to check that the body fits a way (the capsule is 1 wide).
 const BODY_CLEARANCE := 0.9
+const BODY_HEIGHT := 6.0  ## the capsule, centred on the body position
+## How close to a seat the body has to get (it sits down from there).
+const SEAT_MARGIN := 2.5
 ## Not getting any closer to the seat for this long: sit down anyway.
 const SIT_FALLBACK_AFTER := 8.0
 const SKIN := "res://assets/Resources/skins/materials/%s.tres"
@@ -64,7 +72,6 @@ const PATHFIND_LAYERS_IGNORED: Array[int] = [8, 12, 14, 15, 16]
 ## (16 = NPCnoCollisions: NPCs passing through others, or seated.)
 
 static var npcs_waiting := 0  ## Enterance.npcsWaiting
-static var current_npcs := 0  ## SpawnNPC.currentNPCs
 static var all: Array[NPC] = []
 
 var currently_wants := Wants.TO_EXIT_SCENE
@@ -84,10 +91,9 @@ var food_wait_start_time := 0.0
 
 var body: RigidBody3D
 
-var _graph: GraphScript
+var _entrance: Node3D
 var _avoid_nodes: Array[Node3D] = []
 var _bias := Vector3.ZERO  ## random offset from waypoints, so crowds spread out
-var _on_mesh := false  ## path_to_follow comes from the navigation mesh
 var _street_via = null  ## Vector3: the point of the front street still to pass
 var _street_planned := false
 var walk_speed := BASE_SPEED  ## units/s; groups share one pace
@@ -102,6 +108,7 @@ var _closest_to_waypoint_time := 0.0
 var _no_progress_count := 0
 var _ghost_until := -1.0
 var _leave_since := -1.0
+var _waiting_since := -1.0  ## when it came to the door, until it has a seat
 var _seat_stuck_count := 0
 var _seated_layer := 0
 var _last_seat_progress := 0.0
@@ -126,7 +133,7 @@ func _ready() -> void:
 	# Contacts are read to slide along walls (_slide_along_walls).
 	body.contact_monitor = true
 	body.max_contacts_reported = 6
-	_graph = GraphScript.named("!NavigationGraph")
+	_entrance = entrance_of(_world_root())
 	Nav.map(Nav.Kind.NPC)  # made now, so it has synced by the first route
 	var avoid := _world_root().find_child("!AvoidNodes", true, false)
 	if avoid:
@@ -171,11 +178,14 @@ func _physics_process(delta: float) -> void:
 	_now += delta
 	if _ghost_until >= 0.0 and _now > _ghost_until:
 		_set_ghost(false)
-	if _graph == null:
+	if not Nav.available(Nav.Kind.NPC):
+		_brake()  # the mesh takes a frame or two to load
 		return
+	if _waited() > DOOR_PATIENCE:
+		_give_up_waiting()
 	match currently_wants:
 		Wants.TO_ENTER:
-			_walk_path(_graph.entrance, false)
+			_walk_path(_entrance, false)
 		Wants.TO_EXIT_SCENE:
 			_walk_path(exit_node, true)
 		Wants.TO_IDLE:
@@ -208,10 +218,6 @@ func _physics_process(delta: float) -> void:
 func _walk_path(goal: Node3D, exiting: bool) -> void:
 	if goal == null:
 		return
-	# Planned on the waypoint graph while the mesh was still loading: plan
-	# again on the mesh.
-	if not _on_mesh and not path_to_follow.is_empty() and Nav.available(Nav.Kind.NPC):
-		path_to_follow.clear()
 	if path_to_follow.is_empty():
 		_create_path(goal.global_position)
 		if path_to_follow.is_empty():
@@ -221,10 +227,10 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 	if _street_via != null and flat_distance(_street_via, pos) < STREET_REACHED:
 		_street_via = null  # passed the restaurant: plans from here go straight on
 	if _waypoint_reached(pos):
-		if exiting or npcs_waiting < MAX_WAITING:
+		if exiting or npcs_waiting < MAX_WAITING or _table_is_free():
 			path_to_follow.remove_at(0)
 		else:
-			# Too many people waiting: walk away instead.
+			# Too many people waiting, and no table for this group: walk away.
 			set_wants(Wants.TO_EXIT_SCENE)
 			find_exit(false)
 			_create_path(exit_node.global_position)
@@ -267,18 +273,44 @@ func _walk_path(goal: Node3D, exiting: bool) -> void:
 			return
 	# The mesh already keeps the route off posts and corners; the "!AvoidNodes"
 	# push would only shove the body off the corner it has to go round.
-	_steer(_waypoint(), 0.0 if _on_mesh else AVOID_NODES_WEIGHT)
+	_steer(_waypoint(), 0.0)
 
 
 func _arrived(exiting: bool) -> void:
 	if exiting:
-		current_npcs -= 1
 		body.queue_free()
 		set_physics_process(false)
 	else:
 		npcs_waiting += 1
+		_waiting_since = _now
 		inside = true
 		set_wants(Wants.TO_FIND_SEAT)
+
+
+## How long it has been at the door without a seat; -1 if it is not.
+func _waited() -> float:
+	if _waiting_since < 0.0 or (currently_wants != Wants.TO_FIND_SEAT and currently_wants != Wants.TO_IDLE):
+		return -1.0
+	return _now - _waiting_since
+
+
+## Tired of waiting at the door: leave, and with it those it waited with.
+func _give_up_waiting() -> void:
+	for n: NPC in all.duplicate():
+		if n == self or (n.desired_group_size == desired_group_size and n._waited() > DOOR_PATIENCE - LEAVE_TOGETHER):
+			npcs_waiting -= 1
+			n._waiting_since = -1.0
+			n.my_npc_group = []
+			n.my_npc_group_leader = null
+			n.set_wants(Wants.TO_EXIT_SCENE)
+			n.find_exit(false)
+			n._create_path(n.exit_node.global_position)
+
+
+## Whether there is a table right now for a group as big as this one's.
+func _table_is_free() -> bool:
+	var tg := TableGraph.instance
+	return tg != null and tg.find_unoccupied_table_for_group(desired_group_size) != -1
 
 
 ## toFindSeat: gather a group of the wanted size and look for a table.
@@ -307,7 +339,8 @@ func _find_seat() -> void:
 				m._take_free_seat(tg.seats_of(table))
 			return
 		if desired_group_size == 4 and randf() > 0.8:
-			desired_group_size = 2  # a big group splits up when there is no room
+			for m in group:  # (only one of them did, in the original; the rest waited for a fourth)
+				m.desired_group_size = 2  # a big group splits up when there is no room
 		my_npc_group = []
 		my_npc_group_leader = null
 		_go_idle(randf_range(20, 40))
@@ -337,6 +370,7 @@ func _take_free_seat(seats: Array) -> bool:
 			set_wants(Wants.TO_GET_TO_SEAT)
 			_create_seat_path()
 			npcs_waiting -= 1
+			_waiting_since = -1.0
 			return true
 	push_warning("%s: no free seat found" % body.name)
 	return false
@@ -356,8 +390,6 @@ func _get_to_seat() -> void:
 		return
 	var pos := body.global_position
 	var seat := target_seat.seat_position()
-	if not _on_mesh and not path_to_follow.is_empty() and Nav.available(Nav.Kind.NPC):
-		_create_seat_path()  # (planned before the mesh was ready)
 	if not path_to_follow.is_empty() and flat_distance(path_to_follow[0], pos) < SEAT_NODE_REACHED:
 		path_to_follow.remove_at(0)
 	var dist := flat_distance(seat, pos)
@@ -394,10 +426,9 @@ func _get_to_seat() -> void:
 			_create_seat_path()
 	# Walk straight to the seat only if the whole body fits the way there (a
 	# thin ray slips past table corners the body then gets caught on).
-	var blocked := not GraphScript.body_clear(body.get_world_3d(), pos, Vector3(seat.x, pos.y, seat.z),
-			BODY_CLEARANCE, mask_without(SIGHT_LAYERS_IGNORED), GraphScript.SEAT_MARGIN)
+	var blocked := not _body_clear(pos, Vector3(seat.x, pos.y, seat.z), SEAT_MARGIN)
 	if blocked and not path_to_follow.is_empty():
-		_steer(path_to_follow[0], 0.0 if _on_mesh else AVOID_NODES_WEIGHT, 0.8)
+		_steer(path_to_follow[0], 0.0, 0.8)
 		return
 	var avoid := AVOID_NODES_WEIGHT * (0.2 if dist < 6.0 else 1.0)
 	# Slow down on the last few units so they do not overshoot the chair.
@@ -493,75 +524,70 @@ func find_exit(exclude_nearest: bool) -> void:
 	exit_node = exits[randi() % exits.size()]
 
 
-## Plans the route to `target` on the navigation mesh, or on the original
-## waypoint graph when there is no mesh.
+## Plans the route to `target` on the navigation mesh.
 func _create_path(target: Vector3) -> void:
-	_on_mesh = Nav.available(Nav.Kind.NPC)
-	if _on_mesh:
-		var pos := body.global_position
-		if currently_wants == Wants.TO_EXIT_SCENE and not inside and not _street_planned:
-			_street_planned = true
-			_street_via = _pick_street_point(target)
-		if _street_via != null:
-			path_to_follow = Nav.path(Nav.Kind.NPC, pos, _street_via)
-			path_to_follow.append_array(Nav.path(Nav.Kind.NPC, _street_via, target))
-			return
-		path_to_follow = Nav.path(Nav.Kind.NPC, pos, target)
+	var pos := body.global_position
+	if currently_wants == Wants.TO_EXIT_SCENE and not inside and not _street_planned:
+		_street_planned = true
+		_street_via = _pick_street_point(target)
+	if _street_via != null:
+		path_to_follow = Nav.path(Nav.Kind.NPC, pos, _street_via)
+		path_to_follow.append_array(Nav.path(Nav.Kind.NPC, _street_via, target))
 		return
-	var start := _graph.closest_visible_node(body.global_position, body.global_position)
-	var goal := _graph.closest_node(target, start)
-	if start == -1:
-		start = _graph.closest_node(body.global_position)
-	path_to_follow = _graph_positions(_graph.find_path(start, goal))
+	path_to_follow = Nav.path(Nav.Kind.NPC, pos, target)
 
 
 ## Route to the target seat: up to the floor next to it (the last bit, round
 ## the table, is walked straight in _get_to_seat).
 func _create_seat_path() -> void:
-	var seat := _seat_at_body_height(target_seat)
-	_on_mesh = Nav.available(Nav.Kind.NPC)
-	if _on_mesh:
-		path_to_follow = Nav.path(Nav.Kind.NPC, body.global_position, seat)
-		return
-	var pos := body.global_position
-	var start := _graph.closest_visible_node(pos, pos)
-	if start == -1:
-		start = _graph.closest_node(pos)
-	var goal := _graph.closest_visible_node(seat, pos, BODY_CLEARANCE)
-	path_to_follow = _graph_positions(_graph.find_path(start, goal))
+	path_to_follow = Nav.path(Nav.Kind.NPC, body.global_position, _seat_at_body_height(target_seat))
 
 
-static func _graph_positions(nodes: Array[Node3D]) -> Array[Vector3]:
-	var result: Array[Vector3] = []
-	for n in nodes:
-		result.append(n.global_position)
-	return result
+## The marker customers walk to, just inside the door (a waypoint of the
+## original "!NavigationGraph").
+static func entrance_of(world: Node) -> Node3D:
+	return world.find_child("!NavigationGraph", true, false).get_node("Enterance") as Node3D
 
 
-## The point to walk to now. Graph waypoints (and the end of a mesh route)
-## get the random offset, so crowds spread out; mesh corners do not, as they
-## hug walls and an offset would push the body into the wall.
+## Whether the body can go from `a` to within `margin` of `b` (both body
+## centres) without hitting anything, low furniture (stools) included, unlike
+## with a thin ray or a sphere at chest height.
+func _body_clear(a: Vector3, b: Vector3, margin := 0.0) -> bool:
+	var shape := CapsuleShape3D.new()
+	shape.radius = BODY_CLEARANCE
+	shape.height = BODY_HEIGHT - 0.4  # from just above its feet to its head
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = mask_without(SIGHT_LAYERS_IGNORED)
+	q.transform = Transform3D(Basis(), a + Vector3.UP * 0.2)
+	q.motion = b - a
+	var travelled: float = body.get_world_3d().direct_space_state.cast_motion(q)[0] * a.distance_to(b)
+	return travelled >= a.distance_to(b) - margin - 0.001
+
+
+## The point to walk to now. The end of the route gets the random offset, so
+## crowds spread out; its corners do not, as they hug walls and an offset
+## would push the body into the wall.
 func _waypoint() -> Vector3:
-	if _on_mesh and path_to_follow.size() > 1:
+	if path_to_follow.size() > 1:
 		return path_to_follow[0]
 	return path_to_follow[0] + _bias
 
 
-## Graph waypoints count as reached from far (as in the original). A mesh
-## corner only once the body is right at it, or close to it with a clear way
+## The end of the route counts as reached from far (as the original's
+## waypoints). A corner only once the body is right at it, or close to it with a clear way
 ## (for the whole body) straight on to the next point: turning early is what
 ## drove bodies into the wall round the corner.
 func _waypoint_reached(pos: Vector3) -> bool:
 	var d := flat_distance(_waypoint(), pos)
-	if not _on_mesh or path_to_follow.size() == 1:
+	if path_to_follow.size() == 1:
 		return d < NODE_REACHED
 	if d < CORNER_CLOSE:
 		return true
 	if d >= CORNER_REACHED:
 		return false
 	var next := path_to_follow[1] + (_bias if path_to_follow.size() == 2 else Vector3.ZERO)
-	return GraphScript.body_clear(body.get_world_3d(), pos, Vector3(next.x, pos.y, next.z),
-			BODY_CLEARANCE, mask_without(SIGHT_LAYERS_IGNORED))
+	return _body_clear(pos, Vector3(next.x, pos.y, next.z))
 
 
 func _new_bias(radius: float) -> void:

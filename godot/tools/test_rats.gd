@@ -16,8 +16,6 @@ func _init() -> void:
 	Engine.time_scale = 3.0
 	var ft: FloorTrigger = level.get_node("!FloorTrigger/FloorTrigger")
 	check(ft._rat_spawn != null, "rat spawn found")
-	var graph := GraphScript.named("!RatGraph")
-	check(graph != null and graph.nodes.size() > 100, "rat graph (%d nodes)" % (graph.nodes.size() if graph else 0))
 
 	# A patty falls on the kitchen floor.
 	var patty: RigidBody3D = level.get_node("Patty")

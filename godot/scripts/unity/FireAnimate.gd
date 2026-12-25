@@ -17,6 +17,9 @@ const SMOKE_RISE := Vector3(0, 0.4, 0)  ## smoke starts this far over the flame
 ## FireWatch.AllFireAnimates for the big fires (Flamable.CheckNearBigFire).
 static var all_big_fires: Array[Node3D] = []
 
+## The looks of the flame and the smoke, kept so their shaders stay ready.
+static var _ready_looks: Array[Resource] = []
+
 var fire_base: Flamable
 var is_large_fire := false
 var _go: Area3D
@@ -41,6 +44,26 @@ static func create_big_fire(scene: PackedScene, spawner: Node, at: Vector3) -> F
 	(tree.current_scene if tree.current_scene else tree.root).add_child(fire, true)
 	fire.global_position = at
 	return anim
+
+
+## Shows a fire too small to see for a moment, before the game starts, so the
+## graphics card has it ready: the first one used to freeze the game (half a
+## second on a PC that had never drawn one).
+static func warm_up(camera: Camera3D) -> void:
+	var fire: Area3D = (load(Flamable.FIRE_SCENE) as PackedScene).instantiate()
+	fire.monitoring = false  # it burns nothing
+	fire.monitorable = false
+	fire.scale *= 0.001
+	camera.add_child(fire)
+	fire.position = Vector3(0, 0, -1)
+	var anim := fire.get_node("FireAnimate") as FireAnimate
+	anim._light.visible = false
+	_ready_looks = [anim._mesh.get_surface_override_material(0), anim._smoke.mesh]
+	for i in 10:
+		await camera.get_tree().process_frame
+		if not is_instance_valid(fire):
+			return
+	fire.queue_free()
 
 
 func _ready() -> void:

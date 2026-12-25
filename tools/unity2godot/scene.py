@@ -210,11 +210,25 @@ class SceneConverter:
             for _, g in roots:
                 self.build_go(g, scene_root, gos, children_of, np.eye(4), rb_world=None)
             self.scene_settings(scene_root)
+            self.drop_waypoints(scene_root)
         # script metadata needs final node paths
         for node, mb in self.pending_meta:
             self.script_meta(node, mb)
         out_file.parent.mkdir(parents=True, exist_ok=True)
         out_file.write_text(self.serialize(scene_root), encoding="utf-8")
+
+    @staticmethod
+    def drop_waypoints(scene_root):
+        """NPCs and rats use navigation meshes (scripts/game/nav.gd): of the
+        original waypoint graphs only the markers for the door, the ways out
+        of town and the rats' hole are kept."""
+        for graph in scene_root.children:
+            if graph.name in ("!NavigationGraph", "!RatGraph"):
+                graph.children = [c for c in graph.children if re.fullmatch(r"Enterance|RATSPAWN|ExitNode(_\d+)?", c.name)]
+                for marker in graph.children:
+                    marker.type = "Node3D"
+                    marker.children = []
+                    marker.props = {k: v for k, v in marker.props.items() if k == "transform"}
 
     def build_go(self, g, parent, gos, children_of, parent_world, rb_world):
         go = gos[g]

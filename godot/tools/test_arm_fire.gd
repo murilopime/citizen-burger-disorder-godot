@@ -25,6 +25,7 @@ func _init() -> void:
 	box.freeze = true
 	box.global_position = player.global_position + player.forward() * 4.0 + Vector3(0, 1, 0)
 	Flamable.of(box).fire_ignite()
+	player.set_physics_process(false)  # (it would pull in an arm whose key is up)
 	arm.visible = true
 	arm.global_position = box.global_position + Vector3(0, 0.5, 1.5)
 	Engine.time_scale = 4.0
@@ -42,6 +43,7 @@ func _init() -> void:
 	_check(flame != null and flame.global_position.distance_to(arm.hand.global_position) < 0.3, "the flame is on the hand")
 
 	# 2. Pulled in.
+	player.set_physics_process(true)
 	arm.visible = false
 	await _wait(0.5)
 	_check(af.is_on_fire, "the pulled-in arm keeps burning")
@@ -50,6 +52,7 @@ func _init() -> void:
 
 	# 3. Into the sink.
 	var water: Area3D = game.get_node("Level/Sink/Cube")
+	player.set_physics_process(false)
 	arm.visible = true
 	arm.global_position = water.global_position
 	await _wait(0.3)

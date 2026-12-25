@@ -29,7 +29,7 @@ func _init() -> void:
 	Engine.time_scale = 3.0
 	SpawnNPC.reset()
 	var spawners := level.find_children("SpawnNPC", "Node", true, false)
-	var entrance := GraphScript.named("!NavigationGraph").entrance.global_position
+	var entrance := NPC.entrance_of(level).global_position
 	var failures := 0
 	for round in ROUNDS:
 		var npcs: Array[NPC] = []

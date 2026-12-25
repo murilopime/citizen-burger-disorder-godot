@@ -2,9 +2,8 @@ extends SceneTree
 ## Headless count of how many NPCs and rats are around: the town runs with
 ## its spawners on (as in the game) for a while, sampling how many NPCs are
 ## alive and how long each one lived; then rat waves are sent at floor food
-## and timed until they leave. Run it with and without the navigation mesh to
-## compare (`-- graph` uses the original waypoint graphs).
-## usage: godot --headless --path . --script res://tools/test_population.gd [-- graph]
+## and timed until they leave.
+## usage: godot --headless --path . --script res://tools/test_population.gd
 
 const NPC_SECONDS := 600.0
 const SAMPLE := 10.0
@@ -13,7 +12,6 @@ const NEAR := 50.0  ## "in view of the restaurant": this close to its door
 
 
 func _init() -> void:
-	Nav.enabled = not OS.get_cmdline_user_args().has("graph")
 	var level: Node3D = load(Nav.LEVEL).instantiate()
 	get_root().add_child(level)
 	await process_frame
@@ -27,7 +25,7 @@ func _init() -> void:
 	var instant := 0  # gone within 3 s of spawning
 	var counts: Array[int] = []
 	var near: Array[int] = []  # alive within NEAR of the restaurant door
-	var entrance := GraphScript.named("!NavigationGraph").entrance.global_position
+	var entrance := NPC.entrance_of(level).global_position
 	var t := 0.0
 	var next_sample := 0.0
 	while t < NPC_SECONDS:
@@ -61,8 +59,8 @@ func _init() -> void:
 		avg_near += c
 	avg_near /= maxf(1, near.size())
 	print("NPCs near the restaurant: %.1f on average" % avg_near)
-	print("NPCs (%s): %d spawned, %d gone, %.1f alive on average (max %d), average life %.0f s, %d gone within 3 s" % [
-			"mesh" if Nav.enabled else "graph", born.size() + lifetimes.size(), lifetimes.size(), avg_count, counts.max(), avg_life, instant])
+	print("NPCs: %d spawned, %d gone, %.1f alive on average (max %d), average life %.0f s, %d gone within 3 s" % [
+			born.size() + lifetimes.size(), lifetimes.size(), avg_count, counts.max(), avg_life, instant])
 
 	# Rats: a wave of three at a spot on the kitchen floor, timed until gone.
 	for s in level.find_children("SpawnNPC", "Node", true, false):
@@ -85,5 +83,5 @@ func _init() -> void:
 	var avg_rat := 0.0
 	for l in rat_lives:
 		avg_rat += l
-	print("rats (%s): %d waves, average %.0f s until the wave is gone" % ["mesh" if Nav.enabled else "graph", RAT_WAVES, avg_rat / maxf(1, rat_lives.size())])
+	print("rats: %d waves, average %.0f s until the wave is gone" % [RAT_WAVES, avg_rat / maxf(1, rat_lives.size())])
 	quit(0)

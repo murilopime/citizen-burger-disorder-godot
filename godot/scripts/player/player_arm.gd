@@ -24,6 +24,7 @@ var _held_pitch := 30.0  ## degrees up, from -PickupObject.heldRotateXOffset
 var _keeps := false  ## held without the buttons: the notepad and its pages
 var _wait_release := false  ## the grab button has to come up before it counts again
 var _glide := 0.0  ## seconds left of gliding slowly to the hand (or the face)
+var _held_box := AABB()  ## the held thing's size, in its own directions
 var _held_prev_freeze := false
 var _held_prev_mode := RigidBody3D.FREEZE_MODE_STATIC
 
@@ -37,16 +38,25 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 		held = null
 		_keeps = false
 		visible = Input.is_action_pressed(arm_action)
+	if visible and PauseMenu.is_open:
+		# The keys and clicks are for the menu: the arm stays as it is. What is
+		# still pressed when it closes counts again (nothing: it lets go).
+		_aim(delta)
+		_carry(delta)
+		_wait_release = _keeps
+		return
 	if _keeps:
 		_update_keeping(delta, arm_action, grab_action)
 		return
-	if Input.is_action_just_pressed(arm_action):
+
+	var out := Input.is_action_pressed(arm_action) and not PauseMenu.is_open
+	if out and not visible:
 		visible = true
 		global_transform = Transform3D(player.aim_basis(), _rest_position(1.0))
 		_stay_out_of_walls()
-	elif Input.is_action_pressed(arm_action):
+	elif out:
 		_aim(delta)
-	elif Input.is_action_just_released(arm_action):
+	elif visible:
 		drop()
 		visible = false
 
@@ -62,8 +72,7 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 			_try_grab()
 	else:
 		_wait_release = false
-		if Input.is_action_just_released(grab_action):
-			drop()
+		drop()
 
 
 ## Holding the notepad or a page: it stays in the hand, with the arm out,
@@ -186,6 +195,7 @@ func grab(body: RigidBody3D) -> void:
 	if _keeps:
 		visible = true
 		start_glide()
+	_held_box = _own_box(body)
 	_held_prev_freeze = body.freeze
 	_held_prev_mode = body.freeze_mode
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -206,8 +216,11 @@ func _carry(delta: float) -> void:
 		+ hand.global_basis.x.normalized() * (-side) * _held_offset.x \
 		+ hand.global_basis.y.normalized() * _held_offset.y
 	var t := minf(30.0 * delta, 1.0)
-	var rot := held.global_basis.orthonormalized().slerp(player.aim_basis(_held_pitch), t)
-	held.global_transform = Transform3D(rot, held.global_position.lerp(target, t))
+	var aim := player.aim_basis(_held_pitch)
+	# (The place it goes to is kept clear, not the way there, so it always
+	# comes along when the player turns.)
+	target = _clear_of_walls(target, aim)
+	held.global_transform = Transform3D(held.global_basis.orthonormalized().slerp(aim, t), held.global_position.lerp(target, t))
 
 
 ## The notepad and its pages stand on the hand and face the player; the
@@ -226,12 +239,47 @@ func _carry_page(delta: float) -> void:
 	held.global_transform = Transform3D(rot, held.global_position.lerp(target.origin, t))
 
 
+## The nearest place to `at` for the held thing, turned by `rot`, that is not
+## in a wall or a counter: on the hand's side of one that is in between, and
+## moved over if one is beside, under or over it.
+func _clear_of_walls(at: Vector3, rot: Basis) -> Vector3:
+	var middle := at + rot * _held_box.get_center()
+	var start := middle
+	var from := hand.global_position
+	for way in [from.direction_to(middle), player.forward(), Vector3.DOWN, Vector3.UP, player.right(), -player.right()]:
+		var hit := _wall_between(from, middle + way * _held_half(rot, way))
+		if not hit.is_empty():
+			var room: float = _held_half(rot, hit.normal) - (middle - hit.position).dot(hit.normal)
+			middle += hit.normal * maxf(room, 0.0)
+		from = middle  # (clear now: the other ways are looked at from there)
+	return at + middle - start
+
+
+## How far the held thing, turned by `rot`, reaches from its middle along `dir`.
+func _held_half(rot: Basis, dir: Vector3) -> float:
+	return _held_box.size.dot((rot.inverse() * dir).abs()) * 0.5
+
+
+## The box round everything `body` shows, in the body's own directions.
+static func _own_box(body: RigidBody3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var inv := Transform3D(body.global_basis.orthonormalized(), body.global_position).affine_inverse()
+	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		if m.is_visible_in_tree() and m.layers != 0:
+			var b: AABB = inv * m.global_transform * m.get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+	return box
+
+
 func drop() -> void:
 	_keeps = false
 	if held == null:
 		return
 	if is_instance_valid(held):
-		held.global_position = _drop_point(hand.global_position + _hand_forward() * 2.0)
+		held.global_position = _drop_point(_clear_of_walls(hand.global_position + _hand_forward() * 2.0,
+				held.global_basis.orthonormalized()))
 		held.freeze_mode = _held_prev_mode
 		held.freeze = _held_prev_freeze
 		held.linear_velocity = Vector3.ZERO

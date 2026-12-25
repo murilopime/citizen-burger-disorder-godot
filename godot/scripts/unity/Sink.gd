@@ -39,11 +39,10 @@ func _on_body_entered(b: Node3D) -> void:
 		fx.add_child(p)
 		p.emitting = true
 		# Stop making bubbles after 4 s, and let the last ones rise and fade.
-		var tree := get_tree()
-		tree.create_timer(BUBBLES_EMIT_FOR).timeout.connect(func():
-			if is_instance_valid(p):
-				p.emitting = false)
-		tree.create_timer(BUBBLES_EMIT_FOR + p.lifetime).timeout.connect(fx.queue_free)
+		# (A tween of its own: it goes away with the bubbles if the game ends.)
+		var steps := fx.create_tween()
+		steps.tween_property(p, "emitting", false, 0.0).set_delay(BUBBLES_EMIT_FOR)
+		steps.tween_callback(fx.queue_free).set_delay(p.lifetime)
 	# A rat dropped in the water lets go of its loot and drowns (stops moving).
 	var rat := Rat.of(b)
 	if rat:

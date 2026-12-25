@@ -72,6 +72,9 @@ func _physics_process(delta: float) -> void:
 # --- pressing buttons --------------------------------------------------------
 
 func _update_arms() -> void:
+	if PauseMenu.is_open:
+		_pressed.clear()  # the clicks are for the menu
+		return
 	var seen := {}
 	for p in get_tree().get_nodes_in_group("Player"):
 		if not (p is Player):

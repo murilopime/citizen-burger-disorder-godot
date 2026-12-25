@@ -6,7 +6,9 @@ extends UnityComponent
 ## spawner sends a group of 1-4 customers to the restaurant.
 
 const NPC_SCENE := "res://assets/Resources/prefabs/npc/npc.tscn"
-const MAX_NPCS := 20
+## Customers in or on their way to the restaurant at most. (The original
+## counted everybody in town: passers-by took the customers' places.)
+const MAX_CUSTOMERS := 20
 const SPAWN_RADIUS := 6.0
 const SPAWN_MIN_DELAY := 100.0
 const SPAWN_MAX_RAND := 40.0
@@ -28,7 +30,6 @@ static func reset() -> void:
 	_group_clock = 0.0
 	_next_group_at = 10.0
 	_group_spawner = null
-	NPC.current_npcs = 0
 	NPC.npcs_waiting = 0
 
 
@@ -58,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	var rate := TimeOfDay.spawn_multiplier() if TimeOfDay.instance else 1.0
 	var delay := SPAWN_MIN_DELAY * (1.0 / (rate + 0.001)) / PLAYER_FACTOR
 	_next_group_at = _group_clock + delay + randf_range(0.0, SPAWN_MAX_RAND + 1.0)
-	if NPC.current_npcs >= MAX_NPCS:
+	if customers() >= MAX_CUSTOMERS:
 		return
 	var size := 1
 	var r := randf()
@@ -85,6 +86,11 @@ func _physics_process(delta: float) -> void:
 		npc.walk_speed = pace
 
 
+## Everyone who came to eat and is not on the way out yet.
+static func customers() -> int:
+	return NPC.all.filter(func(n: NPC): return n.currently_wants != NPC.Wants.TO_EXIT_SCENE).size()
+
+
 func _random_spawner() -> SpawnNPC:
 	var list: Array[SpawnNPC] = []
 	for n in get_tree().get_nodes_in_group("Spawner"):
@@ -109,5 +115,4 @@ func spawn_npc(wants: NPC.Wants, group_size := 1, easter_egg := false) -> NPC:
 		npc.set_skin(["jorji", "cookServe"].pick_random())
 	npc.set_wants(wants)
 	npc.desired_group_size = group_size
-	NPC.current_npcs += 1
 	return npc

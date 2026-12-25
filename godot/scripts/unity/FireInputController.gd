@@ -39,7 +39,7 @@ func _physics_process(_delta: float) -> void:
 	var arm: Object = body.get_meta("held_by") if body.has_meta("held_by") else null
 	if arm is PlayerArm:
 		var other_grab := &"grab_right" if arm.side < 0 else &"grab_left"
-		water_on = Input.is_action_pressed(other_grab)
+		water_on = Input.is_action_pressed(other_grab) and not PauseMenu.is_open
 	if water_on:
 		spray()
 	_update_particles(_delta)

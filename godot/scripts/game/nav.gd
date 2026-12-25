@@ -1,6 +1,7 @@
 class_name Nav
 ## Navigation meshes for NPCs and rats, in place of the hand-placed waypoint
-## graphs of the original ("!NavigationGraph", "!RatGraph"). Each body size
+## graphs of the original ("!NavigationGraph", "!RatGraph": only the markers
+## for the door, the ways out of town and the rats' hole are left). Each body size
 ## has its own mesh (baked with its radius) on its own navigation map, so a
 ## rat fits through gaps an NPC does not. The meshes are baked offline by
 ## tools/bake_navmesh.gd; the maps are made on first use.
@@ -30,8 +31,6 @@ const PLAY_AREA := AABB(Vector3(-200.0, -20.0, -205.0), Vector3(400.0, 60.0, 260
 ## How far below the body centre its feet are.
 const FEET := {Kind.NPC: 3.0, Kind.RAT: 0.5}
 
-## Off: everyone uses the original waypoint graphs (to compare the two).
-static var enabled := true
 static var _maps := {}
 static var _regions: Array[RID] = []
 static var _probe_points := {}  ## a point of each mesh, to tell when it has synced
@@ -64,7 +63,9 @@ static func map(kind: Kind) -> RID:
 	if _maps.has(kind):
 		return _maps[kind]
 	var rid := RID()
-	if ResourceLoader.exists(mesh_path(kind)):
+	if not ResourceLoader.exists(mesh_path(kind)):
+		push_error("%s is missing: run tools/bake_navmesh.gd" % mesh_path(kind))
+	else:
 		var mesh: NavigationMesh = load(mesh_path(kind))
 		rid = NavigationServer3D.map_create()
 		NavigationServer3D.map_set_cell_size(rid, CELL_SIZE)
@@ -85,10 +86,8 @@ static func map(kind: Kind) -> RID:
 
 
 ## Whether routes for `kind` come from its navigation mesh. False until the
-## map has synced (a frame after it is made): use the waypoint graph then.
+## map has synced (a frame or two after it is made).
 static func available(kind: Kind) -> bool:
-	if not enabled:
-		return false
 	if _ready.has(kind):
 		return true
 	var m := map(kind)

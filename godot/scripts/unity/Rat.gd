@@ -1,7 +1,8 @@
 class_name Rat
 extends UnityComponent
 ## Port of Rat.cs. A rat comes in from the RATSPAWN (routed on the rat
-## navigation mesh, see Nav, or the original "!RatGraph" waypoints) towards food that was left on the kitchen floor (FloorTrigger),
+## navigation mesh, see Nav, in place of the original's "!RatGraph" waypoints)
+## towards food that was left on the kitchen floor (FloorTrigger),
 ## grabs any floor food it can see within 10 units and runs off to an exit,
 ## where it disappears with it. Grabbing the rat, or the food it carries, makes
 ## it give up; a rat dropped in the sink drowns (Sink).
@@ -34,7 +35,6 @@ static var _all: Array[Rat] = []
 
 var body: RigidBody3D
 var path_to_follow: Array[Vector3] = []  ## corners still to run through
-var _on_mesh := false  ## path_to_follow comes from the navigation mesh
 var exit_node: Node3D
 var target_location = null  ## Vector3 or null: where the food was dropped
 var sent_for: Node3D  ## the food body FloorTrigger sent it for
@@ -42,7 +42,6 @@ var stolen_food: Food
 var defeated := false
 var drowned := false
 
-var _graph: GraphScript
 var _avoid_nodes: Array[Node3D] = []
 var _target_food: Food
 var _speed := SPEED_MIN
@@ -73,7 +72,6 @@ func _ready() -> void:
 	body.axis_lock_angular_x = true
 	body.axis_lock_angular_z = true
 	_speed = randf_range(SPEED_MIN, SPEED_MAX)
-	_graph = GraphScript.named("!RatGraph")
 	Nav.map(Nav.Kind.RAT)  # made now, so it has synced by the first route
 	var root := get_tree().current_scene if get_tree().current_scene else get_tree().root
 	var avoid := root.find_child("!AvoidNodes", true, false)
@@ -133,7 +131,7 @@ func _errand_failed() -> void:
 
 func _physics_process(delta: float) -> void:
 	_now += delta
-	if _graph == null or exit_node == null:
+	if exit_node == null or not Nav.available(Nav.Kind.RAT):
 		return
 	# Stacked into a burger (Unity destroyed its Rigidbody, which switched the
 	# rat off): it is just an ingredient now.
@@ -160,9 +158,6 @@ func _physics_process(delta: float) -> void:
 	var food_in_sight := _can_see_food()
 	if target_location != null and flat_distance(body.global_position, target_location) < TARGET_REACHED and food_in_sight == null:
 		_errand_failed()
-	if not _on_mesh and not path_to_follow.is_empty() and Nav.available(Nav.Kind.RAT):
-		path_to_follow.clear()  # planned before the mesh was ready: plan again
-		_next_plan_time = _now
 	if path_to_follow.is_empty() and _now >= _next_plan_time:
 		_create_path(target_location if target_location != null else exit_node.global_position)
 
@@ -373,17 +368,7 @@ func find_exit() -> void:
 
 
 func _create_path(target: Vector3) -> void:
-	var here := body.global_position
-	_on_mesh = Nav.available(Nav.Kind.RAT)
-	if _on_mesh:
-		path_to_follow = Nav.path(Nav.Kind.RAT, here, target)
-	else:
-		var start := _graph.closest_visible_node(here, here)
-		if start == -1:
-			start = _graph.closest_node(here)
-		path_to_follow.clear()
-		for n in _graph.find_path(start, _graph.closest_node(target)):
-			path_to_follow.append(n.global_position)
+	path_to_follow = Nav.path(Nav.Kind.RAT, body.global_position, target)
 	_next_plan_time = _now + REPLAN_EVERY
 	# Re-measure against the new waypoint, but keep the clock: planning again
 	# is not progress (resetting it here let rats re-plan for ever).
@@ -429,7 +414,7 @@ func _steer(target: Vector3) -> void:
 	seek = seek.normalized()
 	# On a mesh route the posts are already kept clear of; their push would
 	# only shove the rat off the corner it has to go round.
-	var dir := seek if _on_mesh and not path_to_follow.is_empty() else seek + _avoid(pos)
+	var dir := seek if not path_to_follow.is_empty() else seek + _avoid(pos)
 	dir.y = 0.0
 	if dir.length_squared() < 1e-6:
 		return

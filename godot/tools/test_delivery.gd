@@ -88,11 +88,13 @@ func _init() -> void:
 	var opened := boxes[0]
 	var opened_body := opened.body
 	var food_before := get_nodes_in_group("food").size()
+	player.set_physics_process(false)  # (it would pull in an arm whose key is up)
 	player.left_arm.visible = true
 	player.left_arm.hand.global_position = opened.body.global_position
 	await physics_frame
 	await physics_frame
 	player.left_arm.visible = false
+	player.set_physics_process(true)
 	var kinds := {}
 	for f in get_nodes_in_group("food"):
 		kinds[f.type] = kinds.get(f.type, 0) + 1

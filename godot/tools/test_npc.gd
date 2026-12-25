@@ -15,18 +15,14 @@ func _init() -> void:
 	Engine.time_scale = 3.0
 	SpawnNPC.reset()
 
-	var graph := GraphScript.named("!NavigationGraph")
-	check(graph != null and graph.entrance != null, "navigation graph with an entrance")
-	graph._ensure_edges()
-	var lonely := 0
-	for e in graph.edges:
-		if e.is_empty():
-			lonely += 1
-	print("graph: %d nodes, %d without edges" % [graph.nodes.size(), lonely])
+	var entrance := NPC.entrance_of(level)
+	check(entrance != null, "the marker for the entrance is in the level")
+	check(get_nodes_in_group("Despawner").size() == 4, "and the four ways out of town (%d)" % get_nodes_in_group("Despawner").size())
+	while not Nav.available(Nav.Kind.NPC):
+		await physics_frame
 	var spawner: SpawnNPC = level.get_node("NPC_Spawn/SpawnNPC")
-	var start := graph.closest_node(spawner.game_object().global_position)
-	var to_door := graph.find_path(start, graph.closest_node(graph.entrance.global_position))
-	check(not to_door.is_empty(), "path from the spawner to the entrance (%d nodes)" % to_door.size())
+	var to_door := Nav.path(Nav.Kind.NPC, spawner.game_object().global_position, entrance.global_position)
+	check(not to_door.is_empty(), "path from the spawner to the entrance (%d corners)" % to_door.size())
 
 	var npc := spawner.spawn_npc(NPC.Wants.TO_ENTER, 1)
 	check(npc != null, "customer spawned")

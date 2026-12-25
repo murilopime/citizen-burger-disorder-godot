@@ -4,7 +4,11 @@ extends SceneTree
 ##  2. a stretched-out hand stops at a wall and at a counter, on the player's
 ##     side, and is back at full reach once it is clear;
 ##  3. everything loose in the level can still be picked up from somewhere;
-##  4. the uniform is one of the seven, and it is the one shown.
+##  4. the uniform is one of the seven, and it is the one shown;
+##  5. what the hand holds does not go into a wall or a counter either, and is
+##     let go on this side;
+##  6. with the pause menu open the keys and clicks do nothing to the player,
+##     the hands or the things in them.
 ## usage: godot --headless --path . --script res://tools/test_player.gd
 
 const PATTY := "res://assets/Resources/prefabs/food/patty.tscn"
@@ -92,7 +96,97 @@ func _init() -> void:
 	await create_timer(0.6).timeout
 	arm._try_grab()
 	_check(arm.held == food, "and picks up what lies there")
+	counter.queue_free()
+
+	# 5. Held things.
+	player.pitch = 0.0
+	player.head.rotation.x = 0.0
+	for what: String in ["food/patty", "plates/plate", "misc/box", "fire/fireextinguisher"]:
+		arm.drop()
+		var thing := (load("res://assets/Resources/prefabs/%s.tscn" % what) as PackedScene).instantiate() as RigidBody3D
+		game.add_child(thing)
+		Input.action_press("grab_right")
+		arm.grab(thing)
+		wall.global_position = FAR + Vector3(0, 0, -3.2)
+		await _stretch(40)
+		var into := FAR.z - 3.0 - _box_of(thing).position.z
+		_check(arm.held == thing and into < 0.05, "%s in the hand stays out of the wall (%.2f into it)" % [what, into])
+		Input.action_release("grab_right")
+		await _stretch(3)
+		if not is_instance_valid(thing):
+			continue  # (a box opens when the hand touches it)
+		into = FAR.z - 3.0 - _box_of(thing).position.z
+		_check(arm.held == null and into < 0.05, "and is let go on this side of it (%.2f)" % into)
+		thing.queue_free()
+	wall.global_position = FAR + Vector3(0, 0, -20)
+	var plate := (load("res://assets/Resources/prefabs/plates/plate.tscn") as PackedScene).instantiate() as RigidBody3D
+	game.add_child(plate)
+	Input.action_press("grab_right")
+	arm.grab(plate)
+	var furthest := 0.0
+	for spot: Vector3 in [Vector3(35.4, STANDING, 2), Vector3(0, STANDING, 7.5), Vector3(24, STANDING, 5), Vector3(0, STANDING, -20), Vector3(11, STANDING, 4)]:
+		player.global_position = spot  # (across the restaurant at once: walls everywhere in between)
+		for turn in 8:
+			player.rotation.y += TAU / 8.0
+			player.pitch = -60.0 if turn % 2 else 10.0
+			player.head.rotation.x = deg_to_rad(player.pitch)
+			await _stretch(30)
+			furthest = maxf(furthest, plate.global_position.distance_to(arm.hand.global_position))
+	_check(furthest < 3.0, "a plate in the hand never stays behind (%.1f away at most)" % furthest)
+	Input.action_release("grab_right")
+	await _stretch(3)
+	plate.queue_free()
+	player.global_transform = Transform3D(Basis(), FAR)
+	player.velocity = Vector3.ZERO
+	player.pitch = 0.0
+	player.head.rotation.x = 0.0
+	await _stretch(30)
+
+	# 6. The pause menu.
+	var menu := get_first_node_in_group("pause_menu") as PauseMenu
+	food = (load(PATTY) as PackedScene).instantiate() as RigidBody3D
+	game.add_child(food)
+	Input.action_press("grab_right")
+	arm.grab(food)
+	var pad := game.find_child("notepad", true, false) as RigidBody3D
+	player.left_arm.grab(pad)
+	await _stretch(30)
+	menu.open()
+	Input.action_release("grab_right")
 	Input.action_release("right_hand")
+	for a in ["move_back", "run", "grab_left"]:
+		Input.action_press(a)
+	var stood := player.global_position
+	for i in 30:
+		await physics_frame
+	_check(player.global_position.distance_to(stood) < 0.5, "the player does not walk with the menu open")
+	_check(player.left_arm.held == pad, "a click in the menu does not drop the notepad")
+	_check(arm.held == food, "nor what the other hand had")
+	for a in ["move_back", "run", "grab_left"]:
+		Input.action_release(a)
+	await physics_frame
+	menu.close()
+	for i in 3:
+		await physics_frame
+	_check(player.left_arm.held == pad, "the notepad is still there when the menu closes")
+	_check(arm.held == null and not arm.visible, "the other hand lets go, its keys are up")
+	player.left_arm.drop()
+	var ext := (load("res://assets/Resources/prefabs/fire/fireextinguisher.tscn") as PackedScene).instantiate() as RigidBody3D
+	game.add_child(ext)
+	for a in ["right_hand", "grab_right", "grab_left"]:
+		Input.action_press(a)
+	arm.grab(ext)
+	await _stretch(5)
+	var spray := ext.find_child("FireInputController", true, false) as FireInputController
+	_check(spray.water_on, "the extinguisher sprays")
+	menu.open()
+	await _stretch(5)
+	_check(not spray.water_on and arm.held == ext, "but not with the menu open")
+	menu.close()
+	await _stretch(5)
+	_check(spray.water_on and arm.held == ext, "and again once it closes, the buttons still down")
+	for a in ["right_hand", "grab_right", "grab_left"]:
+		Input.action_release(a)
 
 	print("RESULT failures=%d" % failures)
 	quit(1 if failures else 0)
@@ -126,6 +220,11 @@ func _stretch(frames: int) -> void:
 	Input.action_press("right_hand")
 	for i in frames:
 		await physics_frame
+
+
+## The box round what `body` shows, in the world.
+func _box_of(body: Node3D) -> AABB:
+	return BurgerStacking._visual_aabb(body)
 
 
 func _tip(arm: PlayerArm) -> Vector3:

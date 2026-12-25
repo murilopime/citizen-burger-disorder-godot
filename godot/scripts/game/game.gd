@@ -21,6 +21,7 @@ func _ready() -> void:
 		player.rotation.y = spawn.global_rotation.y
 	else:
 		push_warning("Level has no 'Spawn' node; spawning player at the origin")
+	FireAnimate.warm_up(player.camera)
 	start_npc_spawners(level)
 	place_notepad(level)
 	place_whiteboard(level)
