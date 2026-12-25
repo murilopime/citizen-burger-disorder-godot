@@ -5,7 +5,7 @@ extends UnityComponent
 ## (PlayerArm._keeps) until that hand's mouse button is clicked again.
 ##   - the other mouse button: write on it. The view stops turning, the
 ##     cursor shows, the notepad comes up in front of the camera (the
-##     tutorial's "zoom") and a pencil follows the cursor on it.
+##     original's "zoom") and a pencil follows the cursor on it.
 ## While writing, whichever hand holds it:
 ##   - left mouse: draw (DrawTexture); on something else: stop writing.
 ##   - right mouse: tear the page off; it goes to the other hand.
@@ -140,7 +140,6 @@ func _start_using() -> void:
 	in_use = self
 	_drawing_stroke = false
 	_arm.start_glide()
-	_drawing.finish_tutorial()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if _pencil == null and ResourceLoader.exists(PENCIL_SCENE):
 		_pencil = (load(PENCIL_SCENE) as PackedScene).instantiate() as Node3D

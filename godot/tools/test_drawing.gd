@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless check of the notepad (ObjectUsable + DrawTexture + PlayerArm):
-##  1. it lies on the kitchen counter and shows the "pick me up" page;
+##  1. it lies on the kitchen counter and shows a blank page (no tutorial);
 ##  2. picked up, it stays in the hand with every button let go;
 ##  3. a click of the other mouse button starts writing (cursor free, page up
 ##     in front of the camera, pencil out); it stays up with nothing held;
@@ -30,7 +30,7 @@ func _init() -> void:
 	var drawing := DrawTexture.of(pad)
 	var usable := ObjectUsable.of(pad)
 	_check(drawing != null and usable != null, "it can be drawn on and used")
-	_check(drawing._shown_tutorial == "generalTutorial", "it shows the general instructions (%s)" % drawing._shown_tutorial)
+	_check(_shows_blank_page(drawing), "its page is blank")
 
 	# 2. Pick it up with the right hand, then let go of everything.
 	player.global_position = pad.global_position + Vector3(0, 2, -4)
@@ -40,7 +40,7 @@ func _init() -> void:
 	player.right_arm.grab(pad)
 	await _ticks(3)
 	_check(usable.holding_side == 1, "held in the right hand")
-	_check(drawing._shown_tutorial == "rightHandTutorial", "right hand instructions (%s)" % drawing._shown_tutorial)
+	_check(_shows_blank_page(drawing), "its page is still blank in the hand")
 	Input.action_release("grab_right")
 	Input.action_release("right_hand")
 	await _wait(0.8)
@@ -142,6 +142,11 @@ func _ticks(n: int) -> void:
 	for i in n:
 		await physics_frame
 		await process_frame
+
+
+## What the material shows (not only the image behind it) has nothing on it.
+func _shows_blank_page(drawing: DrawTexture) -> bool:
+	return _dark_pixels(drawing._material.detail_albedo.get_image()) == 0
 
 
 static func _dark_pixels(img: Image) -> int:

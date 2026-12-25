@@ -6,11 +6,9 @@ extends UnityComponent
 ## material's detail texture in multiply mode, a 512 x 512 image (256 x 256
 ## on a torn page) that the pencil paints black.
 ##
-## Until somebody writes on it, the notepad shows instructions (pick me up,
-## which button to zoom) instead of the drawing. (In the original the
-## tutorial images were in the materials' background slot, so the notepad
-## would have shown none; its later pages, about tearing a page off with four
-## keys, are not used: see ObjectUsable.)
+## The notepad starts on a blank page. The original's tutorial pages
+## (Notepad*.tres) are not shown: the line at the bottom of the screen says
+## what the buttons do (ObjectUsable).
 
 const SIZE := 512
 const BRUSH := 4  ## DrawOnTexture brushSize
@@ -22,7 +20,6 @@ const PAPER_SCENE := "res://assets/Resources/prefabs/drawing/paper.tscn"
 const DRAWABLE_LAYER := 21  ## Unity layer "Drawable" (the notepad)
 
 var editable := true
-var seen_tutorial := false
 var image: Image
 
 var _texture: ImageTexture
@@ -31,14 +28,12 @@ var _mesh: MeshInstance3D
 var _faces := PackedVector3Array()  ## mesh triangles, for the UV under the pencil
 var _uvs := PackedVector2Array()
 var _last_pixel = null  ## Vector2i of the stroke in progress (FirstPersonControl.lastDrawPosition)
-var _shown_tutorial := ""
 
 
 func _ready() -> void:
 	var body := game_object()
 	body.set_meta("draw_texture", self)
 	editable = bool(field("editable", 1))
-	seen_tutorial = bool(field("seenTutorial", 0))
 	_mesh = renderer()
 	if _mesh == null:
 		return
@@ -59,24 +54,6 @@ static func of(node: Node) -> DrawTexture:
 	if node and node.has_meta("draw_texture"):
 		return node.get_meta("draw_texture") as DrawTexture
 	return null
-
-
-func _process(_delta: float) -> void:
-	if not editable or seen_tutorial:
-		return
-	# Tutorial pages: what to do next, by hand and by state.
-	var usable := ObjectUsable.of(game_object())
-	var page := "generalTutorial"
-	if usable and usable.holding_side != 0:
-		page = "rightHandTutorial" if usable.holding_side > 0 else "leftHandTutorial"
-	_show_tutorial(page)
-
-
-## Somebody is about to write: show the clean page.
-func finish_tutorial() -> void:
-	if not seen_tutorial:
-		seen_tutorial = true
-		new_tex()
 
 
 ## Paints the stroke under `uv` (the point the pencil touches), joining it
@@ -118,25 +95,12 @@ func set_image(img: Image) -> void:
 	_texture = ImageTexture.create_from_image(image)
 	if _material:
 		_material.detail_albedo = _texture
-	_shown_tutorial = ""
 
 
 static func _blank(size: int) -> Image:
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	img.fill(Color.WHITE)
 	return img
-
-
-func _show_tutorial(page: String) -> void:
-	if page == _shown_tutorial or _material == null:
-		return
-	_shown_tutorial = page
-	var mat_path: String = field(page, "")
-	if mat_path.begins_with("res://") and ResourceLoader.exists(mat_path):
-		var mat := load(mat_path) as StandardMaterial3D
-		_material.detail_albedo = mat.albedo_texture
-	else:
-		_material.detail_albedo = _texture
 
 
 ## MoveNotePageToPaper: tears the page off into a new paper (in the world,
