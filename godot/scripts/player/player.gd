@@ -93,11 +93,11 @@ func _physics_process(delta: float) -> void:
 		_follow_trail(delta)
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if ObjectUsable.in_use is Whiteboard or PauseMenu.is_open:
-		input = Vector2.ZERO  # the camera is over at the board, or the mouse in the menu
+	if ObjectUsable.in_use is Whiteboard or is_busy():
+		input = Vector2.ZERO  # (or the camera is over at the board)
 	var dir := (transform.basis * Vector3(input.x, 0, input.y))
 	var speed := move_speed
-	if Input.is_action_pressed("run") and not PauseMenu.is_open:
+	if Input.is_action_pressed("run") and not is_busy():
 		speed *= run_multiplier
 		camera.fov = move_toward(camera.fov, run_fov, (run_fov - base_fov) * 10.0 * delta)
 	else:
@@ -116,11 +116,17 @@ func _physics_process(delta: float) -> void:
 	right_arm.update_arm(delta, "right_hand", "grab_right")
 
 
+## Whether the keys and clicks are for the pause menu or the chat now, not for
+## the player on this computer.
+static func is_busy() -> bool:
+	return PauseMenu.is_open or Chat.is_typing
+
+
 ## Whether the grab button of the left (-1) or right (1) hand is down.
 func is_clicking(side: int) -> bool:
 	if not is_local:
 		return _clicks & (1 if side < 0 else 2) != 0
-	return Input.is_action_pressed(&"grab_left" if side < 0 else &"grab_right") and not PauseMenu.is_open
+	return Input.is_action_pressed(&"grab_left" if side < 0 else &"grab_right") and not is_busy()
 
 
 ## What the other games need to show this player: [time in ms, place, yaw

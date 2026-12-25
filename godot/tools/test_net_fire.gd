@@ -75,7 +75,7 @@ func water() -> void:
 	_tell("Ann", "_aim_water", [ON_FLOOR + Vector3(0, -0.2, 0), id])
 	await _wait(2.0)
 	_tell("Ann", "_press", ["grab_left"])
-	await _wait(0.5)
+	await _until(func(): return ["Ann", "Bob"].all(func(who): return _seen(who)["water"] == [id]), 1.5)
 	for who in ["Ann", "Bob"]:
 		_check(_seen(who)["water"] == [id], "%s sees the water" % who)
 	_check(_look()["water"] == [id], "so does the host")
@@ -83,7 +83,7 @@ func water() -> void:
 	_check(FireAnimate.all_big_fires.is_empty(), "the water puts the big fire out")
 	await _same_fires(["Ann", "Bob"], burning.filter(func(b): return Flamable.of(b).is_on_fire).size(), "after the water")
 	_tell("Ann", "_release", ["grab_left"])
-	await _wait(0.6)
+	await _until(func(): return _seen("Bob")["water"] == [] and _look()["water"] == [], 1.5)
 	_check(_seen("Bob")["water"] == [] and _look()["water"] == [], "the water stops")
 	_tell("Ann", "_let_go")
 	for body in burning:
@@ -104,19 +104,19 @@ func water() -> void:
 	arm.fire().current_burn_health = 1.0  # (or it takes most of a minute)
 	await _until(func(): return arm.fire().is_on_fire, 12.0)
 	_check(arm.fire().is_on_fire, "Ann's arm catches fire (%.1f from the flame)" % arm.hand.global_position.distance_to(box.global_position))
-	await _wait(0.5)
+	await _until(func(): return ["Ann", "Bob"].all(func(who): return _seen(who)["arms"].get("Ann") == [false, true]), 1.5)
 	for who in ["Ann", "Bob"]:
 		_check(_seen(who)["arms"].get("Ann") == [false, true] and _seen(who)["arms"].get("Hosty") == [false, false], "%s sees it burn (%s)" % [who, _seen(who)["arms"]])
 	_start("Cat")
 	await _until(func(): return _seen("Cat").get("arms", {}).size() == 4, 15.0)
-	await _wait(0.5)
+	await _until(func(): return _seen("Cat")["arms"].get("Ann") == [false, true], 1.0)
 	_check(_seen("Cat")["arms"].get("Ann") == [false, true], "so does who comes later")
 	Flamable.of(box).fire_burn_out()
 	var sink: UnityComponent = current_scene.level.find_children("Sink", "Node", true, false).filter(func(n): return n is UnityComponent)[0]
 	_tell("Ann", "_dip", [sink.trigger_area().global_position])
 	await _until(func(): return not arm.fire().is_on_fire, 5.0)
 	_check(not arm.fire().is_on_fire, "the sink puts it out")
-	await _wait(0.5)
+	await _until(func(): return ["Ann", "Bob", "Cat"].all(func(who): return _seen(who)["arms"].get("Ann") == [false, false]), 1.5)
 	for who in ["Ann", "Bob", "Cat"]:
 		_check(_seen(who)["arms"].get("Ann") == [false, false], "for %s too" % who)
 	_check_logs()
@@ -138,7 +138,7 @@ func _campfire() -> Array:
 ## The guests see flames on the same things, right on them, and the same big
 ## fires.
 func _same_fires(names: Array, count: int, when: String) -> void:
-	var end := Time.get_ticks_msec() + 3000
+	var end := Time.get_ticks_msec() + int(3000 * patience)
 	while Time.get_ticks_msec() < end and not names.all(func(who): return _wrong_fires(who, count) == ""):
 		await _wait(0.1)
 	for who in names:

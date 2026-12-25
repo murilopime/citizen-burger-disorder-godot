@@ -131,7 +131,7 @@ func _input(event: InputEvent) -> void:
 ## The player with free hands, close by, looking at the board (or its ledge)
 ## with nothing solid in between.
 func _player_looking() -> Player:
-	if ObjectUsable.in_use != null or PauseMenu.is_open or _glide > 0.0:
+	if ObjectUsable.in_use != null or Player.is_busy() or _glide > 0.0:
 		return null
 	for p: Player in get_tree().get_nodes_in_group("Player"):
 		if p.left_arm.visible or p.right_arm.visible or not p.camera.current:
@@ -310,7 +310,7 @@ func _move_camera(delta: float) -> void:
 
 ## A new press of `action`: each press does one thing only.
 func _clicked(action: StringName) -> bool:
-	if not Input.is_action_just_pressed(action) or _spent.has(action):
+	if not Input.is_action_just_pressed(action) or _spent.has(action) or Player.is_busy():
 		return false
 	_spent.append(action)
 	return true

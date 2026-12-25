@@ -6,8 +6,11 @@ extends "res://tools/test_net_things.gd"
 ##     the sink washes it; who may not tear a page off gets the notepad back;
 ##   board: all draw and rub out on the same bit of the whiteboard at the same
 ##     time, and see the same in the end, also who comes in the middle of it;
-##   bad: both over a bad connection.
-## usage: godot --headless --path . --script res://tools/test_net_drawing.gd -- <pad|board|bad>
+##   bad: both over a bad connection;
+##   bad_stall: nothing comes through for some seconds, while everybody goes
+##     on: afterwards all is the same again; nothing comes through any more:
+##     everybody is told, and can come back.
+## usage: godot --headless --path . --script res://tools/test_net_drawing.gd -- <pad|board|bad|bad_stall>
 ## (about 40 s each; they can run at the same time)
 
 const BY_COUNTER := {"Hosty": Vector3(10, 3.68, 7), "Ann": Vector3(13.4, 3.68, 7), "Bob": Vector3(16, 3.68, 7), "Cat": Vector3(4, 60, 9)}
@@ -17,7 +20,7 @@ var _most_unsure := 0
 
 
 func _scenarios() -> Dictionary:
-	return {"pad": 25151, "board": 25153, "bad": 25155}
+	return {"pad": 25151, "board": 25153, "bad": 25155, "bad_stall": 25157}
 
 
 func pad() -> void:
@@ -73,11 +76,63 @@ func board() -> void:
 
 
 func bad() -> void:
-	_open_bad_line()
 	await _everybody(["Ann", "Bob"])
 	_stand(BY_COUNTER["Hosty"])
 	await _write_and_tear()
 	await _all_on_the_board(["Ann", "Bob"], 4.0)
+	_check_logs()
+
+
+func bad_stall() -> void:
+	await _everybody(["Ann"])
+	_stand(BY_COUNTER["Hosty"])
+	var mine := _put("patty", ON_FLOOR)
+	var hers := _put("cheese", ON_FLOOR + Vector3(3, 0, 0))
+	var both := _put("bacon", ON_FLOOR + Vector3(6, 0, 0))
+	await _wait(1.5)
+	await _same(["Ann"], "before")
+	line.is_dead = true
+	await _wait(0.3)
+	_doodle(1, 2.0)
+	_tell("Ann", "_doodle", [2, 2.0])
+	_tell("Ann", "_take", [SharedWorld.thing_of(hers)])
+	_press("right_hand")
+	_press("grab_right")
+	await physics_frame
+	_me().right_arm.drop()
+	_me().right_arm.grab(both)
+	mine.global_position += Vector3(-2, 1, 0)
+	mine.sleeping = false
+	_put("bun-top", ON_FLOOR + Vector3(0, 0, 2))
+	await _wait(3.2)
+	_check(current_scene.players.size() == 2 and _seen("Ann")["state"] == Net.State.GUEST, "nothing comes through for 3.5 s, and nobody is thrown out")
+	var before: Dictionary = _seen("Ann")["drawings"]
+	_check(before != _look()["drawings"], "(they see different things)")
+	line.is_dead = false
+	var from := Time.get_ticks_msec()
+	await _until(func(): return hers.has_meta("held_by"), 10.0)
+	_check(hers.has_meta("held_by"), "Ann got what she took, after %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
+	await _until(func(): return _differences("Ann")[0].is_empty(), 5.0)
+	await _same(["Ann"], "all the same again, after %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
+	# (What was drawn meanwhile is sent again and again, at ever longer intervals.)
+	await _same_drawings(["Ann"], "all the same again", 15000)
+	print("   the drawings after %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
+	_release("grab_right")
+	_release("right_hand")
+	# For good.
+	line.is_dead = true
+	from = Time.get_ticks_msec()
+	await _until(func(): return current_scene.players.size() == 1 and _seen("Ann")["why"] != "", 20.0)
+	_check(current_scene.players.size() == 1 and "lost" in _seen("Ann")["why"], "both notice when it stays so, after %.1f s: %s" % [(Time.get_ticks_msec() - from) / 1000.0, _seen("Ann")["why"]])
+	_check(not hers.has_meta("held_by"), "what she held falls")
+	line.is_dead = false
+	_tell("Ann", "_release", ["grab_right"])
+	_tell("Ann", "_release", ["right_hand"])
+	await _wait(1.0)
+	_tell("Ann", "_join")
+	await _until(func(): return current_scene.players.size() == 2 and _seen("Ann").get("synced", false), 15.0)
+	await _same(["Ann"], "back again")
+	await _same_drawings(["Ann"], "back again")
 	_check_logs()
 
 
@@ -98,9 +153,10 @@ func _write_and_tear() -> void:
 	_check(_seen("Ann")["writing"], "she writes on it")
 	var things: int = _look()["things"].size()
 	_tell("Ann", "_scribble", [1, 60])
-	await _wait(0.5)
-	_check(_ink(notepad) > 20, "the host sees it while she writes")
+	await _until(func(): return _ink(notepad) > 20, 1.5)
+	var some := _ink(notepad)
 	await _wait(1.5)
+	_check(some > 20 and some < _ink(notepad), "the host sees it while she writes")
 	_check(_ink(notepad) > 300, "and all of it (%d)" % _ink(notepad))
 	await _same_drawings(["Ann", "Bob"], "Ann writes")
 	var written := _picture(notepad).get_region(DrawTexture.PAGE)
@@ -165,9 +221,9 @@ func _all_on_the_board(names: Array, seconds: float, late := "") -> void:
 
 # --- what there is to compare -------------------------------------------------
 
-func _same_drawings(names: Array, when: String) -> void:
-	var end := Time.get_ticks_msec() + 4000
-	while Time.get_ticks_msec() < end and not names.all(func(who): return _seen(who).get("drawings") == _look()["drawings"]):
+func _same_drawings(names: Array, when: String, longest := 4000) -> void:
+	var end := Time.get_ticks_msec() + int(longest * patience)
+	while Time.get_ticks_msec() < end and not names.all(func(who): return _seen(who).get("drawings") == _look()["drawings"] and _seen(who).get("left_unsure") == 0):
 		await _wait(0.2)
 	for who in names:
 		var here: Dictionary = _look()["drawings"]

@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 # --- pressing buttons --------------------------------------------------------
 
 func _update_arms() -> void:
-	if PauseMenu.is_open:
+	if Player.is_busy():
 		_pressed.clear()  # the clicks are for the menu
 		return
 	var seen := {}

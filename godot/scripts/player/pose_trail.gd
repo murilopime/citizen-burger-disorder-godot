@@ -1,17 +1,14 @@
 class_name PoseTrail
 extends RefCounted
-## Where a player in another game was lately. Poses come in unevenly over
-## the network, so the player is shown a moment ago, in between two poses
-## that did arrive. When the next one is late too, they go on as they went.
+## Where a player in another game was lately, shown a moment ago (Lag). When
+## the next pose is not there even then, they go on as they went.
 
-const BEHIND := 100.0  ## ms
 const GUESS := 100.0  ## ms to go on without news
 const KEEP := 1000.0  ## ms
 const TELEPORT := 8.0  ## further than this between two poses is not walked
-const CATCH_UP := 0.2  ## ms per pose that the clock may move back
 
+var lag := Lag.new()
 var _poses: Array[Array] = []
-var _clock := INF  ## the least the other game's clock seemed to be behind this one
 
 
 func is_empty() -> bool:
@@ -20,7 +17,7 @@ func is_empty() -> bool:
 
 ## A pose (see Player.pose) that came in at `now` (ms).
 func add(pose: Array, now: float) -> void:
-	_clock = minf(_clock + CATCH_UP, now - float(pose[0]))
+	lag.heard(pose[0], now)
 	if not _poses.is_empty() and pose[0] <= _poses[-1][0]:
 		return
 	_poses.append(pose)
@@ -30,7 +27,7 @@ func add(pose: Array, now: float) -> void:
 
 ## The pose to show at `now` (ms).
 func at(now: float) -> Array:
-	var time := now - _clock - BEHIND
+	var time := lag.shown(now)
 	var next := 0
 	while next < _poses.size() and _poses[next][0] <= time:
 		next += 1

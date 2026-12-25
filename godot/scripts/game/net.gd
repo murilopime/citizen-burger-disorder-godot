@@ -12,10 +12,15 @@ extends Node
 
 const PORT := 25001  ## menu.cs ListenPort
 const MAX_PLAYERS := 4
-const PROTOCOL := 6  ## goes up when games of before and after cannot play together
-const JOIN_TIMEOUT := 10.0
+const PROTOCOL := 7  ## goes up when games of before and after cannot play together
+const JOIN_TIMEOUT := 15.0
 const LOST_AFTER := 10000  ## ms without a sign of life
+const SILENT_AFTER := 400  ## ms
+const GIVE_UP := 30000  ## ms ENet goes on trying to get one message through
+const GOODBYE := 2000  ## ms to go on telling the others that this game is leaving
 const NAME_LENGTH := 20
+const LINE_LENGTH := 200  ## of chat
+const LOST := "The host closed the game, or the connection was lost."
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 
 enum State { OFF, HOST, JOINING, GUEST }
@@ -28,6 +33,7 @@ signal joined
 signal ended(why: String)
 signal roster_changed
 signal posed(id: int, pose: Array)  ## see Player.pose()
+signal said(id: int, text: String, is_done: bool)  ## another player, in the chat
 
 var state := State.OFF
 var roster := {}  ## player id -> {name, skin, spot}, the host (1) included
@@ -39,7 +45,9 @@ var _welcome := {}  ## host: id -> name of who may come in and is on the way
 var _news := false  ## host: the roster is not what the others were last told
 var _poses := {}  ## host: id -> its pose since the last time they were sent
 var _join_left := 0.0
-var _host_clock := INF  ## guest: the least the host's clock seemed to be behind this one
+var _lag := Lag.new()  ## guest: of the host's game
+var _heard := {}  ## id -> when (ms) they were last heard, once they play
+var _leaving: Array = []  ## [[connection, until when], ...] of games left just now
 var _my_name := ""
 var _ending := false
 
@@ -82,14 +90,16 @@ func _ready() -> void:
 	api.peer_connected.connect(_on_connected)
 	api.peer_disconnected.connect(_on_disconnected)
 	api.connection_failed.connect(func(): _end("Could not connect to the game."))
-	api.server_disconnected.connect(func(): _end("The host closed the game, or the connection was lost."))
+	api.server_disconnected.connect(func(): _end(LOST))
 
 
 func _exit_tree() -> void:
 	leave()
+	_say_goodbye(true)
 
 
 func _process(delta: float) -> void:
+	_say_goodbye()
 	if state == State.JOINING:
 		_join_left -= delta
 		if _join_left <= 0.0:
@@ -98,6 +108,7 @@ func _process(delta: float) -> void:
 		# (Not as soon as somebody goes: more may be going at the same time.)
 		_news = false
 		_send_roster.rpc(roster)
+	_look_for_lost()
 
 
 # --- starting and stopping ----------------------------------------------------
@@ -105,6 +116,7 @@ func _process(delta: float) -> void:
 ## Starts a game others can join. Returns what went wrong, or "".
 func host(username: String, at_port := PORT, bind_ip := "*") -> String:
 	leave()
+	_say_goodbye(true)  # (it may use the same port)
 	var peer := ENetMultiplayerPeer.new()
 	peer.set_bind_ip(bind_ip)
 	# (Room for a few more than play, to tell them that it is full.)
@@ -142,7 +154,7 @@ func join(username: String, address: String, default_port := PORT) -> String:
 	_my_name = clean_name(username)
 	state = State.JOINING
 	_join_left = JOIN_TIMEOUT
-	_host_clock = INF
+	_lag = Lag.new()
 	return ""
 
 
@@ -153,8 +165,30 @@ func leave() -> void:
 	roster.clear()
 	_welcome.clear()
 	_poses.clear()
-	multiplayer.multiplayer_peer.close()
+	_heard.clear()
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if peer and peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		# (Just closing it tells the others once. When that got lost, they went
+		# on seeing this player, and had no room for another, until LOST_AFTER.)
+		peer.refuse_new_connections = true
+		for other in peer.host.get_peers():
+			other.peer_disconnect()
+		peer.host.flush()
+		_leaving.append([peer, now() + GOODBYE])
+
+
+## Closes the connections of games that were left once the others know.
+func _say_goodbye(at_once := false) -> void:
+	for goodbye in _leaving.duplicate():
+		var peer: ENetMultiplayerPeer = goodbye[0]
+		if peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+			peer.poll()
+		if peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+			if not at_once and now() < goodbye[1] and not peer.host.get_peers().is_empty():
+				continue
+			peer.close()
+		_leaving.erase(goodbye)
 
 
 ## Leaves the game, and says why in the menu.
@@ -204,6 +238,10 @@ static func clean_name(username: String) -> String:
 	return text if text != "" else "Cook"
 
 
+static func clean_line(text: String) -> String:
+	return text.strip_escapes().strip_edges().left(LINE_LENGTH)
+
+
 # --- coming in ----------------------------------------------------------------
 # Before a game may call anything here it says who it is and the host says
 # yes or no, in plain bytes, so games of different versions understand it.
@@ -211,7 +249,9 @@ static func clean_name(username: String) -> String:
 func _on_authenticating(id: int) -> void:
 	var peer := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id)
 	if peer:
-		peer.set_timeout(0, LOST_AFTER / 2, LOST_AFTER)
+		# (On its own ENet gives up when one message is lost four times in a
+		# row, though others do come through: see _look_for_lost.)
+		peer.set_timeout(0, GIVE_UP, GIVE_UP)
 		# Left alone, ENet throws unreliable packets away as soon as answers
 		# take a little longer than before, up to all of them for a second:
 		# players and things then stood still and jumped.
@@ -255,8 +295,30 @@ func _on_connected(id: int) -> void:
 		_add_to_roster(id, who)
 
 
+## Whoever plays tells where they are all the time. When nothing of that
+## comes any more, the connection is gone.
+func _look_for_lost() -> void:
+	for id in _heard.keys():
+		if now() - _heard[id] < LOST_AFTER:
+			continue
+		_heard.erase(id)
+		if state == State.GUEST:
+			_end(LOST)
+		elif state == State.HOST:
+			(multiplayer as SceneMultiplayer).disconnect_peer(id)
+			_on_disconnected(id)
+
+
+## Nothing comes from there at the moment. What must arrive had better wait
+## until something does, and then go all at once: ENet tries again with every
+## message, and waits twice as long each time.
+static func is_silent(id: int) -> bool:
+	return me._heard.has(id) and now() - me._heard[id] > SILENT_AFTER
+
+
 func _on_disconnected(id: int) -> void:
 	_welcome.erase(id)
+	_heard.erase(id)
 	if state == State.HOST and roster.erase(id):
 		_poses.erase(id)
 		_news = true
@@ -299,14 +361,15 @@ static func now() -> int:
 
 
 ## Guest: news came in that the host sent at `time` by its own clock.
-func heard_host(time: int) -> void:
-	_host_clock = minf(_host_clock + PoseTrail.CATCH_UP, now() - time)
+## (See Lag for `is_steady`.)
+func heard_host(time: int, is_steady := false) -> void:
+	_lag.heard(time, now(), is_steady)
 
 
 ## Guest: the time in the host's game that is shown here: a moment ago, so
 ## that what happened until then has arrived.
 func shown_time() -> float:
-	return now() - _host_clock - PoseTrail.BEHIND
+	return _lag.shown(now())
 
 
 # --- where everybody is -------------------------------------------------------
@@ -326,6 +389,7 @@ func tell_pose(pose: Array) -> void:
 func _send_pose(pose: Array) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if state == State.HOST and roster.has(id) and Player.is_pose(pose):
+		_heard[id] = now()
 		_poses[id] = pose
 		posed.emit(id, pose)
 
@@ -334,10 +398,42 @@ func _send_pose(pose: Array) -> void:
 func _send_poses(time: int, all: Dictionary) -> void:
 	if state != State.GUEST:
 		return
-	heard_host(time)
+	_heard[1] = now()
+	heard_host(time, true)
 	for id in all:
 		if id is int and id != multiplayer.get_unique_id() and roster.has(id) and Player.is_pose(all[id]):
 			posed.emit(id, all[id])
+
+
+# --- chat ---------------------------------------------------------------------
+
+## Tells the others what this player says: the line so far, or all of it.
+func say(text: String, is_done: bool) -> void:
+	if state == State.GUEST:
+		_send_line.rpc_id(1, text, is_done)
+	elif state == State.HOST:
+		_pass_on(1, text, is_done)
+
+
+@rpc("any_peer", "call_remote", "reliable", 3)
+func _send_line(text: String, is_done: bool) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if state == State.HOST and roster.has(id):
+		text = clean_line(text)
+		_pass_on(id, text, is_done)
+		said.emit(id, text, is_done)
+
+
+func _pass_on(id: int, text: String, is_done: bool) -> void:
+	for other in roster:
+		if other != id and other != 1:
+			_hear_line.rpc_id(other, id, text, is_done)
+
+
+@rpc("authority", "call_remote", "reliable", 3)
+func _hear_line(id: int, text: String, is_done: bool) -> void:
+	if state == State.GUEST and roster.has(id):
+		said.emit(id, text, is_done)
 
 
 # --- addresses ----------------------------------------------------------------

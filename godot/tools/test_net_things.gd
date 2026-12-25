@@ -40,7 +40,6 @@ func carry() -> void:
 
 
 func bad() -> void:
-	_open_bad_line()
 	await _everybody(["Ann", "Bob"])
 	await _wait(1.5)
 	await _same(["Ann", "Bob"], "the level's things")
@@ -144,7 +143,6 @@ func _carry_about() -> void:
 
 ## Both guests go for the same thing at the same moment.
 func _race(times: int) -> void:
-	var won := {}
 	for i in times:
 		var patty := _put("patty", ON_FLOOR)
 		await _wait(0.8)
@@ -152,13 +150,9 @@ func _race(times: int) -> void:
 		for who in ["Ann", "Bob"] if i % 2 else ["Bob", "Ann"]:
 			_tell(who, "_take", [id])
 			await _wait(0.02)
-		await _wait(1.4)
-		var holder := _look()["things"][id][2] as int
-		won[holder] = won.get(holder, 0) + 1
-		var hands := ["Ann", "Bob"].filter(func(who): return _seen(who)["mine"] == id)
-		var agreed: bool = holder > 1 and hands == [current_scene.players[holder].username] \
-			and _seen("Ann")["things"][id][2] == holder and _seen("Bob")["things"][id][2] == holder
-		_check(agreed, "both grab it: %s has it, for everybody" % ", ".join(hands))
+		await _wait(1.0)
+		await _until(func(): return _agree_on(id), 1.0)
+		_check(_agree_on(id), "both grab it: %s has it, for everybody" % ", ".join(["Ann", "Bob"].filter(func(who): return _seen(who)["mine"] == id)))
 		for who in ["Ann", "Bob"]:
 			_tell(who, "_let_go")
 		await _wait(0.7)
@@ -166,6 +160,14 @@ func _race(times: int) -> void:
 		await _wait(0.3)
 	await _wait(1.0)
 	await _same(["Ann", "Bob"], "after all the grabbing")
+
+
+## One of the two has the thing, and everybody knows who.
+func _agree_on(id: int) -> bool:
+	var holder := _look()["things"][id][2] as int
+	var hands := ["Ann", "Bob"].filter(func(who): return _seen(who)["mine"] == id)
+	return holder > 1 and hands == [current_scene.players[holder].username] \
+		and hands.size() == 1 and ["Ann", "Bob"].all(func(who): return _seen(who)["things"].get(id, [0, 0, 0])[2] == holder)
 
 
 func make() -> void:
@@ -250,7 +252,7 @@ func _player(username: String) -> Player:
 ## The guests in `names` see the host's things, all of them, where they are,
 ## once everything has come to lie still.
 func _same(names: Array, when: String) -> void:
-	var end := Time.get_ticks_msec() + 4000
+	var end := Time.get_ticks_msec() + int(4000 * patience)
 	var all := {}
 	while true:
 		for who in names:
@@ -288,7 +290,7 @@ func _differences(who: String) -> Array:
 ## A thing is in a player's hand for everybody (soon: a busy computer may
 ## hold one of the games up for a moment).
 func _in_hand(id: int, player: int, side: int, names: Array, whose: String) -> void:
-	var end := Time.get_ticks_msec() + 1500
+	var end := Time.get_ticks_msec() + int(1500 * patience)
 	while Time.get_ticks_msec() < end and not (["Hosty"] + names).all(func(who): return _is_in_hand(id, player, side, who)[0]):
 		await _wait(0.1)
 	for who in ["Hosty"] + names:
@@ -317,6 +319,8 @@ func _take(id: int) -> void:
 	_press("right_hand")
 	_press("grab_right")
 	var arm := _me().right_arm
+	while not SharedWorld.me.things.has(id) or SharedWorld.me.things[id].body == null:
+		await physics_frame  # (this game has not heard of it yet)
 	await physics_frame
 	var body: RigidBody3D = SharedWorld.me.things[id].body
 	if arm.held != body:

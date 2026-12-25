@@ -96,9 +96,11 @@ func order() -> void:
 	var seat: Table = get_nodes_in_group("table_seat").filter(func(t): return t.table_number == 2)[0]
 	seat.food_order.append("Boss")
 	await _same_looks(["Ann", "Bob"], "an order")
+	await _until(func(): return _seen("Ann")["cards"] == 1, 1.0)
 	_check(_seen("Ann")["cards"] == 1 and _look()["cards"] == 1, "it is on the monitor (%d)" % _seen("Ann")["cards"])
 	seat.clear_order()
 	await _same_looks(["Ann", "Bob"], "no order")
+	await _until(func(): return _seen("Ann")["cards"] == 0, 1.0)
 	_check(_seen("Ann")["cards"] == 0, "it is off the monitor")
 
 	var money := computer.cash_register.money
@@ -113,10 +115,10 @@ func order() -> void:
 		return
 	var truck: TruckDriving = TruckDriving.trucks[0]
 	_check(truck.contents == Box.Contents.GREEN_GRACE, "from Green Grace")
-	truck.wait_time = 6.0
+	truck.wait_time = 6.0 * patience
 	await _wait(3.0)
 	var apart: float = _seen("Ann")["truck"].distance_to(truck.root.global_position)
-	_check(apart < 10.0, "it drives for Ann too (%.1f behind)" % apart)
+	_check(apart < (10.0 if line_kind != "awful" else 20.0), "it drives for Ann too (%.1f behind)" % apart)
 	_tell("Bob", "_push", ["Seedy Cedric"])
 	await _until(func(): return truck.reached_stop, 15.0)
 	await _wait(1.0)
@@ -139,7 +141,7 @@ func _grill() -> HeatSource:
 
 ## The guests see the same looks of everything.
 func _same_looks(names: Array, when: String) -> void:
-	var end := Time.get_ticks_msec() + 4000
+	var end := Time.get_ticks_msec() + int(4000 * patience)
 	while Time.get_ticks_msec() < end and not names.all(func(who): return _wrong_looks(who).is_empty()):
 		await _wait(0.05)
 	for who in names:

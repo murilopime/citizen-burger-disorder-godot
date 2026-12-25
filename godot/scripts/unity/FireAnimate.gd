@@ -171,7 +171,7 @@ func put_out(sent_from_flamable := false) -> void:
 	_go.queue_free()
 
 
-static func _leave_smoke(smoke: CPUParticles3D, world: Node) -> void:
+static func _leave_smoke(smoke: Variant, world: Variant) -> void:  # (both may be gone by now)
 	if not is_instance_valid(smoke) or not is_instance_valid(world) or not smoke.is_inside_tree():
 		return
 	smoke.reparent(world)

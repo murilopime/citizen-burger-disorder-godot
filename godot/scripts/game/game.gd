@@ -36,6 +36,8 @@ func _ready() -> void:
 		world.name = "World"  # (the same path in every game)
 		add_child(world)
 		world.begin(self, level)
+		add_child(Chat.new())
+		notices.say("Press Enter to talk to the others.")
 		if Net.hosting():
 			Net.me.open_door()
 			notices.say("Press Esc to see the address your friends can join by.")

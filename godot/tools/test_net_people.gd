@@ -40,7 +40,7 @@ func eat() -> void:
 	await _people(["Ann", "Bob"], 2, "on the way")
 	var steps: Array = _seen("Ann")["steps"]
 	var still := steps.filter(func(s): return s < 0.02).size()
-	_check(steps.size() > 100 and steps.max() < 0.45 and still < steps.size() / 10, "walking smoothly (%.2f in a step at most, %d of %d steps still)" % [
+	_check(steps.size() > 100 and steps.max() < (0.45 if line_kind != "awful" else 0.9) and still < steps.size() / 10, "walking smoothly (%.2f in a step at most, %d of %d steps still)" % [
 			steps.max(), still, steps.size()])
 	# (The rest of the street is much the same.)
 	var way := Nav.path(Nav.Kind.NPC, people[0].body.global_position, door)
@@ -106,7 +106,7 @@ func rats() -> void:
 	_tell("Ann", "_follow", [id])
 	var gone_far := 0.0
 	var last := rat.body.global_position
-	var end := Time.get_ticks_msec() + 20000
+	var end := Time.get_ticks_msec() + int(20000 * patience)
 	while rat.stolen_food == null and Time.get_ticks_msec() < end:
 		await physics_frame
 		gone_far += rat.body.global_position.distance_to(last)
@@ -114,9 +114,10 @@ func rats() -> void:
 	_check(rat.stolen_food == Food.of(patty), "the rat takes it after %.0f" % gone_far)
 	var steps: Array = _seen("Ann")["steps"]
 	var far: float = steps.reduce(func(a, b): return a + b, 0.0)
-	_check(absf(far - gone_far) < 6.0 and steps.max() < 0.8, "it ran there for Ann too (%.0f, %.2f in a step at most)" % [far, steps.max()])
+	_check(absf(far - gone_far) < 6.0 and steps.max() < (0.8 if line_kind != "awful" else 1.6), "it ran there for Ann too (%.0f, %.2f in a step at most)" % [far, steps.max()])
 	await _wait(0.5)
 	var food_id := SharedWorld.thing_of(patty)
+	await _until(func(): return _seen("Ann")["layers"].get(food_id, -1) == 0, 1.0)
 	var there: Dictionary = _seen("Ann")["things"]
 	_check(there[id][0].distance_to(there[food_id][0]) < 1.6, "and carries it (%.2f away)" % there[id][0].distance_to(there[food_id][0]))
 	_check(_seen("Ann")["layers"].get(food_id, -1) == 0, "Ann's hand cannot take it")
@@ -134,6 +135,7 @@ func rats() -> void:
 	_tell("Ann", "_let_go")
 	await _until(func(): return rat.defeated, 3.0)
 	await _wait(0.3)
+	await _until(func(): return _seen("Bob")["layers"].get(food_id, 0) != 0, 1.0)
 	_check(rat.defeated and rat.stolen_food == null and patty.collision_layer != 0, "it lets go of the patty")
 	_check(_seen("Bob")["layers"].get(food_id, 0) != 0, "which hands can take again")
 	rat.body.queue_free()
@@ -144,7 +146,7 @@ func rats() -> void:
 ## The guests see `count` people: where they are (walking, a moment behind),
 ## and looking the same.
 func _people(names: Array, count: int, when: String, apart := 3.0) -> void:
-	var end := Time.get_ticks_msec() + 3000
+	var end := Time.get_ticks_msec() + int(3000 * patience)
 	while Time.get_ticks_msec() < end and not names.all(func(who): return _wrong_people(who, count, apart) == ""):
 		await _wait(0.1)
 	for who in names:

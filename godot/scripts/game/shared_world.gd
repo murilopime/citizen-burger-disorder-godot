@@ -77,6 +77,7 @@ var _drawn: Array[Stroke] = []  ## here, and not told yet
 # The host's:
 var _guests: Array[int] = []  ## who has their level ready to follow this one
 var _news: Array = []
+var _untold := {}  ## guest -> [[time, news], ...] to be told, once they can be heard
 var _fixture_looks: Array = []
 var _arms_on_fire := {}  ## player id -> [left, right] (also what a guest was told)
 var _appeared: Array[Node3D] = []
@@ -127,6 +128,9 @@ func begin(in_game: Node, level: Node) -> void:
 
 func _on_roster_changed() -> void:
 	_guests = _guests.filter(func(id): return Net.me.roster.has(id))
+	for id in _untold.keys():
+		if not _guests.has(id):
+			_untold.erase(id)
 
 
 static func _is_loose_thing(node: Node) -> bool:
@@ -193,7 +197,7 @@ func _make_picture(node: Node) -> void:
 
 func _physics_process(delta: float) -> void:
 	_step += 1
-	if _step % TELL_EVERY == 0 and (synced or Net.hosting()):
+	if _step % TELL_EVERY == 0 and (Net.hosting() or synced and not Net.is_silent(1)):
 		_tell_drawn()
 	if Net.hosting():
 		_look_for_changes()
@@ -251,11 +255,14 @@ func _tell_happenings() -> void:
 		if not is_instance_valid(thing.body) or thing.body.is_queued_for_deletion():
 			things.erase(thing.id)
 			_news.append([Happening.GONE, thing.id])
-	if _news.is_empty():
-		return
-	for id in _guests:
-		_receive_happenings.rpc_id(id, Net.now(), _news)
-	_news = []
+	if not _news.is_empty():
+		for id in _guests:
+			_untold.get_or_add(id, []).append([Net.now(), _news])
+		_news = []
+	for id in _untold.keys():
+		if not Net.is_silent(id):
+			_receive_happenings.rpc_id(id, _untold[id])
+			_untold.erase(id)
 
 
 ## What has cooked, got dirty, earned money... since it was last told. Not
@@ -482,7 +489,8 @@ static func drew(drawing: Drawing, ink: int, from: Vector2i, to: Vector2i) -> vo
 	if me == null or me._drawing(thing_of(drawing.on)) != drawing:
 		return
 	var stroke: Stroke = null if me._drawn.is_empty() else me._drawn[-1]
-	if stroke == null or stroke.on != thing_of(drawing.on) or stroke.ink != ink or stroke.points[-1] != Drawing.to_int(from):
+	if stroke == null or stroke.on != thing_of(drawing.on) or stroke.ink != ink or stroke.points[-1] != Drawing.to_int(from) \
+			or stroke.points.size() >= Drawing.MOST_POINTS:
 		stroke = me._begin_stroke(thing_of(drawing.on), ink)
 		me._drawn.append(stroke)
 		stroke.points.append(Drawing.to_int(from))
@@ -560,7 +568,7 @@ func _ask_tear(pad: int, side: int, place: Transform3D) -> void:
 	if _drawing(pad):
 		_tell_drawn()
 		_tell_happenings()
-		_receive_happenings.rpc_id(from, Net.now(), [[Happening.PICTURE, pad, _drawing(pad).packed()]])
+		_untold.get_or_add(from, []).append([Net.now(), [[Happening.PICTURE, pad, _drawing(pad).packed()]]])
 
 
 ## Guest: the page torn off here is this thing in the host's game (0: there it
@@ -660,7 +668,12 @@ func _receive_world(time: int, world: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_happenings(time: int, news: Array) -> void:
+func _receive_happenings(told: Array) -> void:
+	for at_once in told:
+		_expect(at_once[0], at_once[1])
+
+
+func _expect(time: int, news: Array) -> void:
 	Net.me.heard_host(time)
 	for happening in news:
 		_coming.append([time, happening])
@@ -682,7 +695,7 @@ func _receive_places(bytes: PackedByteArray) -> void:
 	var packet := StreamPeerBuffer.new()
 	packet.data_array = bytes
 	var time := packet.get_u32()
-	Net.me.heard_host(time)
+	Net.me.heard_host(time, true)
 	while packet.get_available_bytes() >= 22:
 		var id := packet.get_u16()
 		_on_place(id, time, _get_place(packet), false)

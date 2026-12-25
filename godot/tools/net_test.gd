@@ -6,6 +6,13 @@ extends SceneTree
 ## The others run the same script; they do what they are told with
 ## _tell(who, function, arguments) and write down what they see (_look), for
 ## _seen(who).
+##
+## Behind the name of any scenario may come the name of a bad connection (one
+## of LINES), to have the others join through that.
+
+## name -> [least and most ms late each way, how many packets of 1 are lost,
+## how much longer the checks wait for what they look for]
+const LINES := {"bad": [30.0, 90.0, 0.04, 1.5], "awful": [80.0, 250.0, 0.1, 4.0]}
 
 var failures := 0
 var port := 0
@@ -13,6 +20,8 @@ var dir := ""
 var scenario := ""
 var pids := {}
 var line: BadLine  ## what the others join through, if any
+var line_kind := ""
+var patience := 1.0
 
 var _orders := 0
 var _why := ""  ## guest: what the last game ended with
@@ -35,8 +44,20 @@ func _init() -> void:
 		return
 	scenario = args[0]
 	port = _scenarios()[scenario]
+	# (The others are told through the environment.)
+	line_kind = OS.get_environment("NET_TEST_LINE")
+	if args.size() > 1 and LINES.has(args[1]):
+		line_kind = args[1]
+	elif line_kind == "" and "bad" in scenario:
+		line_kind = "bad"
+	elif line_kind != "" and args.size() < 2:
+		line_kind = ""
+	if line_kind != "":
+		OS.set_environment("NET_TEST_LINE", line_kind)
+		port += 1000 * (LINES.keys().find(line_kind) + 1)
+		patience = LINES[line_kind][3]
 	dir = "user://net_test_%d" % port
-	if args.size() > 1:
+	if args.size() > 1 and not LINES.has(args[1]):
 		_name = args[1]
 		_guest(args.slice(2))
 		return
@@ -62,7 +83,7 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _until(done: Callable, longest: float) -> void:
-	var end := Time.get_ticks_msec() + longest * 1000.0
+	var end := Time.get_ticks_msec() + longest * 1000.0 * patience
 	while not done.call() and Time.get_ticks_msec() < end:
 		await create_timer(0.05).timeout
 
@@ -83,6 +104,10 @@ func _host() -> void:
 	_clear()
 	var problem := Net.of(self).host("Hosty", port, "127.0.0.1")
 	_check(problem == "", "hosts a game %s" % problem)
+	if line_kind != "":
+		line = BadLine.new()
+		get_root().add_child(line)
+		line.open(port + 1, port, LINES[line_kind])
 	change_scene_to_file("res://scenes/game.tscn")
 	await _wait(1.0)
 
@@ -172,7 +197,7 @@ func _write_down() -> void:
 func _join(at := 0) -> void:
 	var net := Net.of(self)
 	_why = ""
-	var problem := net.join(_name, "127.0.0.1:%d" % (at if at else port + 1 if "bad" in scenario else port), 1)
+	var problem := net.join(_name, "127.0.0.1:%d" % (at if at else port + 1 if line_kind != "" else port), 1)
 	if problem != "":
 		push_error(problem)
 		return
@@ -220,16 +245,16 @@ func _release(action: String) -> void:
 class BadLine:
 	extends Node
 
-	const LATE := Vector2(30.0, 90.0)  ## ms, each way
-	const LOST := 0.04
-
 	var server := UDPServer.new()
 	var ways := {}  ## the guest's side -> the host's side
 	var on_the_way: Array = []  ## [[when, to, packet], ...]
 	var host_port := 0
+	var kind: Array  ## see LINES
+	var is_dead := false  ## nothing comes through
 
-	func open(at: int, to: int) -> void:
+	func open(at: int, to: int, how: Array) -> void:
 		host_port = to
+		kind = how
 		server.listen(at, "127.0.0.1")
 
 	func _process(_delta: float) -> void:
@@ -251,11 +276,5 @@ class BadLine:
 	func _take(from: PacketPeerUDP, to: PacketPeerUDP, now: int) -> void:
 		while from.get_available_packet_count() > 0:
 			var packet := from.get_packet()
-			if randf() > LOST:
-				on_the_way.append([now + randf_range(LATE.x, LATE.y), to, packet])
-
-
-func _open_bad_line() -> void:
-	line = BadLine.new()
-	get_root().add_child(line)
-	line.open(port + 1, port)
+			if randf() > kind[2] and not is_dead:
+				on_the_way.append([now + randf_range(kind[0], kind[1]), to, packet])

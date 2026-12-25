@@ -117,7 +117,7 @@ func end() -> void:
 	_check(there.get("scene") == "MainMenu" and "host closed" in there.get("status", ""), "back in the menu: %s" % there.get("status"))
 	_tell("Ann", "_join", [port + 1])
 	await _wait(1.0)
-	await _until(func(): return "No answer" in _seen("Ann").get("why", ""), 15.0)
+	await _until(func(): return "No answer" in _seen("Ann").get("why", ""), 20.0)
 	_check("No answer" in _seen("Ann").get("why", ""), "nobody at the address: %s" % _seen("Ann").get("why"))
 	_check_logs()
 
@@ -173,7 +173,7 @@ func parts() -> void:
 ## Everybody in `names` sees all of them, in the same place and pose (soon: a
 ## busy computer may hold one of the games up for a moment).
 func _compare(names: Array) -> void:
-	var end := Time.get_ticks_msec() + 3000
+	var end := Time.get_ticks_msec() + int(3000 * patience)
 	while Time.get_ticks_msec() < end and not _strangers(names).is_empty():
 		await _wait(0.1)
 	var wrong := _strangers(names)

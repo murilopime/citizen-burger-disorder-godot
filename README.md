@@ -45,14 +45,15 @@ All rights to the original game remain with Nick Blackburn / Kritz.
   - [x] Customers without a table leave after 90 s at the door, and a full queue does not keep out a group a table is free for (in the original, six people waiting for a big table shut the restaurant); passers-by no longer count towards the limit of 20 customers
   - [x] With the pause menu open, keys and clicks no longer move the player, the hands or the extinguisher
   - [x] Whiteboard on the kitchen wall (the original had one, never placed or usable): four pens, an eraser, and the camera comes up to it while drawing (`Whiteboard`)
-- [ ] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
+- [x] Phase 7 — multiplayer, last so everything else is done first (Unity legacy networking → Godot high-level multiplayer, direct IP)
   - [x] Host a game or join one by address, up to 4 players, also while it is going on; see the others walk, look and stretch out their arms, each in a uniform of their own, with the original's "HELLO, MY NAME IS" badge (`Net`, `PoseTrail`, `NameTag`, `RouterPort`)
   - [x] Objects: food, plates, boxes, tips, extinguishers and the notepad are the same for everybody: carry and drop them, open boxes, put burgers together and serve them; only one can hold a thing, and one's own hands do not wait for the connection (`SharedWorld`, `BodyTrail`)
   - [x] Kitchen: how done food is, dirty plates, the sink, the register, the monitor (with everybody's hands) and the delivery truck (`UnityComponent.look`)
   - [x] Customers, rats and the time of day; with four players the customers come a little faster, as in the original
   - [x] Fire: flames, smoke, big fires, burning arms, and the water of everybody's extinguisher
   - [x] Drawings: what anybody writes on the notepad, tears off it or draws on the whiteboard, several at a time, is the same for everybody, also for who joins later; the pens and the eraser of the others are seen going over the board (`Drawing`)
-  - [ ] Chat, and playing over a bad connection
+  - [x] Chat, as in the original (Enter; the others read along word by word), except that typing no longer moves the player and what is in the hand stays there (`Chat`)
+  - [x] Bad connections: others are shown a little later when their news comes in unevenly, so they still move smoothly (`Lag`); after an interruption of a few seconds everything catches up; who leaves is gone for everybody at once, who is not heard for 10 s as well
 
 Each Unity MonoBehaviour became a child `Node` named after the script, with its
 serialized field values stored in `metadata/unity_fields`. Ported so far: `Food`,
@@ -74,6 +75,7 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 | Other hand's grab button, while holding the notepad | Write on it: the cursor shows and the page comes up close |
 | While writing | Left mouse draws, right mouse tears the page off into the other hand; click off the page, Esc, Q or E to stop |
 | Left mouse, arms in, looking at the whiteboard | Draw on it: left mouse draws, or takes a pen or the eraser from the ledge; right mouse always rubs out; click outside, Esc, Q or E to stop |
+| Enter | Online: talk to the others; Enter sends it, Esc drops it |
 | Esc | Pause menu (the game keeps running, as in the original) |
 
 ### Together
@@ -107,7 +109,7 @@ values stay available through `field("unityFieldName")`. After adding a new
 port, re-run the converter.
 
 Headless checks: `godot --headless --path godot --script res://tools/check_scenes.gd`
-and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`), `res://tools/test_net_things.gd` (`-- carry`, `make` or `bad`), `res://tools/test_net_kitchen.gd` (`-- cook` or `order`), `res://tools/test_net_people.gd` (`-- eat` or `rats`), `res://tools/test_net_fire.gd` (`-- burn` or `water`) and `res://tools/test_net_drawing.gd` (`-- pad`, `board` or `bad`); these start more games by themselves to play with (`net_test.gd`).
+and `res://tools/test_cooking.gd`, `res://tools/test_burger.gd`, `res://tools/test_npc.gd`, `res://tools/test_crowd.gd`, `res://tools/test_group.gd`, `res://tools/test_seating.gd`, `res://tools/test_time_of_day.gd`, `res://tools/test_rats.gd`, `res://tools/test_rat_paths.gd`, `res://tools/test_rat_floor.gd` (`-- <scenario> ...` for some of them), `res://tools/test_fire.gd`, `res://tools/test_sizzle.gd`, `res://tools/test_delivery.gd`, `res://tools/test_arm_fire.gd`, `res://tools/test_nav_walls.gd`, `res://tools/test_table_traffic.gd`, `res://tools/test_population.gd`, `res://tools/test_door.gd`, `res://tools/test_drawing.gd`, `res://tools/test_whiteboard.gd`, `res://tools/test_player.gd`, `res://tools/test_net.gd` (`-- parts`, `see`, `leave` or `end`), `res://tools/test_net_things.gd` (`-- carry`, `make` or `bad`), `res://tools/test_net_kitchen.gd` (`-- cook` or `order`), `res://tools/test_net_people.gd` (`-- eat` or `rats`), `res://tools/test_net_fire.gd` (`-- burn` or `water`), `res://tools/test_net_drawing.gd` (`-- pad`, `board`, `bad` or `bad_stall`) and `res://tools/test_net_chat.gd` (`-- talk`), each also over a simulated bad connection with `bad` or `awful` after the name; these start more games by themselves to play with (`net_test.gd`).
 
 Rebake the NPC and rat navigation meshes after changing the level (headless, about 2 s): `godot --headless --path godot --script res://tools/bake_navmesh.gd`. See them from above (windowed): `godot --path godot --script res://tools/watch_navmesh.gd -- <screenshot dir>`.
 

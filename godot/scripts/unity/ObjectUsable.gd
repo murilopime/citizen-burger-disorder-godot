@@ -84,7 +84,7 @@ func _process(_delta: float) -> void:
 	elif being_used:
 		_use()
 	elif _other_was_empty and _clicked(GRAB_KEYS[-holding_side]) \
-			and not Input.is_action_pressed(ARM_KEYS[-holding_side]) and in_use == null and not PauseMenu.is_open:
+			and not Input.is_action_pressed(ARM_KEYS[-holding_side]) and in_use == null and not Player.is_busy():
 		_start_using()
 	_other_was_empty = _arm != null and _other_arm().held == null
 	_update_hint()
@@ -93,7 +93,7 @@ func _process(_delta: float) -> void:
 ## A new press of `action`: each press does one thing only (the click that
 ## starts writing does not also draw, or stop it again).
 func _clicked(action: StringName) -> bool:
-	if not Input.is_action_just_pressed(action) or _spent.has(action):
+	if not Input.is_action_just_pressed(action) or _spent.has(action) or Player.is_busy():
 		return false
 	_spent.append(action)
 	return true

@@ -127,6 +127,8 @@ func _init() -> void:
 	var opened := Box.make_opened_box()
 	game.add_child(opened)
 	var over: Array[Vector3] = []
+	var bumps_into := player.collision_mask
+	player.collision_mask = 0  # (hanging in the air, what was dropped pushes the player up and down)
 	for thing: RigidBody3D in [closed, opened]:
 		Input.action_press("grab_right")
 		arm.grab(thing)
@@ -136,6 +138,7 @@ func _init() -> void:
 		over.append(thing.global_position - arm.hand.global_position)
 		Input.action_release("grab_right")
 		await _stretch(3)
+	player.collision_mask = bumps_into
 	_check(over[0].distance_to(over[1]) < 0.05, "an opened box is held where a closed one is (%s and %s from the hand)" % over)
 	if is_instance_valid(closed):
 		closed.queue_free()

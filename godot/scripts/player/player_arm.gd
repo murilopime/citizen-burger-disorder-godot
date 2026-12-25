@@ -13,6 +13,7 @@ extends Node3D
 ## floating beside the hand.)
 const PAGE_OFFSET := Vector3(0.0, 0.75, 0.15)
 const GLIDE_TIME := 0.45
+const AFTER_CHAT := 1.0  ## seconds to press the keys again before the arm lets go
 const HAND_HALF := 0.3  ## from the middle of the hand to its end
 
 @onready var hand: Node3D = $Hand
@@ -23,6 +24,7 @@ var _held_offset := Vector3(0, 0, 1)  ## PickupObject.heldPositionOffset (x righ
 var _held_pitch := 30.0  ## degrees up, from -PickupObject.heldRotateXOffset
 var _keeps := false  ## held without the buttons: the notepad and its pages
 var _wait_release := false  ## the grab button has to come up before it counts again
+var _chatted := 0.0  ## seconds left of AFTER_CHAT
 var _glide := 0.0  ## seconds left of gliding slowly to the hand (or the face)
 var _held_box := AABB()  ## the held thing's size, in its own directions
 var _held_prev_freeze := false
@@ -43,18 +45,27 @@ func update_arm(delta: float, arm_action: StringName, grab_action: StringName) -
 		held = null
 		_keeps = false
 		visible = Input.is_action_pressed(arm_action)
-	if visible and PauseMenu.is_open:
-		# The keys and clicks are for the menu: the arm stays as it is. What is
-		# still pressed when it closes counts again (nothing: it lets go).
+	if visible and Player.is_busy():
+		# The keys and clicks are for the menu or the chat: the arm stays as it
+		# is. What is still pressed when that closes counts again (nothing: it
+		# lets go; after typing, not at once).
 		_aim(delta)
 		_carry(delta)
 		_wait_release = _keeps
+		_chatted = AFTER_CHAT if Chat.is_typing and held else 0.0
 		return
+	_chatted = maxf(_chatted - delta, 0.0)
+	if Input.is_action_pressed(arm_action) and (held == null or Input.is_action_pressed(grab_action)):
+		_chatted = 0.0
 	if _keeps:
 		_update_keeping(delta, arm_action, grab_action)
 		return
 
-	var out := Input.is_action_pressed(arm_action) and not PauseMenu.is_open
+	if visible and _chatted > 0.0:
+		_aim(delta)
+		_carry(delta)
+		return
+	var out := Input.is_action_pressed(arm_action) and not Player.is_busy()
 	if visible and not out:
 		drop()
 	follow(delta, out)
