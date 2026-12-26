@@ -101,6 +101,7 @@ var walk_speed := BASE_SPEED  ## units/s; groups share one pace
 var _now := 0.0
 var _last_stuck_check := 0.0
 var _times_stuck := 0
+var _straight_to_seat := false  ## the last bit, with nothing in between
 var _closest_to_seat := INF
 var _closest_to_seat_time := 0.0
 var _stand_position := Vector3.ZERO
@@ -438,7 +439,8 @@ func _get_to_seat() -> void:
 	# Walk straight to the seat only if the whole body fits the way there (a
 	# thin ray slips past table corners the body then gets caught on).
 	var blocked := not _body_clear(pos, Vector3(seat.x, pos.y, seat.z), SEAT_MARGIN)
-	if blocked and not path_to_follow.is_empty():
+	_straight_to_seat = not blocked or path_to_follow.is_empty()
+	if not _straight_to_seat:
 		_steer(path_to_follow[0], 0.0, 0.8)
 		return
 	var avoid := AVOID_NODES_WEIGHT * (0.2 if dist < 6.0 else 1.0)
@@ -552,6 +554,22 @@ func _create_path(target: Vector3) -> void:
 ## the table, is walked straight in _get_to_seat).
 func _create_seat_path() -> void:
 	path_to_follow = Nav.path(Nav.Kind.NPC, body.global_position, _seat_at_body_height(target_seat))
+
+
+## What is left of the way, from the body on (for NavView). Empty while it
+## stands or sits.
+func route() -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	if currently_wants == Wants.TO_GET_TO_SEAT and target_seat:
+		if not _straight_to_seat:
+			points.append_array(path_to_follow)
+		points.append(_seat_at_body_height(target_seat))
+	elif currently_wants in [Wants.TO_ENTER, Wants.TO_EXIT_SCENE] and not path_to_follow.is_empty():
+		points.append_array(path_to_follow)
+		points[-1] += _bias
+	if not points.is_empty():
+		points.push_front(body.global_position)
+	return points
 
 
 ## The marker customers walk to, just inside the door (a waypoint of the

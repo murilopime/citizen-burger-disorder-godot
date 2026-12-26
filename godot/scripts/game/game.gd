@@ -27,6 +27,7 @@ func _ready() -> void:
 	place_notepad(level)
 	place_whiteboard(level)
 	add_child(PauseMenu.new())
+	add_child(NavView.new())
 	notices = Notices.new()
 	add_child(notices)
 	if Net.online():

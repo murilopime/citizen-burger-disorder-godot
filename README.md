@@ -84,8 +84,13 @@ Run the project (F5): it opens the main menu (`godot/scenes/main_menu.tscn`); Pl
 
 ### Debug Mode
 
-A switch in the options, off at first. It brings a Debug button in the main
-menu and the pause menu, with a skin preview: choose a picture (or drop one on
+A switch in the options, off at first. With it on, the ways of the customers
+and rats are drawn on the floor (`NavView`): green for who is going in, blue to
+a seat, orange for who is going away or passing by, red for rats, with a square
+at each corner and a ring at the end. Online only the host sees them.
+
+It also brings a Debug button in the main menu and the pause menu, where those
+lines can be switched off, and with a skin preview: choose a picture (or drop one on
 the window) to see it on the body that players and customers share, and turn
 that with the mouse. When the picture is saved again in a drawing program, the
 preview follows. Start from

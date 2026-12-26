@@ -13,6 +13,7 @@ static var sensitivity := 10.0
 static var invert_look := false
 static var show_hints := true  ## the line at the bottom of the screen (HintLine)
 static var debug_mode := false  ## a Debug page in the menus (DebugPanel)
+static var show_paths := true  ## in debug mode: where customers and rats are going (NavView)
 static var address := ""  ## of the last online game joined
 static var port := Net.PORT
 static var _loaded := false
@@ -30,6 +31,7 @@ static func ensure_loaded() -> void:
 	invert_look = bool(cfg.get_value("controls", "invert_look", invert_look))
 	show_hints = bool(cfg.get_value("interface", "show_hints", show_hints))
 	debug_mode = bool(cfg.get_value("interface", "debug_mode", debug_mode))
+	show_paths = bool(cfg.get_value("interface", "show_paths", show_paths))
 	address = str(cfg.get_value("online", "address", address))
 	port = clampi(int(cfg.get_value("online", "port", port)), 1, 65535)
 
@@ -41,6 +43,7 @@ static func save_settings() -> void:
 	cfg.set_value("controls", "invert_look", invert_look)
 	cfg.set_value("interface", "show_hints", show_hints)
 	cfg.set_value("interface", "debug_mode", debug_mode)
+	cfg.set_value("interface", "show_paths", show_paths)
 	cfg.set_value("online", "address", address)
 	cfg.set_value("online", "port", port)
 	cfg.save(PATH)

@@ -254,6 +254,21 @@ func _goal() -> Vector3:
 	return exit_node.global_position
 
 
+## What is left of the way, from the body on (for NavView).
+func route() -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	if not _in_play or exit_node == null or body.has_meta("held_by"):
+		return points
+	points.append(body.global_position)
+	if is_instance_valid(_target_food) and stolen_food == null:
+		points.append(_target_food.body.global_position)
+	elif path_to_follow.is_empty():
+		points.append(_goal())
+	else:
+		points.append_array(path_to_follow)
+	return points
+
+
 func _process(_delta: float) -> void:
 	# The stolen food dangles in front of the rat (FixedUpdate in the original).
 	if stolen_food == null:

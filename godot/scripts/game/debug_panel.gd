@@ -1,7 +1,8 @@
 class_name DebugPanel
 extends HBoxContainer
 ## The Debug page of the main menu and the pause menu, there when Debug Mode is
-## on in the options. Shows how a picture from the computer looks as a skin,
+## on in the options. Switches the ways of the customers (NavView) on and off.
+## Shows how a picture from the computer looks as a skin,
 ## and shows it anew whenever its file is saved again. (Only here: nobody
 ## wears it in the game.)
 
@@ -13,6 +14,7 @@ const HOW := "Choose a picture, or drop one on the window.\n\nBest is 256 x 512,
 
 var preview: SkinPreview
 
+var _paths: CheckBox
 var _status: Label
 var _dialog: FileDialog
 var _path := ""
@@ -32,6 +34,19 @@ func _init() -> void:
 	var back := UIStyle.button("Back", 360)
 	back.pressed.connect(func(): closed.emit())
 	column.add_child(back)
+	_paths = CheckBox.new()
+	_paths.text = "Show Where Customers Go" if not Net.is_guest() else "Where Customers Go: host only"
+	_paths.disabled = Net.is_guest()  # (they are not walking in this game, only shown)
+	_paths.button_pressed = GameSettings.show_paths
+	_paths.toggled.connect(_on_paths)
+	column.add_child(_paths)
+	var legend := HBoxContainer.new()
+	legend.add_theme_constant_override("separation", 14)
+	for kind in [NavView.COMING, NavView.SITTING, NavView.LEAVING, NavView.RAT]:
+		var label := UIStyle.shadow_label(kind[1], 16)
+		label.add_theme_color_override("font_color", kind[0])
+		legend.add_child(label)
+	column.add_child(legend)
 	column.add_child(UIStyle.shadow_label("Skin Preview", 26))
 	var choose := UIStyle.button("Choose a Picture...", 360)
 	choose.pressed.connect(func(): _dialog.popup_centered_ratio(0.7))
@@ -72,6 +87,11 @@ func _process(delta: float) -> void:
 		var image := _read(_path)
 		if image:  # (or it is just being written: next time)
 			_show(image, saved_at)
+
+
+func _on_paths(on: bool) -> void:
+	GameSettings.show_paths = on
+	GameSettings.save_settings()
 
 
 ## Puts the picture in this file on the body.

@@ -2,7 +2,8 @@ extends SceneTree
 ## Check of Debug Mode: the switch in the options brings the Debug button in
 ## the main menu and the pause menu, and is remembered; the skin preview shows
 ## a picture from a file, shows it anew when the file is saved again, and says
-## so when it cannot read it or the shape is wrong.
+## so when it cannot read it or the shape is wrong; the ways of customers and
+## rats are drawn from where they are to where they go, and can be switched off.
 ## usage: godot --headless --path . --script res://tools/test_debug.gd
 ## With a window and an output directory (-- <dir>) it takes pictures as well.
 
@@ -18,6 +19,8 @@ func _init() -> void:
 		out = OS.get_cmdline_user_args()[0]
 	GameSettings.ensure_loaded()
 	var was := GameSettings.debug_mode
+	var paths_were := GameSettings.show_paths
+	GameSettings.show_paths = true
 	GameSettings.debug_mode = false
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _wait(0.5)
@@ -101,15 +104,44 @@ func _init() -> void:
 	await _wait(0.3)
 	_check(pause._debug.is_visible_in_tree() and get_nodes_in_group("Player").size() == players, "the body there is not a player")
 	await _snap("pause")
+	await _paths(pause._debug)
 	pause.close()
 	pause.open()
 	_check(pause._main.visible and not pause._debug.visible, "it opens at the front page again")
 	GameSettings.debug_mode = was
+	GameSettings.show_paths = paths_were
 	GameSettings.save_settings()
 	pause._show_main()
 	_check(pause._debug_button.visible == was, "without Debug Mode it is gone")
 	print("RESULT failures=%d" % failures)
 	quit(failures)
+
+
+func _paths(panel: DebugPanel) -> void:
+	var view: NavView = current_scene.find_children("*", "NavView", true, false)[0]
+	var spawner: SpawnNPC = current_scene.level.find_children("SpawnNPC", "Node", true, false)[0]
+	var coming := spawner.spawn_npc(NPC.Wants.TO_ENTER, 1)
+	var passing := spawner.spawn_npc(NPC.Wants.TO_EXIT_SCENE, 1)
+	passing.find_exit(true)
+	var trigger: FloorTrigger = current_scene.level.get_node("!FloorTrigger/FloorTrigger")
+	var rat := trigger.spawn_rat(current_scene.level.get_node("Spawn").global_position)
+	await _wait(1.0)
+	var door := NPC.entrance_of(current_scene.level).global_position
+	_check(coming.route().size() > 2 and coming.route()[0].distance_to(coming.body.global_position) < 0.01
+			and UnityComponent.flat_distance(coming.route()[-1], door) < 8.0, "a customer's way goes from the body to the door (%d points)" % coming.route().size())
+	_check(passing.route().size() > 1 and rat.route().size() > 1, "a passer-by and a rat have one too")
+	_check(view.visible and view._drawn.get_surface_count() == 1, "they are drawn")
+	var colors: PackedColorArray = view._drawn.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	for kind in [NavView.COMING, NavView.LEAVING, NavView.RAT]:
+		_check(Array(colors).any(func(c): return absf(c.r - kind[0].r) + absf(c.g - kind[0].g) + absf(c.b - kind[0].b) < 0.05), "%s has its colour" % kind[1])
+	panel._paths.button_pressed = false
+	await _wait(0.1)
+	_check(not view.visible and view._drawn.get_surface_count() == 0, "switched off they are gone")
+	panel._paths.button_pressed = true
+	GameSettings.debug_mode = false
+	await _wait(0.1)
+	_check(not view.visible, "and without Debug Mode")
+	GameSettings.debug_mode = true
 
 
 func _paint(color: Color, size: Vector2i) -> Image:
