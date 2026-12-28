@@ -3,6 +3,7 @@
 godot/addons/** -text
 *.png binary
 *.ico binary
+*.gif binary
 *.ogg binary
 *.ttf binary
 *.otf binary

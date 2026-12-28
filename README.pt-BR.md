@@ -1,6 +1,6 @@
 [Read the README in English here! / Leia o README em inglês aqui!](README.md)
 
-<!-- Logo: docs/images/logo.png -->
+<p align="center"><img src="docs/images/logo.png" alt="Citizen Burger Disorder: Godot Edition" width="520"></p>
 
 # Citizen Burger Disorder: Godot Edition
 
@@ -18,7 +18,7 @@
 Este é um port de fã do Citizen Burger Disorder (2014), da Unity 4.5 para a Godot 4.8. Você cuida de uma hamburgueria com dois braços compridos demais:
 Cozinhe, monte, sirva, brigue com os ratos, lave os pratos e, por favor, tente não botar fogo na cozinha. Jogue sozinho ou com até 8 jogadores!
 
-<!-- GIF: docs/images/gameplay.gif, alt "Montando um hambúrguer e servindo" -->
+<p align="center"><img src="docs/images/gameplay.gif" alt="Montando um hambúrguer e servindo" width="640"></p>
 
 Ele se baseia no [código restaurado](https://github.com/ThisIsNotAPeople/Citizen-Burger-Disorder) do jogo original e também no [código quase original](https://github.com/Kritz7/Citizen-Burger-Disorder-Open/tree/main).
 
@@ -31,7 +31,7 @@ Ele se baseia no [código restaurado](https://github.com/ThisIsNotAPeople/Citize
 
 Quer ver a lista completa? Veja o [log de atualização](CHANGELOG.md).
 
-<!-- Imagem: docs/images/whiteboard.png, alt "Um desenho no quadro branco" -->
+<p align="center"><img src="docs/images/whiteboard.png" alt="Um desenho no quadro branco" width="640"></p>
 
 ## Início Rápido
 

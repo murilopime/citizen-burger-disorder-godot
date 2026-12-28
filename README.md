@@ -1,6 +1,6 @@
 [Leia o README em português aqui! / Read the README in Portuguese here!](README.pt-BR.md)
 
-<!-- Logo: docs/images/logo.png -->
+<p align="center"><img src="docs/images/logo.png" alt="Citizen Burger Disorder: Godot Edition" width="520"></p>
 
 # Citizen Burger Disorder: Godot Edition
 
@@ -18,7 +18,7 @@
 This is a fan port of Citizen Burger Disorder (2014) from Unity 4.5 to Godot 4.8. You run a burger restaurant with two very long arms:
 Cook, stack, serve, fight the rats, wash the plates and please, try not to set the kitchen on fire. Play this alone or with up to 8 players!
 
-<!-- GIF: docs/images/gameplay.gif, alt "Stacking a burger and serving it" -->
+<p align="center"><img src="docs/images/gameplay.gif" alt="Stacking a burger and serving it" width="640"></p>
 
 It is based on the [restored source](https://github.com/ThisIsNotAPeople/Citizen-Burger-Disorder) of the original game and also the [almost original source](https://github.com/Kritz7/Citizen-Burger-Disorder-Open/tree/main).
 
@@ -31,7 +31,7 @@ It is based on the [restored source](https://github.com/ThisIsNotAPeople/Citizen
 
 Want the full list? Check the [update log](CHANGELOG.md).
 
-<!-- Picture: docs/images/whiteboard.png, alt "A drawing on the whiteboard" -->
+<p align="center"><img src="docs/images/whiteboard.png" alt="A drawing on the whiteboard" width="640"></p>
 
 ## Quick Start
 
