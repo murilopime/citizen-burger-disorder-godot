@@ -13,10 +13,10 @@ config_version=5
 config/name="Citizen Burger Disorder"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
-config/icon="res://icon.png"
-config/windows_native_icon="res://icon.ico"
 boot_splash/bg_color=Color(0.757, 0.851, 0.682, 1)
 boot_splash/image="res://splash.png"
+config/icon="res://icon.png"
+config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
