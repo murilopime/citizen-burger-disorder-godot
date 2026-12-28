@@ -2,9 +2,9 @@
 
 *(English below.)*
 
-## Próxima versão
+## 0.9.0 (27/12/2026)
 
-**Todos que jogam juntos vão precisar baixar esta versão**: ela não entra em
+**Todos que jogam juntos precisam baixar esta versão**: ela não entra em
 partidas da 0.8.0, nem a 0.8.0 nas dela.
 
 ### Novidades
@@ -68,9 +68,9 @@ A primeira versão para baixar: o jogo inteiro, sozinho ou com até 4 jogadores.
 
 # Update log
 
-## Next version
+## 0.9.0 (2026-12-27)
 
-**Everybody who plays together will have to download this version**: it cannot join
+**Everybody who plays together has to download this version**: it cannot join
 games of 0.8.0, nor 0.8.0 its games.
 
 ### New
