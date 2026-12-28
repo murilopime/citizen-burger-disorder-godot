@@ -31,6 +31,8 @@ It is based on the [restored source](https://github.com/ThisIsNotAPeople/Citizen
 
 Want the full list? Check the [update log](CHANGELOG.md).
 
+<p align="center"><img src="docs/images/whiteboard.png" alt="A burger drawn on the whiteboard" width="640"></p>
+
 ## Quick Start
 
 ### Just Want to Play?

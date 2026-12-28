@@ -31,6 +31,8 @@ Ele se baseia no [código restaurado](https://github.com/ThisIsNotAPeople/Citize
 
 Quer ver a lista completa? Veja o [log de atualização](CHANGELOG.md).
 
+<p align="center"><img src="docs/images/whiteboard.png" alt="Um hambúrguer desenhado no quadro branco" width="640"></p>
+
 ## Início Rápido
 
 ### Só Quer Jogar?
